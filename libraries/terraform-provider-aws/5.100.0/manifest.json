@@ -31,7 +31,8 @@
   "gaps": [
     "This is the 5.x line the user's Terraform pins (~> 5.0). The newest provider is 6.73.0 (2026-11); 6.x docs and the version-6 upgrade guide are not included.",
     "CDKTF translations (website/docs/cdktf, 4,457 Python/TypeScript variants of the same pages) are not included.",
-    "The changelog's top heading reads '5.100.0 (Unreleased)' as it did when the tag was cut; 5.100.0 was published on 2025-06-12."
+    "The changelog's top heading reads '5.100.0 (Unreleased)' as it did when the tag was cut; 5.100.0 was published on 2025-06-12.",
+    "Resource, data source, ephemeral resource and function pages were moved from content/{r,d,ephemeral-resources,functions} to content/api-reference/ so search classifies them as API reference; file names are unchanged, and links in the text use Registry URLs (/docs/providers/aws/r/...), not file paths"
   ],
   "notes": "Resolved with `git ls-remote --tags`: newest 5.x tag v5.100.0 (latest overall v6.73.0). Docs are Markdown with Registry front matter (subcategory, page_title); kept unchanged. The four `{{ }}` occurrences are literal content (e.g. SES template syntax), not build placeholders.",
   "stats": {
