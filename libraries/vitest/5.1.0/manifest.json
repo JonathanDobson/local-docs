@@ -1,0 +1,55 @@
+{
+  "name": "Vitest",
+  "slug": "vitest",
+  "version": "5.1.0",
+  "requested": "Vitest, latest stable release",
+  "kind": "framework",
+  "summary": "Vite-native test framework: guides, test API (test/describe/expect/vi), config reference, Browser Mode, mocking, coverage, CLI, advanced Node API, 5.1 release notes.",
+  "homepage": "https://vitest.dev",
+  "docs_url": "https://vitest.dev/",
+  "license": "MIT",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/vitest-dev/vitest.git",
+      "ref": "v5.1.0",
+      "path": "docs",
+      "commit": "7a3844954d8753fc0d5bed76a96ffd3a21716c22",
+      "dest": "content",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/vitest-dev/vitest/releases/tag/v5.1.0",
+      "ref": "v5.1.0",
+      "dest": "content/release-notes/v5.1.0.md",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/vitest-dev/vitest/tree/v5.1.0/docs/blog",
+      "ref": "v5.1.0",
+      "commit": "7a3844954d8753fc0d5bed76a96ffd3a21716c22",
+      "path": "docs/blog/vitest-5.md, docs/blog/vitest-5-1.md",
+      "dest": "content/release-notes/blog",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "All English Markdown pages of the vitest.dev site at tag v5.1.0: guide (incl. learn, browser, mocking, recipes, migration, advanced), test API (api/, api/browser, api/advanced), the full config reference, CLI options table, the Vitest 5.0 and 5.1 announcement posts, and the v5.1.0 GitHub release notes.",
+  "gaps": [
+    "Images, screenshots and videos (docs/public) are not included; pages that show UI screenshots only have the alt text.",
+    "VitePress components are not rendered: <Version>, <Badge>, <Experimental>, <Deprecated>, <CRoot>, <Box>, <ArrowDown>, <CourseLink> tags remain as raw tags; the supported-versions table (<SupportedVersions/>) in releases.md and the <MoonPhase/> demo are missing.",
+    "Blog posts for Vitest 3.x/4.x and the site's home, team and blog index pages are not included.",
+    "Release notes cover only the 5.1 line (v5.1.0); 5.0.x and v5.1.0-beta.1 notes are on GitHub only.",
+    "Translations (cn.vitest.dev etc.) are not included.",
+    "Internal links still use site paths (/config/..., /guide/...); /config/<page> maps to content/config-api-reference/<page>.md."
+  ],
+  "notes": "Version: npm dist-tag latest = 5.1.0 and GitHub's Latest release = v5.1.0 (2026-11-02); docs are taken from the exact release tag, so the folder is the exact version. Folder changes: docs/config/ renamed to content/config-api-reference/ so search classes the config reference as API reference; docs/api/ kept as content/api/; docs/blog/vitest-5.md and vitest-5-1.md moved to content/release-notes/blog/. Build-time resolution: VitePress <!--@include: ...--> directives inlined (guide/cli-generated.md into guide/cli.md, guide/examples/promise-done.md into guide/migration/jest.md, api/advanced/import-example.md into api/advanced/vitest.md and test-project.md; the included fragments were then dropped); '<<< ./snippets/*.ansi' terminal-output snippets inlined as ```text blocks with ANSI escape codes stripped; <script setup> blocks removed; the <FeaturesList/> component in guide/features.md replaced with its list items rendered from .vitepress/components/FeaturesList.vue. Removed: .vitepress/ (theme, .vue components, scripts), public/ (images, icons), build config (package.json, vite.config.ts, tsconfig.json, wrangler.jsonc, pwa-assets.config.ts), and site/contributor-only pages (AGENTS.md contributor guide, todo.md, team.md, index.md, blog.md). No version placeholders found.",
+  "stats": {
+    "files": 219,
+    "doc_files": 219,
+    "spec_files": 0,
+    "megabytes": 1.5
+  }
+}
