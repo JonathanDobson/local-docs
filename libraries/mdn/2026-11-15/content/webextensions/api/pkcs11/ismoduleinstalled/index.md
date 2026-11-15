@@ -1,0 +1,46 @@
+---
+title: pkcs11.isModuleInstalled()
+slug: Mozilla/Add-ons/WebExtensions/API/pkcs11/isModuleInstalled
+page-type: webextension-api-function
+browser-compat: webextensions.api.pkcs11.isModuleInstalled
+sidebar: addonsidebar
+---
+
+Checks whether the named PKCS #11 module is currently installed in Firefox.
+
+This is an asynchronous function that returns a [`Promise`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise).
+
+## Syntax
+
+```js-nolint
+let checking = browser.pkcs11.isModuleInstalled(
+  name              // string
+)
+```
+
+### Parameters
+
+- `name`
+  - : `string`. Name of the module to check.
+
+### Return value
+
+A [`Promise`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise) that will be fulfilled with `true` if the module is installed, `false` otherwise.
+
+If the module an error occurs, the promise will be rejected with an error message.
+
+## Examples
+
+Checks whether the module named "pkcs11_module" is installed:
+
+```js
+function logIsInstalled(isInstalled) {
+  console.log(`Module is installed: ${isInstalled}`);
+}
+
+browser.pkcs11.isModuleInstalled("pkcs11_module").then(logIsInstalled);
+```
+
+## Browser compatibility
+
+_Browser compatibility data is not included in this offline copy (browser-compat key: `webextensions.api.pkcs11.isModuleInstalled`); see the live page: <https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/pkcs11/isModuleInstalled#browser_compatibility>_

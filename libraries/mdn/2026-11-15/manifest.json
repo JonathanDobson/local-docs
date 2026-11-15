@@ -1,0 +1,104 @@
+{
+  "name": "MDN Web Docs — selected Web APIs",
+  "slug": "mdn",
+  "version": "2026-11-15",
+  "requested": "MDN sections matching the user's local-docs mirror: Fetch, Service Worker, Push, Notifications, Background Synchronization, Web Animations, HTMLMediaElement, WebExtensions",
+  "kind": "spec",
+  "summary": "MDN Web Docs reference pages (snapshot of mdn/content main, 2026-11-15) for 8 areas: Fetch API (Request/Response/Headers), Service Worker API (Cache, Clients, FetchEvent, registration), Push API, Notifications API, Background Synchronization, Web Animations API, HTMLMediaElement, and browser extensions (WebExtensions JavaScript APIs, manifest.json keys, guides).",
+  "homepage": "https://developer.mozilla.org/",
+  "docs_url": "https://developer.mozilla.org/en-US/docs/Web/API",
+  "license": "Prose: CC-BY-SA-2.5. Code examples: CC0 (added on or after 2010-08-20) or MIT (added before). Per mdn/content LICENSE.md.",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{fetch_api,headers,request,response}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/fetch",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{service_worker_api,cache,cachestorage,client,clients,extendableevent,extendablemessageevent,fetchevent,installevent,navigationpreloadmanager,serviceworker,serviceworkercontainer,serviceworkerglobalscope,serviceworkerregistration,windowclient}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/service-worker",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{push_api,pushevent,pushmanager,pushmessagedata,pushsubscription,pushsubscriptionoptions}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/push",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{notifications_api,notification,notificationevent}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/notifications",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{background_synchronization_api,syncmanager,syncevent}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/background-sync",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{web_animations_api,animation,keyframeeffect,animationtimeline,documenttimeline,animationevent}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/web-animations",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/htmlmediaelement",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/html-media-element",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/mozilla/add-ons/webextensions",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/webextensions",
+      "license": "CC-BY-SA-2.5 / CC0"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "English (en-US) MDN source pages for the 8 sections, exactly the folders the user's ~/.mavis/docs.local/mdn-* mirror tracks: each API's overview folder and guides plus every page of its interface folders (interface, constructor, properties, methods, events), all of HTMLMediaElement, and the whole Mozilla/Add-ons/WebExtensions tree (51 JavaScript API namespaces, 42 manifest.json keys, guides and tutorials).",
+  "gaps": [
+    "mdn/content is not tagged or versioned; this is a snapshot of the main branch at commit bbab881 taken 2026-11-15 (folder name = snapshot date)",
+    "Browser compatibility tables ({{Compat}}, {{WebExtAllCompatTables}}) and specification tables ({{Specifications}}) are built by MDN from the separate browser-compat-data project and are NOT included; each page has a one-line note naming its browser-compat key and linking the live page",
+    "Interactive live samples ({{EmbedLiveSample}}), example-extension lists ({{WebExtExamples}}, {{WebExtAllExamples}}), sidebars, inheritance diagrams and the subpage listing on webextensions/api/index.md ({{SubpagesWithSummaries}}) are dropped; the source code of live samples is still in each page",
+    "Images removed (152 PNG, 12 SVG incl. the service-worker lifecycle diagrams in using_service_workers/, a few JPG/GIF/WebP)",
+    "Members that live on other interfaces are not included, matching the mirror's scope: Window.fetch()/WorkerGlobalScope.fetch(), Window.fetchLater() and FetchLaterResult, Element.animate()/getAnimations(), Document.timeline, HTMLAudioElement/HTMLVideoElement, PeriodicSyncManager, Background Fetch interfaces; their ServiceWorkerRegistration/ServiceWorkerGlobalScope entry points (pushManager, sync, showNotification, push/sync/notificationclick events) ARE included under service-worker/",
+    "The RequestInit dictionary page (all fetch()/Request() options on one page, files/en-us/web/api/requestinit) is outside the mirror's folder list and not included; each option is still described on its Request property page (request/cache/, request/credentials/, request/keepalive/, …)",
+    "Links inside pages stay as MDN site paths (/en-US/docs/...) and point to the live site, not to files in this set",
+    "Other MDN Web APIs, CSS animations and the HTTP reference are not included"
+  ],
+  "notes": "Scope and folder lists taken from the user's other mirror (~/.mavis/docs.local/mdn-*/.source.json sparse_paths; their PATCHES.md record no content patches). Fetched in one sparse clone of mdn/content main; licence confirmed from LICENSE.md at the same commit. Layout: the seven Web API sections sit under content/web-api-reference/<section>/ (folder name ends in api-reference/ so search labels them API), each keeping MDN's own lower-case folder names (e.g. fetch/request/clone/index.md). WebExtensions is kept as its own top-level folder content/webextensions/ with MDN's structure unchanged because it is a mix of guides/tutorials and reference: its JavaScript API reference lives in MDN's own webextensions/api/ subfolder, which search already labels API via the /api/ path rule, while the tutorials and manifest.json key pages are labelled guide. KumaScript macros rendered (outside fenced code and inline code spans only): inline cross-references domxref/DOMxRef, jsxref, cssxref, WebExtAPIRef, HTTPHeader, HTTPMethod, HTTPStatus, CSP, HTMLElement -> inline code text using the display argument when given, otherwise the target with '/' shown as '.' (HTMLElement('video') -> `<video>`; domxref with the 4th 'nocode' argument -> plain text); Glossary -> plain text; rfc -> 'RFC n'. Status badges optional_inline, ReadOnlyInline, deprecated_inline, experimental_inline, non-standard_inline, SecureContext_Inline -> italic '(optional)', '(read-only)', etc. Banner macros SeeCompatTable, Non-standard_Header, SecureContext_Header, AvailableInWorkers -> one-line blockquote notes. EmbedYouTube -> a YouTube URL. Dropped: APIRef, DefaultAPISidebar, AddonSidebar, InheritanceDiagram, EmbedLiveSample, EmbedGHLiveSample, WebExtExamples, WebExtAllExamples, SubpagesWithSummaries. Compat/WebExtAllCompatTables/Specifications -> italic note with the page's browser-compat key and live-page link (the 4 pages with spec-urls front matter list those URLs instead). Three macros written inside inline code spans were rendered by hand; MDN's escaped mustaches (\\{{variable}}) unescaped. YAML front matter (title, slug, page-type, status, browser-compat) kept as-is. No other text changed.",
+  "stats": {
+    "files": 1151,
+    "doc_files": 1151,
+    "spec_files": 0,
+    "megabytes": 4.36
+  }
+}
