@@ -1,0 +1,59 @@
+---
+title: Versions &amp; deployments
+description: Understand how Workers tracks changes with versions and releases them with deployments.
+source_url: https://developers.cloudflare.com/workers/versions-and-deployments/
+last_updated: Nov 12, 2026
+---
+
+# Versions & deployments
+
+Every time you change your Worker's code or configuration, Workers creates a **version**. A **deployment** determines which version(s) are actively serving traffic.
+
+![Versions and Deployments](https://developers.cloudflare.com/cdn-cgi/image/onerror=redirect,width=1338,height=878,format=webp/_astro/versions-and-deployments.Dnwtp7bX.png)
+
+## Versions
+
+A version captures the complete state of your Worker at a point in time: its [bundled code](https://developers.cloudflare.com/workers/wrangler/bundling/), [static assets](https://developers.cloudflare.com/workers/static-assets/), [bindings](https://developers.cloudflare.com/workers/runtime-apis/bindings/), and [compatibility settings](https://developers.cloudflare.com/workers/configuration/compatibility-dates/). Each version has a unique ID and tracks who created it, when, and from where.
+
+You can optionally attach a message and tag to a version when you upload it.
+
+Note
+
+State changes for associated [storage resources](https://developers.cloudflare.com/workers/platform/storage-options/) such as [KV](https://developers.cloudflare.com/kv/), [R2](https://developers.cloudflare.com/r2/), [Durable Objects](https://developers.cloudflare.com/durable-objects/), and [D1](https://developers.cloudflare.com/d1/) are not tracked with versions.
+
+## Deployments
+
+A deployment determines which version(s) of your Worker are actively serving traffic. A deployment can reference one version (serving 100% of traffic) or two versions (with traffic split between them during a [gradual deployment](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/)).
+
+Each deployment tracks who created it, when, and which version(s) it includes.
+
+Traffic percentages control routing by default. A [version override](https://developers.cloudflare.com/workers/versions-and-deployments/version-overrides/) can select a version in the deployment, even at 0% of traffic.
+
+## Default behavior
+
+When you run [`wrangler deploy`](https://developers.cloudflare.com/workers/wrangler/commands/workers/#deploy), Workers creates a version and sets its deployment to 100% of traffic.
+
+Deployment changes take time to reach every location on Cloudflare's network. During this time, locations can use different versions. A browser makes separate requests for HTML and its assets. Those requests can use different versions, even when you deploy to 100% of traffic. Refer to [Version skew and static assets](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/) for examples and strategies.
+
+You can decouple them so that uploading a version and deploying it are independent actions. This gives you control over when new code goes live, and lets you use strategies like [gradual deployments](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/) or manual promotion. Refer to [Deployment management](https://developers.cloudflare.com/workers/versions-and-deployments/deployment-management/) for details.
+
+## View versions and deployments
+
+### Via Wrangler
+
+Wrangler allows you to view the 100 most recent versions and deployments. Refer to the [`versions list`](https://developers.cloudflare.com/workers/wrangler/commands/workers/#versions-list) and [`deployments list`](https://developers.cloudflare.com/workers/wrangler/commands/workers/#deployments-list) documentation for the commands.
+
+### Via the Cloudflare dashboard
+
+1. In the Cloudflare dashboard, go to the **Workers & Pages** page. [Go to **Workers & Pages** ↗](https://dash.cloudflare.com/?to=/:account/workers-and-pages)
+2. Select your Worker > **Deployments**.
+
+## Next steps
+
+- [Deployment management](https://developers.cloudflare.com/workers/versions-and-deployments/deployment-management/) - Upload versions without deploying them and control when they go live
+- [Version skew and static assets](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/) - Understand related requests during deployments and asset availability for older pages
+- [Version URLs](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/) - Test new versions before deploying them to production
+- [Gradual deployments](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/) - Split traffic between two versions using percentage-based routing
+- [Version affinity](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/version-affinity/) - Keep requests with the same key on one version while the deployment configuration stays the same
+- [Version overrides](https://developers.cloudflare.com/workers/versions-and-deployments/version-overrides/) - Send a request to a specific version by ID for smoke testing and pinning between Workers
+- [Rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) - Revert to a previously deployed version
