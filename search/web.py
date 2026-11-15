@@ -62,11 +62,27 @@ def do_search(q: str, library: str | None, version: str | None, k: int, mode: st
                      for h in hits]}
 
 
-def read_file(path: str) -> dict | None:
+def read_file(path: str) -> tuple[dict, int]:
     target = (config.ROOT / path).resolve()
-    if config.LIBS.resolve() not in target.parents or not target.is_file():
-        return None
-    return {"path": path, "lines": target.read_text(encoding="utf-8", errors="replace").splitlines()}
+    if config.LIBS.resolve() not in target.parents:
+        return {"error": f"not a path inside libraries/: {path}"}, 400
+    if not target.is_file():
+        return {"error": f"this page isn't in the local copy of the docs: {path} "
+                         "(the link that led here points at a page that was never downloaded)"}, 404
+    return {"path": path, "lines": target.read_text(encoding="utf-8", errors="replace").splitlines()}, 200
+
+
+MAX_RESOLVE_BODY = 1 << 20
+
+
+def resolve_links(body: dict) -> dict:
+    from search.links import resolve_many
+    if not isinstance(body, dict):
+        raise ValueError("expected a JSON object")
+    frm, hrefs = body.get("from"), body.get("hrefs")
+    if not isinstance(frm, str) or not isinstance(hrefs, list) or not all(isinstance(h, str) for h in hrefs):
+        raise ValueError("expected {\"from\": path, \"hrefs\": [link, ...]}")
+    return {"links": resolve_many(frm, hrefs[:5000])}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -120,11 +136,31 @@ class Handler(BaseHTTPRequestHandler):
                 dt = dt if dt in ("guide", "api", "release-notes") else None
                 return self._json(do_search(q, qs.get("library") or None, qs.get("version") or None, k, mode, dt))
             if url.path == "/api/file":
-                f = read_file(qs.get("path", ""))
-                return self._json(f) if f else self._json({"error": "not a file under libraries/"}, 404)
+                return self._json(*read_file(qs.get("path", "")))
             return self._send(404, b"not found", "text/plain")
         except SystemExit as exc:  # embedder/store report setup problems this way
             return self._json({"error": str(exc)}, 503)
+        except Exception as exc:  # noqa: BLE001
+            return self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
+
+    def do_POST(self):  # noqa: N802
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
+        if host not in ("127.0.0.1", "localhost"):
+            return self._send(403, b"forbidden", "text/plain")
+        if urlsplit(self.path).path != "/api/resolve":
+            return self._send(404, b"not found", "text/plain")
+        if not (self.headers.get("Content-Type") or "").startswith("application/json"):
+            return self._json({"error": "expected application/json"}, 415)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = -1
+        if not 0 < n <= MAX_RESOLVE_BODY:
+            return self._json({"error": "bad Content-Length"}, 413)
+        try:
+            return self._json(resolve_links(json.loads(self.rfile.read(n))))
+        except (ValueError, AttributeError) as exc:
+            return self._json({"error": str(exc)}, 400)
         except Exception as exc:  # noqa: BLE001
             return self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 
