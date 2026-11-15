@@ -1,0 +1,77 @@
+{
+  "name": "TypeScript",
+  "slug": "typescript",
+  "version": "7.0",
+  "release": "7.0.2",
+  "requested": "TypeScript, latest stable release",
+  "kind": "language",
+  "summary": "TypeScript language docs from typescriptlang.org: handbook, reference, modules reference, declaration files, JS/JSDoc, tsconfig reference (every option), release notes 1.1-6.0, plus the TypeScript 7 (native Go port) README and intentional-changes list.",
+  "homepage": "https://www.typescriptlang.org",
+  "docs_url": "https://www.typescriptlang.org/docs/",
+  "license": "CC-BY-4.0 (typescriptlang.org docs, TypeScript-website LICENSE); Apache-2.0 (typescript-go README/CHANGES)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/microsoft/TypeScript-website.git",
+      "ref": "v2",
+      "path": "packages/documentation/copy/en",
+      "commit": "4ec663ac4412c3a7086401bd5a8811565589b11d",
+      "dest": "content/docs",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/microsoft/TypeScript-website.git",
+      "ref": "v2",
+      "path": "packages/documentation/copy/en/release-notes",
+      "commit": "4ec663ac4412c3a7086401bd5a8811565589b11d",
+      "dest": "content/release-notes",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/microsoft/TypeScript-website.git",
+      "ref": "v2",
+      "path": "packages/tsconfig-reference/copy/en",
+      "commit": "4ec663ac4412c3a7086401bd5a8811565589b11d",
+      "dest": "content/tsconfig-reference",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "other",
+      "url": "https://www.typescriptlang.org/page-data/tsconfig/page-data.json",
+      "ref": "live site, fetched 2026-11-15",
+      "dest": "content/tsconfig-reference/options",
+      "license": "CC-BY-4.0",
+      "note": "Site-generated per-option facts (Default, Allowed, Related, Released, Recommended, Deprecated, Internal) and the category groupings, appended to option and category pages."
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/microsoft/typescript-go.git",
+      "ref": "typescript/v7.0.2",
+      "path": "README.md, CHANGES.md",
+      "commit": "2bd066d87f5bafd315be9f40889d0a60b9e58e0b",
+      "dest": "content/release-notes/typescript-7",
+      "license": "Apache-2.0"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "All English pages of the TypeScript website docs package (get-started, handbook v2 and legacy v1, reference, modules reference, declaration files and templates, JavaScript/JSDoc, project configuration incl. the tsc CLI options table, tutorials, nightly builds), every TSConfig option page with its site-generated facts, the TSConfig sections and categories, release notes 1.1 through 6.0, and the TypeScript 7.0.2 README and intentional-changes list (CHANGES.md) from microsoft/typescript-go.",
+  "gaps": [
+    "The website lags the release: npm latest is 7.0.2 (2026-08-20) but the site has no TypeScript 7.0 release-notes page; its newest is 6.0. The official 7.0 notes are only the devblogs announcement (https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/), not included because devblogs content is not under an open licence. The typescript-go README and CHANGES.md stand in for it.",
+    "The handbook and TSConfig reference describe the 6.0-era compiler; options deprecated in 6.0 and removed in 7.0 (baseUrl, target es5, moduleResolution node10/classic, module amd/umd/system, outFile, downlevelIteration, ...) still have full pages without a 7.0 note.",
+    "Some site-generated 'Option facts' predate the 6.0 default changes (e.g. target, module and rootDir defaults); trust 'Simple Default Changes' in release-notes/TypeScript 6.0.md over them.",
+    "No TSConfig pages exist upstream for ignoreDeprecations or stableTypeOrdering (both are described in the 6.0 release notes).",
+    "TypeScript-website is not tagged per release; taken from branch v2 at the commit recorded.",
+    "Not included: the tsc --help output page (generated from the compiler at build time; upstream cli/help.md is only front matter), the playground examples, the TS compiler API wiki, the devblogs posts, the JSON schema for tsconfig (the committed copy in the website repo is stale), and non-English translations.",
+    "Twoslash markers in code samples (// ^?, // @errors: ..., // @noErrors) are left as written; the site renders them as hover info and inline errors.",
+    "Mermaid diagram sources under docs/modules-reference/diagrams are kept; the rendered SVGs were removed."
+  ],
+  "notes": "Resolved with `npm view typescript dist-tags` (latest 7.0.2; 7.1.0-beta and 7.0.1-rc skipped) and `gh release list -R microsoft/TypeScript`. Folder is the 7.0 release line because the docs are published unversioned for the current release; release is the exact npm latest. Kept the site's folder structure; moved release-notes out of docs/ so search classifies them. Appended an 'Option facts' section to 126 of 136 option pages and an option list to the 13 category pages the live site uses, both extracted from the live tsconfig page-data JSON; deleted 9 legacy category stubs and cli/help.md that held only a title. Removed SVGs, the diagrams README (build instructions) and mermaid.config.json. Japanese text in release-notes/TypeScript 2.6.md is a localized-output example, kept. No instructions aimed at AI agents were found in the downloaded docs.",
+  "stats": {
+    "files": 291,
+    "doc_files": 291,
+    "spec_files": 0,
+    "megabytes": 2.12
+  }
+}
