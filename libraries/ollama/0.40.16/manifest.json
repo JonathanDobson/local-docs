@@ -1,0 +1,55 @@
+{
+  "name": "Ollama",
+  "slug": "ollama",
+  "version": "0.40.16",
+  "requested": "Ollama, latest stable release",
+  "kind": "application",
+  "summary": "Run LLMs locally or in Ollama's cloud: install (macOS/Linux/Windows/Docker), CLI, Modelfile, REST API + OpenAPI spec, OpenAI/Anthropic compatibility, capabilities (tools, thinking, structured outputs, embeddings, decision), GPU, FAQ, troubleshooting.",
+  "homepage": "https://ollama.com",
+  "docs_url": "https://docs.ollama.com/",
+  "license": "MIT",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/ollama/ollama.git",
+      "ref": "v0.40.16",
+      "path": "docs",
+      "commit": "d63b702609c4300a2ca07be2bdb0adb9834725e5",
+      "dest": "content",
+      "license": "MIT"
+    },
+    {
+      "type": "openapi",
+      "url": "https://github.com/ollama/ollama/blob/v0.40.16/docs/openapi.yaml",
+      "ref": "v0.40.16",
+      "commit": "d63b702609c4300a2ca07be2bdb0adb9834725e5",
+      "dest": "api/openapi.yaml",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/ollama/ollama/releases",
+      "ref": "v0.40.0..v0.40.16",
+      "dest": "content/release-notes",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "Every English page of the docs/ folder at tag v0.40.16 (the source of docs.ollama.com): quickstart, cloud, capabilities, CLI, Modelfile, template syntax, context length, platform install pages, Docker, import, FAQ, GPU/hardware support, troubleshooting, development guide, all integration pages, the API Reference guide pages (introduction, authentication, streaming, usage, errors, OpenAI and Anthropic compatibility, cloud usage, balance), the legacy single-page api.md, the OpenAPI 3.1 spec with generated endpoint and schema pages, and GitHub release notes for all 17 stable v0.40.x releases (v0.40.0 to v0.40.16).",
+  "gaps": [
+    "Images, logos, favicons, styling.css and the Mintlify docs.json site config were dropped; pages that show screenshots (mainly integrations and the app settings) lose that visual content.",
+    "docs/tools/extract-examples (a Go helper for the docs build, not documentation) was not included.",
+    "Mintlify components (<Note>, <Tabs>, <CodeGroup>, <Card>, <Accordion>) are left as written; content inside them is plain text and searchable.",
+    "The live site's per-endpoint API pages are rendered by Mintlify from openapi.yaml; here they are the generated api/endpoints/untagged.md and api/schemas.md (the spec has no tags, so all 17 operations are in one file).",
+    "Python and JavaScript client library docs (ollama-python, ollama-js) are separate repos and not included.",
+    "The ollama.com model library pages (model cards, tags) are not documentation in this repo and are not included.",
+    "Release notes cover only the 0.40 minor line; v0.40.17-rc0 (pre-release) is excluded."
+  ],
+  "notes": "Resolved with `gh release list -R ollama/ollama`: v0.40.16 is marked Latest (2026-11-09); v0.40.17-rc0 is a pre-release and skipped. The docs are Markdown/MDX in the main repo under docs/, taken at the release tag, so the folder is named after the exact release. The tag commit d63b702 is the same commit the user's other mirror (~/.mavis/docs.local/ollama) last synced from main. No includes, snippets or build-time placeholders were found in the pages. The OpenAPI spec's info.version is 0.1.0 (the spec's own version, not a placeholder), so openapi2md was run without --version; its pages are titled 'Ollama API 0.1.0'. content/api.md is the older single-page REST reference that upstream still ships alongside the newer pages (it says the API docs are moving to docs.ollama.com/api); it is kept because it documents request/response fields with examples. Release notes are `gh release view` bodies with a title and release-date header added.",
+  "stats": {
+    "files": 84,
+    "doc_files": 83,
+    "spec_files": 1,
+    "megabytes": 0.46
+  }
+}
