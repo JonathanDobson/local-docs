@@ -1,0 +1,56 @@
+{
+  "name": "ESLint",
+  "slug": "eslint",
+  "version": "10.15.0",
+  "requested": "ESLint, latest stable release",
+  "kind": "tool",
+  "summary": "Pluggable JavaScript/TypeScript linter: flat config (eslint.config.js), CLI, every core rule, custom rules/plugins/parsers/processors, Node.js API (ESLint, Linter, RuleTester), migration guides.",
+  "homepage": "https://eslint.org",
+  "docs_url": "https://eslint.org/docs/latest/",
+  "license": "MIT (docs, eslint/eslint); Apache-2.0 (release blog post, eslint/eslint.org)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/eslint/eslint.git",
+      "ref": "v10.15.0",
+      "path": "docs/src (use/, extend/, integrate/, maintain/, rules/, about/, pages/flags.md; _data/*.json for rule metadata)",
+      "commit": "a2101d992ab8a5d49ab7c960e9f5f67707530703",
+      "dest": "content",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v10.15.0",
+      "ref": "v10.15.0",
+      "dest": "content/release-notes/v10.15.0.md",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/eslint/eslint.org/blob/main/src/content/blog/2026-11-13-eslint-v10.15.0-released.md",
+      "ref": "main",
+      "commit": "ef3d1e5da8c4e7e3fe7050b71dd79b7cdd713b8c",
+      "dest": "content/release-notes/blog/2026-11-13-eslint-v10.15.0-released.md",
+      "license": "Apache-2.0"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "All user docs (use/, incl. configure/ flat config, CLI, formatters, feature flags, MCP server, suppressions, migration guides 1.0 to 10.0), every core rule page (292 current + 20 removed) plus a generated rules index, extend/ (plugins, custom rules, parsers, processors, formatters, languages, code path analysis), integrate/ (Node.js API reference and integration tutorial), maintain/, about/, and v10.15.0 release notes (GitHub release + blog post).",
+  "gaps": [
+    "contribute/ (contributor guide: dev environment, core rule authoring, PR process) not included; see https://eslint.org/docs/latest/contribute/",
+    "Eleventy site code dropped (_includes, _plugins, assets, library/ component pages, versions/languages/404 pages, homepage)",
+    "Images/diagrams dropped: extend/code-path-analysis.md keeps its :::img-container markers but the SVG diagrams are gone; other pages may reference images under /assets",
+    "Package-manager tabs (npm/yarn/pnpm/bun) are rendered as one shell block listing all four commands instead of tabs",
+    "Rule example blocks (::: correct / ::: incorrect containers) are kept as-is; the site's 'Open in Playground' links are not reproduced",
+    "Rule pages do not list each rule's default options (meta.defaultOptions) — the live site doesn't either; see the Options section of each page",
+    "Release notes cover only the 10.15 minor line (v10.15.0); earlier 10.x changes are summarized only via use/migrate-to-10.0.0.md",
+    "Internal links are site-relative (e.g. ../use/configure/rules) without .md extensions, as in the source"
+  ],
+  "notes": "Version resolved with `npm view eslint dist-tags` (latest: 10.15.0; next: 10.0.0-rc.2 is older; maintenance: 9.39.5) and `gh release list -R eslint/eslint` (v10.15.0 Latest, 2026-11-13). Docs taken from docs/src at tag v10.15.0, so the folder is the exact version. Build-time content resolved with a converter (not committed): Nunjucks npm_tabs/npx_tabs macros expanded into shell blocks using _data/conversions.json; {% from %} imports, {% raw %} markers and {# #} comments removed; pages/flags.md moved to use/flags.md with its active/inactive flag tables filled from lib/shared/flags.js at the tag (test_only flags excluded, as the site does); pages/rules.md regenerated as rules/index.md from _data/rules.json and rules_categories.js. Each rule page gets what the doc.html layout adds: description, rule type, recommended/fixable/hasSuggestions/frozen/dialects badges and deprecation notice from _data/rules_meta.json (generated from lib/rules meta at the tag, so no rule metadata was lost), plus 'Handled by TypeScript', 'Related Rules' (front matter), 'Version' (_data/rule_versions.json), 'Further Reading' (titles from _data/further_reading_links.json) and 'Resources' links pinned to v10.15.0. Badge wording follows components/rule-categories.macro.html. Front matter kept. integrate/ was left in place rather than renamed to api-reference/, to keep the site's URL structure. Literal {{placeholders}} remaining in code samples are ESLint message-template syntax, not build markers.",
+  "stats": {
+    "files": 377,
+    "doc_files": 377,
+    "spec_files": 0,
+    "megabytes": 2.16
+  }
+}
