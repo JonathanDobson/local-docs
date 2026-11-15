@@ -1,0 +1,76 @@
+---
+title: OpenTelemetry export
+description: Configure OpenTelemetry export for Workers logs and traces.
+source_url: https://developers.cloudflare.com/workers/observability/opentelemetry-export/
+last_updated: Nov 12, 2026
+---
+
+# OpenTelemetry export
+
+Workers can export OpenTelemetry-compliant logs and traces to external destinations. First, [create a destination and configure your provider](https://developers.cloudflare.com/observability/export/opentelemetry/).
+
+## Supported telemetry
+
+You can export these Workers telemetry types:
+
+- **Traces** - Request flows through your Worker and connected services
+- **Logs** - Application and system logs, including `console.log()` output
+
+## Configure export
+
+Add your destination names to your Wrangler configuration. Each name must match a destination configured in the dashboard.
+
+```jsonc
+{
+	"observability": {
+		"traces": {
+			"enabled": true,
+			"destinations": ["tracing-destination-name"],
+
+			// traces sample rate of 5%
+			"head_sampling_rate": 0.05,
+
+			// optional: export without storing traces in Cloudflare
+			"persist": false
+		},
+		"logs": {
+			"enabled": true,
+			"destinations": ["logs-destination-name"],
+
+			// logs sample rate of 60%
+			"head_sampling_rate": 0.6,
+
+			// optional: export without storing logs in Cloudflare
+			"persist": false
+		}
+	}
+}
+```
+
+```toml
+[observability.traces]
+enabled = true
+destinations = [ "tracing-destination-name" ]
+head_sampling_rate = 0.05
+persist = false
+
+[observability.logs]
+enabled = true
+destinations = [ "logs-destination-name" ]
+head_sampling_rate = 0.6
+persist = false
+```
+
+\`persist\` and pricing
+
+By default, `persist` is `true`. Logs and traces are exported and stored in Cloudflare. Beginning December 1, 2026, persisted data contributes to [Cloudflare Observability ingestion and storage usage](https://developers.cloudflare.com/observability/pricing/). Set `persist` to `false` if you only need data in your external destination.
+
+When `persist` is enabled, the Cloudflare-stored copy of your logs and traces follows your account's [Customer Metadata Boundary](https://developers.cloudflare.com/data-localization/metadata-boundary/) setting when one is configured. Exported data is sent to the destination you configure.
+
+Viewing availability for the Cloudflare-stored copy is subject to the Customer Metadata Boundary limitations listed in [Data Localization compatibility](https://developers.cloudflare.com/data-localization/compatibility/).
+
+Redeploy your Worker after updating its Wrangler configuration. Events may take several minutes to reach your destination.
+
+## Known limitations
+
+Workers infrastructure metrics and custom metrics cannot be exported through OpenTelemetry.
