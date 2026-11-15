@@ -1,0 +1,64 @@
+{
+  "name": "Express",
+  "slug": "express",
+  "version": "5",
+  "release": "5.3.0",
+  "requested": "Express, latest stable release",
+  "kind": "framework",
+  "summary": "Minimal Node.js web framework: getting started, routing, middleware, error handling, template engines, the 5.x API reference (express(), app, req, res, Router), migrating to v5, security/performance best practices, and the official middleware modules.",
+  "homepage": "https://expressjs.com/",
+  "docs_url": "https://expressjs.com/en/5x/api/",
+  "license": "CC-BY-4.0 (expressjs.com docs), MIT (express History.md and GitHub release notes)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/expressjs/expressjs.com.git",
+      "ref": "main",
+      "path": "src/content/docs/en/5x, src/content/api/5x, src/content/pages/en",
+      "commit": "2cbcce8fdc5b31b7e5ecdbf0c80fd52e9efaa3a2",
+      "dest": "content",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/expressjs/expressjs.com.git",
+      "ref": "main",
+      "path": "src/content/blog/2024-10-15-v5-release.md, src/content/blog/2025-03-31-v5-1-latest-release.md",
+      "commit": "2cbcce8fdc5b31b7e5ecdbf0c80fd52e9efaa3a2",
+      "dest": "content/release-notes/blog",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/expressjs/express/blob/v5.3.0/History.md",
+      "ref": "v5.3.0",
+      "commit": "cf6722bf89a86905281d9160b6482e08166b5ef0",
+      "dest": "content/release-notes/History.md",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/expressjs/express/releases",
+      "ref": "v5.0.0..v5.3.0",
+      "dest": "content/release-notes/releases",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "Every English 5.x page of expressjs.com: starter, guide and advanced pages for 5.x; the 5.x API reference (index plus express, application, request, response, router pages); the version-independent site pages (migrating to Express 5, database integration, security and performance best practices, health checks and graceful shutdown, security updates, version support, glossary, utility modules, community/contributing, and the official middleware module READMEs); the 5.x section of History.md at v5.3.0; GitHub release notes v5.0.0 to v5.3.0; the v5.0 and v5.1 announcement blog posts.",
+  "gaps": [
+    "expressjs.com is not tagged per release; content taken from main at the commit above, which documents the 5.x line (it may describe 5.x behaviour that differs slightly from 5.3.0 if main moves ahead of the release).",
+    "Translations (de, es, fr, it, ja, ko, pt-br, zh-cn, zh-tw) dropped; 4.x and 3.x API and guide pages not included; the 'Moving to Express 4' migration guide not included.",
+    "Middleware pages under resources/middleware are the modules' own READMEs, pulled by the site's script from each repo's master branch and npm 'latest', not pinned to what express 5.3.0 depends on.",
+    "Site components (<Signature>, <Param>, <Alert>, <PackageManagerCommand>, <MiddlewareInfo>, <Card>) are left as-is in the MDX; their text is readable inline. Code samples come in cjs/mjs/ts variants as separate fenced blocks.",
+    "Blog posts other than the v5.0/v5.1 announcements (monthly security-release posts, CVE write-ups) not included.",
+    "Pre-release notes (5.0.0-alpha/beta) appear only in History.md; no GitHub release pages for them."
+  ],
+  "notes": "Latest stable resolved with `npm view express dist-tags` on 2026-11-15: latest 5.3.0 (latest-4 is 4.22.3). The site keeps docs per major (5x vs 4x), so the folder is the release line `5` with release 5.3.0. The redesigned (Astro) expressjs.com no longer assembles the API page from include fragments: the 5.x API is written as one MDX file per section (api/5x/api.mdx plus api/5x/api/{express,application,request,response,router}/index.mdx), saved here as content/api-reference/{index,express,application,request,response,router}.mdx; no includes, placeholders or version variables were found to resolve. The site's version-independent pages (src/content/pages/en) were merged into content/advanced, content/guide and content/resources to match their site URLs (/en/advanced/..., /en/guide/..., /en/resources/...); support.mdx is the version-support table. History.md was cut to its 5.x entries (5.3.0 down to 5.0.0-alpha.1). GitHub release bodies saved with a title line added.",
+  "stats": {
+    "files": 60,
+    "doc_files": 60,
+    "spec_files": 0,
+    "megabytes": 0.68
+  }
+}
