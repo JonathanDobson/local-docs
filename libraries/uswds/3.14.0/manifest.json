@@ -1,0 +1,50 @@
+{
+  "name": "U.S. Web Design System (USWDS)",
+  "slug": "uswds",
+  "version": "3.14.0",
+  "release": "3.14.0",
+  "requested": "USWDS, latest stable release",
+  "kind": "framework",
+  "summary": "Design system for U.S. federal websites, release 3.14.0 (@uswds/uswds): every component page (markup, guidance, Sass settings, variants, changelog) and its accessibility tests, utilities, design tokens, Sass settings reference, developer getting-started and migration guides, patterns, page templates, accessibility and performance guidance, and 3.x release notes.",
+  "homepage": "https://designsystem.digital.gov/",
+  "docs_url": "https://designsystem.digital.gov/",
+  "license": "Public domain (U.S. Government work) within the United States, plus CC0 1.0 Universal worldwide (uswds-site and uswds LICENSE.md).",
+  "sources": [
+    {
+      "type": "crawl",
+      "url": "https://designsystem.digital.gov/",
+      "ref": "main",
+      "commit": "af13d80f071c3d897bee422f51954d9d7d156474",
+      "repo": "https://github.com/uswds/uswds-site.git",
+      "dest": "content",
+      "license": "Public domain / CC0 1.0",
+      "crawled": "2026-11-15"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/uswds/uswds/releases",
+      "ref": "v3.14.0",
+      "commit": "92391c3b1bf536d15fe85846c16c2c0937049b16",
+      "dest": "content/release-notes",
+      "license": "Public domain / CC0 1.0"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "All 47 published component pages (with every variant, guidance section, settings and variant tables, package, and 'Latest updates' changelog) plus 44 component accessibility-test pages; components overview, packages, lifecycle and status; 15 utility pages plus the utilities overview; design tokens (color system/theme/state tokens, typesetting, spacing units, shadow, opacity, order, flex, z-index); developer docs, getting started (phases 1-3, resources), settings reference, migration to 3.0 and 2.0, code guidelines, accessibility, implementations, showcase, sample contract language; patterns (complex form, create a user profile, select a language); page templates; performance guidance; website standards, design principles, maturity model, how to use USWDS; About and USWDS Next pages; two security updates; GitHub release notes for every 3.x release (v3.0.0-v3.14.0) and the 'Introducing USWDS 3.0' announcement.",
+  "gaps": [
+    "uswds-site has no tag or release matching USWDS 3.14.0 (its only tag is v1.3.0 from 2017). The site is built from uswds-site main, which pins @uswds/uswds 3.14.0 and sets uswds_version: 3.14.0 in _config.yml; content is a 2026-11-15 snapshot of the live site, which corresponds to main at commit af13d80.",
+    "Pages were crawled from the rendered site rather than taken from the Jekyll source, because component pages are assembled at build time from front matter, guidance include files, _data YAML (settings, accessibility tests, changelogs, tokens, utilities) and markup taken from the @uswds/uswds package; the rendered pages hold all of that resolved.",
+    "Live component previews, images, colour swatches and Storybook demo iframes are not included (demo links point to a cloud.gov preview site). Utility pages list class names and values as flat text rather than tables.",
+    "Site-only tab and section headings that render as images or buttons came out empty and were removed.",
+    "Not included: the 2017-2022 'What's new' blog posts and case studies (except 'Introducing USWDS 3.0'), downloadable files (design kits, maturity worksheets, ACR .docx, PDFs), the /download page, the 404 page, site search, and the site's llms.txt index.",
+    "Source code, Sass and JavaScript of @uswds/uswds itself are not included; only the documentation site and release notes.",
+    "Demo-content pages /templates/docs/ and /templates/landing/ (lorem-style sample pages linked from the template pages) and a one-line legacy redirect page (/patterns/language-select/two-languages/) were dropped; the template pages themselves (documentation-page, landing-page, etc.) are kept."
+  ],
+  "notes": "Version: gh release list -R uswds/uswds shows v3.14.0 (2026-08-18) as latest stable; uswds-site main pins @uswds/uswds 3.14.0, so the live site documents exactly that release. Crawled with tools/crawl.py seeded from sitemap.xml (wrapped so a page with no content node is skipped instead of crashing). Post-processing: removed duplicate pages served both at /x and /x/ (kept x/index.md); removed the duplicate ```text copy of each example's markup that the site shows next to the ```html 'Code' panel (77 blocks); removed empty headings; stripped the ' | U.S. Web Design System (USWDS)' suffix from titles and added each page title as an H1. Release notes fetched with gh release view for every non-prerelease v3.x tag. Non-Latin text in the select-a-language pattern pages is example content (language names) and was kept. The live site's llms.txt contains guidance addressed to coding agents (use published markup, prefer tokens/utilities, don't add framework wrappers); it was not ingested and was treated as data.",
+  "stats": {
+    "files": 244,
+    "doc_files": 244,
+    "spec_files": 0,
+    "megabytes": 2.95
+  }
+}

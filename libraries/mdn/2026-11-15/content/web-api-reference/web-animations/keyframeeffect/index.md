@@ -1,0 +1,98 @@
+---
+title: KeyframeEffect
+slug: Web/API/KeyframeEffect
+page-type: web-api-interface
+browser-compat: api.KeyframeEffect
+---
+
+The **`KeyframeEffect`** interface of the [Web Animations API](/en-US/docs/Web/API/Web_Animations_API) lets us create sets of animatable properties and values, called **keyframes.** These can then be played using the `Animation()` constructor.
+
+## Constructor
+
+- `KeyframeEffect()`
+  - : Returns a new `KeyframeEffect` object instance, and also allows you to clone an existing keyframe effect object instance.
+
+## Instance properties
+
+- `KeyframeEffect.target`
+  - : Gets and sets the element, or originating element of the pseudo-element, being animated by this object. This may be `null` for animations that do not target a specific element or pseudo-element.
+- `KeyframeEffect.pseudoElement`
+  - : Gets and sets the selector of the pseudo-element being animated by this object. This may be `null` for animations that do not target a pseudo-element.
+- `KeyframeEffect.iterationComposite`
+  - : Gets and sets the iteration composite operation for resolving the property value changes of this keyframe effect.
+- `KeyframeEffect.composite`
+  - : Gets and sets the composite operation property for resolving the property value changes between this and other keyframe effects.
+
+## Instance methods
+
+_This interface inherits some of its methods from its parent, `AnimationEffect`._
+
+- `AnimationEffect.getComputedTiming()`
+  - : Returns the calculated, current timing values for this keyframe effect.
+- `KeyframeEffect.getKeyframes()`
+  - : Returns the computed keyframes that make up this effect along with their computed keyframe offsets.
+- `AnimationEffect.getTiming()`
+  - : Returns the object associated with the animation containing all the animation's timing values.
+- `KeyframeEffect.setKeyframes()`
+  - : Replaces the set of keyframes that make up this effect.
+- `AnimationEffect.updateTiming()`
+  - : Updates the specified timing properties.
+
+## Examples
+
+In the following example, the KeyframeEffect constructor is used to create a set of keyframes that dictate how the rofl emoji should roll on the floor:
+
+```js
+const emoji = document.querySelector("div"); // element to animate
+
+const rollingKeyframes = new KeyframeEffect(
+  emoji,
+  [
+    { transform: "translateX(0) rotate(0)" }, // keyframe
+    { transform: "translateX(200px) rotate(1.3turn)" }, // keyframe
+  ],
+  {
+    // keyframe options
+    duration: 2000,
+    direction: "alternate",
+    easing: "ease-in-out",
+    iterations: "Infinity",
+  },
+);
+
+const rollingAnimation = new Animation(rollingKeyframes, document.timeline);
+
+// play rofl animation
+rollingAnimation.play();
+```
+
+```html
+<div>🤣</div>
+```
+
+```css hidden
+body {
+  box-shadow: 0 5px 5px pink;
+}
+
+div {
+  width: fit-content;
+  margin-left: calc(50% - 132px);
+  font-size: 64px;
+  user-select: none;
+  margin-top: 1rem;
+}
+```
+
+## Specifications
+
+_The specification table is generated from browser-compat data and is not included in this offline copy (browser-compat key: `api.KeyframeEffect`); see the live page: <https://developer.mozilla.org/en-US/docs/Web/API/KeyframeEffect#specifications>_
+
+## Browser compatibility
+
+_Browser compatibility data is not included in this offline copy (browser-compat key: `api.KeyframeEffect`); see the live page: <https://developer.mozilla.org/en-US/docs/Web/API/KeyframeEffect#browser_compatibility>_
+
+## See also
+
+- [Web Animations API](/en-US/docs/Web/API/Web_Animations_API)
+- `Animation`

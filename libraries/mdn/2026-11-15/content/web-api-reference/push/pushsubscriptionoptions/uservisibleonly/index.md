@@ -1,0 +1,38 @@
+---
+title: "PushSubscriptionOptions: userVisibleOnly property"
+short-title: userVisibleOnly
+slug: Web/API/PushSubscriptionOptions/userVisibleOnly
+page-type: web-api-instance-property
+browser-compat: api.PushSubscriptionOptions.userVisibleOnly
+---
+
+> **Secure context:** this feature is available only in secure contexts (HTTPS).
+
+> **Note:** This feature is available in Web Workers.
+
+The **`userVisibleOnly`** read-only property of the `PushSubscriptionOptions` interface indicates if the returned push subscription will only be used for messages whose effect is made visible to the user.
+
+## Value
+
+A boolean value that indicates whether the returned push subscription will only be used for messages whose effect is made visible to the user.
+
+## Examples
+
+In the example below the value of `userVisibleOnly` is printed to the console.
+
+```js
+navigator.serviceWorker.ready.then((reg) => {
+  reg.pushManager.getSubscription().then((subscription) => {
+    const options = subscription.options;
+    console.log(options.userVisibleOnly); // true if this is a user visible subscription
+  });
+});
+```
+
+## Specifications
+
+_The specification table is generated from browser-compat data and is not included in this offline copy (browser-compat key: `api.PushSubscriptionOptions.userVisibleOnly`); see the live page: <https://developer.mozilla.org/en-US/docs/Web/API/PushSubscriptionOptions/userVisibleOnly#specifications>_
+
+## Browser compatibility
+
+_Browser compatibility data is not included in this offline copy (browser-compat key: `api.PushSubscriptionOptions.userVisibleOnly`); see the live page: <https://developer.mozilla.org/en-US/docs/Web/API/PushSubscriptionOptions/userVisibleOnly#browser_compatibility>_

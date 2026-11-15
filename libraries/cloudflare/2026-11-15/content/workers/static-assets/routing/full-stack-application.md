@@ -1,0 +1,31 @@
+---
+title: Full-stack application
+description: How to configure and use a full-stack application with Workers.
+source_url: https://developers.cloudflare.com/workers/static-assets/routing/full-stack-application/
+last_updated: Sep 4, 2026
+---
+
+# Full-stack application
+
+Full-stack applications are web applications that span both the client and server. The build process of these applications will produce HTML files, accompanying client-side resources (e.g. JavaScript bundles, CSS stylesheets, images, fonts, etc.) and a Worker script. Data is typically fetched by the Worker script at request-time and the initial page response is usually server-side rendered (SSR). From there, the client is then hydrated and a SPA-like experience ensues.
+
+The following full-stack frameworks are natively supported by Workers:
+
+- [Astro](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/)
+- [EmDash](https://developers.cloudflare.com/workers/framework-guides/web-apps/emdash/)
+- [React Router (formerly Remix)](https://developers.cloudflare.com/workers/framework-guides/web-apps/react-router/)
+- [Remix 3](https://developers.cloudflare.com/workers/framework-guides/web-apps/remix/)
+- [Next.js](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)
+- [OpenNext adapter](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/)
+- [RedwoodSDK](https://developers.cloudflare.com/workers/framework-guides/web-apps/redwoodsdk/)
+- [TanStack Start](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/)
+- [Vike](https://developers.cloudflare.com/workers/framework-guides/web-apps/vike/)
+- [Foldkit](https://developers.cloudflare.com/workers/framework-guides/web-apps/foldkit/)
+- [fate](https://developers.cloudflare.com/workers/framework-guides/web-apps/fate/)
+
+- [Analog](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/analog/)
+- [Angular](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/angular/)
+- [Nuxt](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/nuxt/)
+- [Qwik](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/qwik/)
+- [Solid](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/solid/)
+- [Waku](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/waku/)

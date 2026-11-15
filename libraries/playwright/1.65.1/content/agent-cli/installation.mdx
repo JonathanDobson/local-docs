@@ -1,0 +1,101 @@
+---
+title: "Installation"
+---
+
+# Installation
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) 20 or newer
+- A coding agent: Claude Code, GitHub Copilot, or similar
+
+## Global installation
+
+```bash
+npm install -g @playwright/cli@latest
+playwright-cli --help
+```
+
+## Using the version in your project
+
+If Playwright is already a dependency of the project, the CLI is available through it — no global
+install needed. It needs Playwright 1.59 or newer:
+
+```bash
+npx --no-install playwright --version   # check that a local Playwright exists
+npx playwright cli --help
+```
+
+Everywhere these docs write `playwright-cli <command>`, `npx playwright cli <command>` works the
+same way.
+
+## Initializing a workspace
+
+```bash
+playwright-cli install
+```
+
+This creates a `.playwright` directory in the current working directory, adds it to `.gitignore`,
+and downloads the configured browser if it is missing.
+
+## Installing skills
+
+Coding agents like Claude Code and GitHub Copilot use locally installed skills for richer context
+about available commands and workflows:
+
+```bash
+playwright-cli install --skills            # same as --skills=claude
+playwright-cli install --skills=claude     # .claude/skills/playwright-cli
+playwright-cli install --skills=agents     # .agents/skills/playwright-cli
+playwright-cli install --skills -g         # install into the home directory
+```
+
+`--global` (alias `-g`) installs the skill into `~/.claude/skills` or `~/.agents/skills` so it is
+available in every project. It requires `--skills` and skips the workspace initialization.
+
+See [Skills](./skills.mdx) for what the skill contains.
+
+## Installing browsers
+
+The CLI downloads a browser automatically on first use. To install explicitly:
+
+```bash
+playwright-cli install-browser               # install the browsers this version needs
+playwright-cli install-browser firefox       # install one specific browser
+playwright-cli install-browser --with-deps   # install with system dependencies
+```
+
+### Install options
+
+| Flag | Description |
+|------|-------------|
+| `--with-deps` | Install system dependencies (Linux) |
+| `--dry-run` | Preview what would be installed |
+| `--list` | List available browsers from all installations |
+| `--force` | Force reinstall even if already present |
+| `--only-shell` | Only install Chromium headless shell |
+| `--no-shell` | Skip Chromium headless shell |
+
+## Skills-less operation
+
+You can also point your agent at the CLI directly and let it discover commands on its own:
+
+```txt
+Test the "add todo" flow on https://demo.playwright.dev/todomvc using playwright-cli.
+Check playwright-cli --help for available commands.
+```
+
+## Environment setup
+
+Configure your coding agent to use a specific session:
+
+```bash
+PLAYWRIGHT_CLI_SESSION=todo-app claude .
+```
+
+## Next steps
+
+- [Quick Start](./quick-start.mdx) — try the CLI hands-on
+- [Snapshots](./snapshots.mdx) — how element refs work
+- [Command Reference](./capabilities.mdx) — every command, grouped
+- [Configuration](./configuration.mdx) — headless mode, browser selection, profiles
