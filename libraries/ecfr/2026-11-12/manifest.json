@@ -1,0 +1,71 @@
+{
+  "name": "eCFR — US federal regulations (HIPAA 45 CFR 164, SUD records 42 CFR 2, EPCS 21 CFR 1311)",
+  "slug": "ecfr",
+  "version": "2026-11-12",
+  "requested": "eCFR text as currently in force for 45 CFR part 164 (HIPAA Privacy/Security/Breach), 42 CFR part 2 (SUD confidentiality), 21 CFR part 1311 (EPCS)",
+  "kind": "spec",
+  "summary": "Regulatory text in force on 2026-11-12 from the eCFR: 45 CFR 164 (HIPAA Security Rule, Breach Notification, Privacy Rule), 42 CFR 2 (Confidentiality of Substance Use Disorder Patient Records, 2024 final rule) and 21 CFR 1311 (electronic orders and prescriptions for controlled substances: CSOS and EPCS). One Markdown file per subpart, or per section for large subparts, with the raw versioner XML alongside.",
+  "homepage": "https://www.ecfr.gov",
+  "docs_url": "https://www.ecfr.gov/current/title-45/part-164",
+  "license": "Public domain (US government work, 17 U.S.C. 105). The eCFR is an editorial compilation and not an official legal edition of the CFR.",
+  "companions": {
+    "title 45 latest issue (titles.json)": "2026-11-05; part 164 last amended 2024-06-25",
+    "title 42 latest issue (titles.json)": "2026-11-10; part 2 last amended 2024-09-17",
+    "title 21 latest issue (titles.json)": "2026-11-12; part 1311 last amended 2025-11-03"
+  },
+  "sources": [
+    {
+      "type": "other",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-11-12/title-45.xml?part=164",
+      "ref": "2026-11-12",
+      "sha256": "df4f20efb681bb06777373f9825fc8529b8b9a7d1c5600b7f06a1ec0e1ab88ba",
+      "bytes": 282705,
+      "fetched": "2026-11-15",
+      "dest": "content/source-xml/title-45-part-164.xml",
+      "license": "Public domain"
+    },
+    {
+      "type": "other",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-11-12/title-42.xml?part=2",
+      "ref": "2026-11-12",
+      "sha256": "5310842763c7e36481877d66979171643bfb80db54bceca2013014691623c216",
+      "bytes": 140065,
+      "fetched": "2026-11-15",
+      "dest": "content/source-xml/title-42-part-2.xml",
+      "license": "Public domain"
+    },
+    {
+      "type": "other",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-11-12/title-21.xml?part=1311",
+      "ref": "2026-11-12",
+      "sha256": "8cc6ce181e4acd4e091ee3b38bd619a1c5049d9181cca56fa3e7d0e10d9062bf",
+      "bytes": 91775,
+      "fetched": "2026-11-15",
+      "dest": "content/source-xml/title-21-part-1311.xml",
+      "license": "Public domain"
+    },
+    {
+      "type": "other",
+      "url": "https://www.ecfr.gov/api/versioner/v1/titles.json",
+      "ref": "meta.date 2026-11-12",
+      "fetched": "2026-11-15",
+      "note": "Used to resolve each title's latest issue date; also /api/versioner/v1/versions/title-NN.json?part=NNN for each part's amendment history."
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "Every section of 45 CFR part 164 (41 sections in subparts A, C, D, E, plus Appendix A to subpart C; subpart B is reserved), 42 CFR part 2 (38 sections, subparts A–E) and 21 CFR part 1311 (36 sections, subparts A–C), with part- and subpart-level authority and source notes and each section's Federal Register citation. Section counts checked against the XML (DIV8 elements); every text element of the XML was checked to appear verbatim in the Markdown.",
+  "gaps": [
+    "Only these three parts. Related parts are not included: 45 CFR part 160 (HIPAA general administrative requirements, definitions, preemption, enforcement — part 164 relies on its definitions in § 160.103), 45 CFR part 162 (transactions and code sets), 21 CFR parts 1300/1304/1306 (DEA definitions, records, prescriptions) and 42 CFR part 8.",
+    "One point in time (text in force on 2026-11-12). No historical versions; the versioner API can serve other dates.",
+    "The eCFR still carries the 2024 reproductive-health-care privacy amendments (89 FR 33063, Apr. 26, 2024) in §§ 164.502(a)(5)(iii), 164.509, 164.512 and 164.520. Whether a court has set any of them aside is not recorded in this text and was not verified here; check before relying on them.",
+    "Amendment-history notes beyond each section's bracketed citation, eCFR editorial notes and the Federal Register preambles (which explain the rules) are not included.",
+    "The eCFR is an authoritative but unofficial editorial compilation; the official legal edition is the annual CFR on govinfo.gov."
+  ],
+  "notes": "Version: titles.json gave different latest issue dates (title 45: 2026-11-05, title 42: 2026-11-10, title 21: 2026-11-12). The versioner's /full/ endpoint returns the text in force on a given date and served 2026-11-12 (the newest date, titles.json meta.date) for all three parts, so all three were fetched at that one date and the folder is named after it. Each part's amendment history (versions endpoint) shows no change after its last-amended date, so the text equals each title's latest issue. The API requires Accept-Encoding with compression (HTTP 406 without it). Five requests in total. Conversion: .staging/scripts/ecfr2md.py (Python standard library, run with python -I; not committed) renders each part: 00-part-<N>.md holds the part heading, authority, source and contents; a subpart that renders under 40 kB is one file subpart-<x>.md with each section as `## § N.N Title`; larger subparts become a folder subpart-<x>/ with 00-subpart-<x>.md (subpart heading, authority/source, section list) and one file per section. Split into per-section files: 45 CFR 164 subpart E, 42 CFR 2 subpart B, 21 CFR 1311 subpart C. Text is verbatim; italics become *...*, the GPO table in Appendix A becomes a Markdown table, extracts become blockquotes. Added for navigation only: front matter (title, citation, source_url, source_api, as_of), the part/subpart heading at the top of each per-section file, and in sections longer than ~3000 characters a heading above each top-level paragraph (`### § 164.512(f) <its italic caption>`), plus `#### § 164.512(f)(1) <caption>` headings in sections longer than ~8000 characters; the paragraph itself always follows unchanged with its own designation. Source XML kept unchanged in content/source-xml/ (not indexed by search). Compared with the user's ~/.mavis ecfr mirror (2024-06-25 snapshot): 45 CFR 164 text unchanged (XML differs only in markup attributes); 42 CFR 2 has the 2024-09-17 corrections to §§ 2.11 and 2.23; 21 CFR 1311 has the 90 FR 47580 (Oct. 2, 2025) CSOS amendments to §§ 1311.20, 1311.25, 1311.40 and 1311.60.",
+  "stats": {
+    "files": 74,
+    "doc_files": 71,
+    "spec_files": 0,
+    "megabytes": 1.04
+  }
+}
