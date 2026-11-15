@@ -1,0 +1,77 @@
+{
+  "name": "Playwright",
+  "slug": "playwright",
+  "version": "1.65.1",
+  "requested": "Playwright latest stable release, Node.js (JavaScript/TypeScript) docs",
+  "kind": "framework",
+  "summary": "Browser automation and end-to-end testing for Node.js: guides, Playwright Test runner, full JS/TS API reference, Playwright MCP and playwright-cli agent docs, 1.65 release notes.",
+  "homepage": "https://playwright.dev",
+  "docs_url": "https://playwright.dev/docs/intro",
+  "license": "CC-BY-4.0 (playwright.dev docs text), Apache-2.0 (microsoft/playwright release notes)",
+  "companions": {
+    "@playwright/mcp": "0.0.85",
+    "@playwright/cli": "0.1.24"
+  },
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/microsoft/playwright.dev.git",
+      "ref": "main",
+      "path": "nodejs/versioned_docs/version-stable",
+      "commit": "ba498f5a216671b87e9aa50de7a20e6924bb68e6",
+      "dest": "content/docs",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/microsoft/playwright.dev.git",
+      "ref": "main",
+      "path": "mcp",
+      "commit": "ba498f5a216671b87e9aa50de7a20e6924bb68e6",
+      "dest": "content/mcp",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/microsoft/playwright.dev.git",
+      "ref": "main",
+      "path": "agent-cli",
+      "commit": "ba498f5a216671b87e9aa50de7a20e6924bb68e6",
+      "dest": "content/agent-cli",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/microsoft/playwright/releases/tag/v1.65.0",
+      "ref": "v1.65.0",
+      "commit": "a1f35e1955976e84411f9c10358228a80b763ebe",
+      "dest": "content/release-notes/v1.65.0.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/microsoft/playwright/releases/tag/v1.65.1",
+      "ref": "v1.65.1",
+      "commit": "bbd948344ea9a60bf1e6f125c02ca99b2b51593b",
+      "dest": "content/release-notes/v1.65.1.md",
+      "license": "Apache-2.0"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "All Node.js (JS/TS) guides and Playwright Test docs (74 pages), the full JS API reference (74 class pages in docs/api-reference/), the cumulative JS release notes page (1.65 back to 1.7), GitHub release notes for v1.65.0 and v1.65.1, Playwright MCP docs (clients, configuration, tools) and playwright-cli (agent CLI) docs.",
+  "gaps": [
+    "Python, Java and .NET docs are not included (playwright.dev python/, java/, dotnet/ trees). The only docs changes between v1.65.0 and v1.65.1 were .NET pages, so the JS docs are identical for both releases.",
+    "playwright.dev is not tagged per release; the JS docs come from main's nodejs/versioned_docs/version-stable, which the 'roll to 1.65' commit dc98db2 (PR #2182) generated from microsoft/playwright commit a1f35e19, exactly the v1.65.0 tag. That folder is unchanged on main since.",
+    "MCP and agent-cli docs are unversioned on playwright.dev (main at the commit above, last edited 2026-09-07 and 2026-11-10). They document the separately released @playwright/mcp and @playwright/cli packages; the companions list the npm versions current on the ingest date, not versions the docs name.",
+    "Tip-of-tree docs for the next release (nodejs/docs, 1.66 in progress) are not included.",
+    "Community pages (playwright.dev community/) and images are not included; pages with <LiteYouTube> embeds keep only the component tag.",
+    "Docusaurus components (<Tabs>/<TabItem>, <HTMLCard>, <LiteYouTube>) are left in place; tab contents are inline, so no text is hidden."
+  ],
+  "notes": "Version: gh release list -R microsoft/playwright shows v1.65.1 (2026-11-13) as latest stable. Source choice: the docs are authored in microsoft/playwright docs/src with inline language variants (`* langs:` markers, *-js/-python files) that a Docusaurus-side generator filters and renders; playwright.dev's nodejs/versioned_docs/version-stable is that generator's output for JavaScript, committed by the release roll bot from the exact v1.65.0 tag commit, so it is the faithful JS variant without re-implementing the filter. The v1.65.0..v1.65.1 diff touches only .NET docs (class-playwrightexception, release-notes-csharp, test-runners-csharp, test-assertions-csharp-java-python), so the folder is named for the newest release. Changes made: the upstream api/ folder was renamed to docs/api-reference/ (library convention) and links rewritten from '](./api/' and '](/api/' to '](./api-reference/' and '](/api-reference/' (site-absolute '/api-reference/...' links resolve against docs/). No build placeholders found. GitHub release note bodies saved unchanged.",
+  "stats": {
+    "files": 205,
+    "doc_files": 205,
+    "spec_files": 0,
+    "megabytes": 4.09
+  }
+}
