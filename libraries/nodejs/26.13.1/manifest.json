@@ -1,0 +1,47 @@
+{
+  "name": "Node.js",
+  "slug": "nodejs",
+  "version": "26.13.1",
+  "requested": "Node.js, newest release of the current Active LTS line",
+  "kind": "language",
+  "summary": "Node.js 26 'Lithium' Active LTS (v26.13.1): the complete official API reference (doc/api: every core module, CLI options, environment variables, errors, deprecations, ESM/CommonJS/TypeScript modules, Node-API, permissions, test runner) plus the full Node.js 26 changelog.",
+  "homepage": "https://nodejs.org",
+  "docs_url": "https://nodejs.org/docs/v26.13.1/api/",
+  "license": "MIT (Node.js LICENSE, which covers doc/ in the nodejs/node repository)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/nodejs/node.git",
+      "ref": "v26.13.1",
+      "path": "doc/api",
+      "commit": "e9c277643b0249c50f6e6de5413be8a88ea11b6a",
+      "dest": "content/api-reference",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://raw.githubusercontent.com/nodejs/node/v26.13.1/doc/changelogs/CHANGELOG_V26.md",
+      "ref": "v26.13.1",
+      "commit": "e9c277643b0249c50f6e6de5413be8a88ea11b6a",
+      "dest": "content/release-notes/CHANGELOG_V26.md",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "All 71 Markdown pages of doc/api at tag v26.13.1 (the source of nodejs.org/docs/v26.13.1/api/), unchanged, and the complete Node.js 26 changelog (26.0.0 through 26.13.1).",
+  "gaps": [
+    "Only the Active LTS line (26.x 'Lithium') is ingested. Node.js 27 is not included: on 2026-11-15 it exists only as alpha builds (newest v27.0.0-alpha.0.1.0) and its first Current release is scheduled for 2027-04-22, so there is currently no non-LTS Current line with a stable release (26.x itself was the Current line until it became LTS with 26.13.0 on 2026-10-28).",
+    "Maintenance LTS lines (24.x 'Krypton', 22.x 'Jod') are not included",
+    "Changelogs of earlier major lines (CHANGELOG_V25.md and older) are not included; only CHANGELOG_V26.md",
+    "Guides and Learn pages from nodejs.org (the nodejs/nodejs.org repository) are not included; this set is the API reference only",
+    "The site's generated builds (all.html, api.json, llms.txt) are not included; they are generated from the same Markdown",
+    "Page metadata is kept as the source writes it: version history inside <!-- YAML --> comments, <!--introduced_in--> markers, and relative .md link references"
+  ],
+  "notes": "Active LTS resolved from https://nodejs.org/dist/index.json and the nodejs/Release schedule.json: v26 'Lithium' entered Active LTS on 2026-10-28 (v24 moved to Maintenance on 2026-10-20); the newest 26.x release is v26.13.1 (2026-11-11, a security release, not a prerelease). Exact-version folder because the docs come from the release tag (annotated tag object d3edf5cd184a21ddd238f7c4090fc5b5bed0c9bd, commit e9c277643b0249c50f6e6de5413be8a88ea11b6a). The user's other mirror (~/.mavis/docs.local/nodejs) tracks the v22.x branch; it was used only as a pointer to doc/api. API pages are placed under content/api-reference/ so search labels them API. No build-time placeholders or includes needed resolving (no REPLACEME markers or @include stubs in doc/api at this tag). Content unchanged.",
+  "stats": {
+    "files": 72,
+    "doc_files": 72,
+    "spec_files": 0,
+    "megabytes": 5.27
+  }
+}
