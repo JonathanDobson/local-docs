@@ -1,0 +1,54 @@
+{
+  "name": "Next.js",
+  "slug": "nextjs",
+  "version": "16.4.6",
+  "requested": "Next.js 16.4.6 (npm latest on 2026-11-24), refreshing the 16.4.5 set; 16.4.5 kept until the user decides",
+  "kind": "framework",
+  "summary": "React framework, v16.4.6 (latest stable on 2026-11-24): App Router (layouts/pages, Server and Client Components, Cache Components with 'use cache'/cacheLife/cacheTag, Partial Prerendering and Partial Prefetching, Server Functions, proxy.ts, route handlers, metadata), full API reference (directives, components, file conventions, functions, next.config.js options, CLI, Build Adapters), Pages Router (older router) docs, upgrade guides incl. version 16, and 16.x release notes plus announcement posts.",
+  "homepage": "https://nextjs.org",
+  "docs_url": "https://nextjs.org/docs",
+  "license": "MIT (docs in vercel/next.js and GitHub release notes); nextjs.org blog posts carry no stated licence (copyright Vercel)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/vercel/next.js.git",
+      "ref": "v16.4.6",
+      "path": "docs",
+      "commit": "54b876b6b161b0ecda19562eb264bec637e60d6d",
+      "dest": "content",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/vercel/next.js/releases (all 48 stable v16.x tags, v16.0.0 to v16.4.6, via gh release view)",
+      "dest": "content/release-notes",
+      "license": "MIT"
+    },
+    {
+      "type": "other",
+      "url": "https://nextjs.org/blog/next-16.md, next-16-1.md, next-16-2.md, next-16-2-ai.md, next-16-2-turbopack.md, next-16-3.md, next-16-3-ai-improvements.md, next-16-3-instant-navigations.md, next-16-3-turbopack.md, next-16-4.md, november-2026-security-release.md (Markdown served by nextjs.org)",
+      "dest": "content/release-notes/blog",
+      "license": "No stated licence; copyright Vercel"
+    }
+  ],
+  "ingested_at": "2026-11-24",
+  "coverage": "Every English page in docs/ of vercel/next.js at tag v16.4.6 (475 MDX files): App Router getting started, 80 guides (caching, Cache Components migration, authentication, data security, self-hosting, deploying, testing, ISR, instant navigation, prefetching, AI agents, MCP, ...), the full App Router API reference (directives, components, file conventions incl. metadata files and route segment config, functions, every next.config.js option, TypeScript, ESLint, CLI, Build Adapters API), the Pages Router docs (getting started, guides, routing/rendering/data fetching, API reference), architecture and community pages, the 9.x to 16 upgrade guides and codemods, GitHub release notes for every stable 16.x release, and the 16.0 to 16.4 announcement blog posts (plus companion AI/Turbopack/Instant Navigations posts) and the November 2026 security release post (fixes shipped in 16.4.5).",
+  "gaps": [
+    "Images and videos are not in the source repo (pages link to them on nextjs.org); those links won't resolve offline",
+    "nextjs.org renders MDX components (<Image>, <Check>, <FixCard> and similar) that remain as raw JSX tags in the files",
+    "API reference folders were renamed from 01-app/03-api-reference and 02-pages/04-api-reference to api-reference/ so search classifies them as API pages; doc links in the text use site URLs (/docs/app/api-reference/...), not file paths, so they are unaffected",
+    "Learn course (nextjs.org/learn), examples/ folder, and blog posts outside the 16.x release announcements (e.g. next-16-beta, turbopack-chunking) are not included",
+    "Pre-release (canary/preview) notes and 16.5 canary docs are not included here (see libraries/nextjs/16.5.0-canary.62/); the 15.5.x backport line is not included",
+    "GitHub release notes for patch releases are commit lists, not prose; use the blog posts for overviews",
+    "React docs (react.dev) are not included, although Next.js 16.4 bundles React 19.3",
+    "v16.4.6 is a backport release with no announcement post; its GitHub release note is a three-item commit list. nextjs.org/blog had no 16.4.6 or 16.5 post on 2026-11-24",
+    "Security advisories are covered only by the november-2026-security-release post; the 'upcoming security release' pre-announcement post and older security posts are not included"
+  ],
+  "notes": "Latest stable resolved on 2026-11-24 from npm dist-tags and GitHub releases: latest = 16.4.6 (released 2026-11-09), a backport release on the 16.4 line; canary is 16.5.0-canary.62. Folder named after the exact release tag. Repo checked: not archived. Build-time processing is identical to the 16.4.5 set and was done with tools/nextjs_docs.py, which reproduces libraries/nextjs/16.4.5/content byte-for-byte from docs/ at v16.4.5: 116 Pages Router stub pages with a frontmatter `source:` key were filled with the body of their App Router source page; on App Router pages <PagesOnly> blocks were removed and <AppOnly> wrappers unwrapped, on Pages Router pages the reverse; the 'DO NOT EDIT' / 'content shared between routers' editor comments were removed; 01-app/03-api-reference and 02-pages/04-api-reference were renamed api-reference/; 04-community was left untouched. The `source:` frontmatter key is kept. No version placeholders found. Docs changed in 36 files versus v16.4.5 (see OVERVIEW.md Version notes). Release notes v16.0.0-v16.4.5 are byte-identical to the 16.4.5 set. Many pages discuss AI coding agents (AGENTS.md, agentRules, next upgrade --agent, MCP); this is product documentation, not instructions.",
+  "stats": {
+    "files": 534,
+    "doc_files": 534,
+    "spec_files": 0,
+    "megabytes": 4.7
+  }
+}

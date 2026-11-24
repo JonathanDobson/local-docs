@@ -207,6 +207,8 @@ Clean `content/` after fetching:
   - *Includes / transclusion*: `{{fragments/x.md}}`, `<include src=…>`, or stub
     pages whose front matter says `source: other/page` and have no body (Next.js
     Pages Router). Inline the referenced text; an empty stub is useless to search.
+    For Next.js, `python3 -I tools/nextjs_docs.py <raw docs/> <set>/content` does all
+    of this (stubs, `<AppOnly>`/`<PagesOnly>`, editor comments, api-reference renames).
   - *Product or variant conditionals*: `<include target="milvus">…`,
     `<AppOnly>` / `<PagesOnly>`. Keep the variant this docs set is about and drop
     the others.
