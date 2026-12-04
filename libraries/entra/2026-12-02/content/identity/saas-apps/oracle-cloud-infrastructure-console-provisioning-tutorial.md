@@ -1,0 +1,202 @@
+---
+title: Configure Oracle Cloud Infrastructure Console for automatic user provisioning with Microsoft Entra ID
+description: Learn how to automatically provision and deprovision user accounts from Microsoft Entra ID to Oracle Cloud Infrastructure Console.
+ms.topic: how-to
+ms.date: 04/21/2026
+ms.custom: sfi-image-nochange
+# Customer intent: As an IT administrator, I want to learn how to automatically provision and deprovision user accounts from Microsoft Entra ID to Oracle Cloud Infrastructure Console so that I can streamline the user management process and ensure that users have the appropriate access to Oracle Cloud Infrastructure Console.
+--- 
+
+# Configure Oracle Cloud Infrastructure Console for automatic user provisioning with Microsoft Entra ID
+
+> [!NOTE]
+> Integrating with Oracle Cloud Infrastructure Console or Oracle IDCS with a custom / BYOA application isn't supported. Using the gallery application as described in this article is supported. The gallery application has been customized to work with the Oracle SCIM server. 
+
+This article describes the steps you need to perform in both Oracle Cloud Infrastructure Console and Microsoft Entra ID to configure automatic user provisioning. When configured, Microsoft Entra ID automatically provisions and deprovisions users and groups to [Oracle Cloud Infrastructure Console](https://www.oracle.com/cloud/free/?source=:ow:o:p:nav:0916BCButton&intcmp=:ow:o:p:nav:0916BCButton) using the Microsoft Entra provisioning service. For important details on what this service does, how it works, and frequently asked questions, see [Automate user provisioning and deprovisioning to SaaS applications with Microsoft Entra ID](~/identity/app-provisioning/user-provisioning.md). 
+
+
+## Capabilities supported
+> [!div class="checklist"]
+> * Create users in Oracle Cloud Infrastructure Console
+> * Remove users in Oracle Cloud Infrastructure Console when they don't require access anymore
+> * Keep user attributes synchronized between Microsoft Entra ID and Oracle Cloud Infrastructure Console
+> * Provision groups and group memberships in Oracle Cloud Infrastructure Console
+> * [Single sign-on](./oracle-cloud-tutorial.md) to Oracle Cloud Infrastructure Console (recommended)
+
+## Prerequisites
+
+The scenario outlined in this article assumes that you already have the following prerequisites:
+
+* ---
+* ms.date: 02/24/2025
+* ms.topic: include
+* # Purpose:
+* # This is used to include the content for prerequisites in SaaS apps articles
+* --- 
+* 
+* - A Microsoft Entra user account with an active subscription. If you don't already have one, you can [Create an account for free](https://azure.microsoft.com/pricing/purchase-options/azure-account?cid=msft_learn).
+* - One of the following roles: 
+*     - [Application Administrator](/entra/identity/role-based-access-control/permissions-reference#application-administrator)
+*     - [Cloud Application Administrator](/entra/identity/role-based-access-control/permissions-reference#cloud-application-administrator)
+*     - [Application Owner](/entra/fundamentals/users-default-permissions#owned-enterprise-applications).
+* An Oracle Cloud Infrastructure Console [tenant](https://www.oracle.com/cloud/sign-in.html?intcmp=OcomFreeTier&source=:ow:o:p:nav:0916BCButton).
+* A user account in Oracle Cloud Infrastructure Console with Admin permissions.
+
+> [!NOTE]
+> This integration is also available to use from Microsoft Entra US Government Cloud environment. You can find this application in the Microsoft Entra US Government Cloud Application Gallery and configure it in the same way as you do from public cloud
+
+## Step 1: Plan your provisioning deployment
+1. Learn about [how the provisioning service works](~/identity/app-provisioning/user-provisioning.md).
+1. Determine who's in [scope for provisioning](~/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts.md).
+1. Determine what data to [map between Microsoft Entra ID and Oracle Cloud Infrastructure Console](~/identity/app-provisioning/customize-application-attributes.md). 
+
+<a name='step-2-configure-oracle-cloud-infrastructure-console-to-support-provisioning-with-azure-ad'></a>
+
+## Step 2: Configure Oracle Cloud Infrastructure Console to support provisioning with Microsoft Entra ID
+
+1. Log on to the Oracle Cloud Infrastructure Console admin portal. On the top left corner of the screen navigate to **Identity > Federation**.
+
+	![Screenshot shows the Oracle Admin console for identity management.](./media/oracle-cloud-infratstructure-console-provisioning-tutorial/identity.png "Admin")
+
+1. Select the URL displayed on the page beside Oracle Identity Cloud Service Console.
+1. Select **Add Identity Provider** to create a new identity provider. Save the IdP ID to be used as a part of tenant URL. Select the plus icon beside the **Applications** tab to create an OAuth Client and Grant IDCS Identity Domain Administrator AppRole.
+
+	![Screenshot shows the Oracle Cloud Icon for adding applications.](./media/oracle-cloud-infratstructure-console-provisioning-tutorial/add.png "Icon")
+
+1. Follow the screenshots below to configure your application. When the configuration is done, select **Save**.
+
+	![Screenshot shows the Oracle Configuration.](./media/oracle-cloud-infratstructure-console-provisioning-tutorial/configuration.png "Configuration")
+
+	![Screenshot shows the Oracle Token Issuance Policy.](./media/oracle-cloud-infratstructure-console-provisioning-tutorial/token-issuance.png "Policy")
+
+1. Under the configurations tab of your application expand the **General Information** option to retrieve the client ID and client secret.
+
+	![Screenshot shows the Oracle token generation.](./media/oracle-cloud-infratstructure-console-provisioning-tutorial/general-information.png "Token")
+
+1. To generate a secret token, encode the client ID and client secret as Base64 in the format **client ID:Client Secret**. Note - this value must be generated with line wrapping disabled (base64 -w 0). Save the secret token. This value is entered in the **Secret Token** field in the provisioning tab of your Oracle Cloud Infrastructure Console application.
+
+<a name='step-3-add-oracle-cloud-infrastructure-console-from-the-azure-ad-application-gallery'></a>
+
+## Step 3: Add Oracle Cloud Infrastructure Console from the Microsoft Entra application gallery
+
+Add Oracle Cloud Infrastructure Console from the Microsoft Entra application gallery to start managing provisioning to Oracle Cloud Infrastructure Console. If you have previously setup Oracle Cloud Infrastructure Console for SSO you can use the same application. However, we recommend that you create a separate app when testing out the integration initially. Learn more about adding an application from the gallery [here](~/identity/enterprise-apps/add-application-portal.md). 
+
+## Step 4: Define who is in scope for provisioning 
+
+The Microsoft Entra provisioning service allows you to scope who's provisioned based on assignment to the application and or based on attributes of the user / group. If you choose to scope who's provisioned to your app based on assignment, you can use the following [steps](~/identity/enterprise-apps/assign-user-or-group-access-portal.md) to assign users and groups to the application. If you choose to scope who's provisioned based solely on attributes of the user or group, you can use a scoping filter as described [here](~/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts.md). 
+
+* If you need additional roles, you can [update the application manifest](~/identity-platform/howto-add-app-roles-in-apps.md) to add new roles.
+
+* If you need additional roles, you can [update the application manifest](~/identity-platform/howto-add-app-roles-in-apps.md) to add new roles. 
+
+
+## Step 5: Configure automatic user provisioning to Oracle Cloud Infrastructure Console 
+
+This section guides you through the steps to configure the Microsoft Entra provisioning service to create, update, and disable users and/or groups in TestApp based on user and/or group assignments in Microsoft Entra ID.
+
+<a name='to-configure-automatic-user-provisioning-for-oracle-cloud-infrastructure-console-in-azure-ad'></a>
+
+### To configure automatic user provisioning for Oracle Cloud Infrastructure Console in Microsoft Entra ID:
+
+1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) as at least a [Cloud Application Administrator](~/identity/role-based-access-control/permissions-reference.md#cloud-application-administrator).
+1. Browse to **Entra ID** > **Enterprise apps**
+
+	![Screenshot shows the enterprise applications blade.](common/enterprise-applications.png "Blade")
+
+1. In the applications list, select **Oracle Cloud Infrastructure Console**.
+
+	![Screenshot shows the Oracle Cloud Infrastructure Console link in the Applications list.](common/all-applications.png "List")
+
+1. Select the **Provisioning** tab.
+
+	![Screenshot of the Manage options with the Provisioning option called out.](common/provisioning.png "Provisioning")
+
+1. Select **+ New configuration**.
+
+	![Screenshot of Provisioning tab automatic.](common/application-provisioning.png)
+
+1. In the **Tenant URL** field, enter your Oracle Cloud Infrastructure Console Tenant URL and Secret Token. Select **Test Connection** to ensure Microsoft Entra ID can connect to Oracle Cloud Infrastructure Console. If the connection fails, ensure your Oracle Cloud Infrastructure Console account has the required admin permissions and try again.
+
+    > [!NOTE]
+    > Enter `https://<IdP ID>.identity.oraclecloud.com/admin/v1` in the **Tenant URL**.
+    > Example: If your IdP ID is `idcs-0bfd023ff2xx4a98a760fa2c31k92b1d`, then you would enter `https://idcs-0bfd023ff2xx4a98a760fa2c31k92b1d.identity.oraclecloud.com/admin/v1` in the **Tenant URL**.
+
+	![Screenshot of Provisioning test connection.](common/provisioning-test-connection.png)
+
+1. Select **Create** to create your configuration.
+
+1. Select **Properties** on the **Overview** page.
+
+1. In the **Notification Email** field, enter the email address of a person who should receive the provisioning error notifications and select the **Send an email notification when a failure occurs** check box.
+
+   ![Screenshot of Provisioning properties.](common/provisioning-properties.png)
+
+1. Select **Attribute Mapping** in the left panel and select **users**.
+
+1. Review the user attributes that are synchronized from Microsoft Entra ID to Oracle Cloud Infrastructure Console in the **Attribute-Mapping** section. The attributes selected as **Matching** properties are used to match the user accounts in Oracle Cloud Infrastructure Console for update operations. If you choose to change the [matching target attribute](~/identity/app-provisioning/customize-application-attributes.md), you need to ensure that the Oracle Cloud Infrastructure Console API supports filtering users based on that attribute. Select the **Save** button to commit any changes.
+
+    |Attribute|Type|
+    |---|---|
+    |displayName|String|
+    |userName|String|
+    |active|Boolean|
+    |title|String|
+    |emails[type eq "work"].value|String|
+    |preferredLanguage|String|
+    |name.givenName|String|
+    |name.familyName|String|
+    |addresses[type eq "work"].formatted|String|
+    |addresses[type eq "work"].locality|String|
+    |addresses[type eq "work"].region|String|
+    |addresses[type eq "work"].postalCode|String|
+    |addresses[type eq "work"].country|String|
+    |addresses[type eq "work"].streetAddress|String|
+    |urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:employeeNumber|String|
+    |urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department|String|
+    |urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:costCenter|String|
+    |urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:division|String|
+    |urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager|Reference|
+    |urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:organization|String|
+    |urn:ietf:params:scim:schemas:oracle:idcs:extension:user:User:bypassNotification|Boolean|
+    |urn:ietf:params:scim:schemas:oracle:idcs:extension:user:User:isFederatedUser|Boolean|
+
+    > [!NOTE]
+    > Oracle Cloud Infrastructure Console's SCIM endpoint expects `addresses[type eq "work"].country` MUST be in ISO 3166-1 "alpha-2" code format (for example US,UK, and so on).
+    > Before starting provisioning please check to make sure that all users have their respective "Country or region" field value set in the expected format or else that particular user provisioning will fail.
+    ![Screenshot shows the contact information.](./media/oracle-cloud-infratstructure-console-provisioning-tutorial/contact.png "Contact")
+
+    > [!NOTE]
+    > The extension attributes "urn:ietf:params:scim:schemas:oracle:idcs:extension:user:User:bypassNotification" and "urn:ietf:params:scim:schemas:oracle:idcs:extension:user:User:isFederatedUser" are the only custom extension attributes supported in that format. Additional extension attributes should follow the format of urn:ietf:params:scim:schemas:extension:CustomExtensionName:2.0:User:CustomAttribute.
+
+1. Review the group attributes that are synchronized from Microsoft Entra ID to Oracle Cloud Infrastructure Console in the **Attribute-Mapping** section. The attributes selected as **Matching** properties are used to match the groups in Oracle Cloud Infrastructure Console for update operations. Select the **Save** button to commit any changes.
+
+    | Attribute | Type |
+    |--|--|
+    | displayName | String |
+    | externalId | String |
+    | members | Reference |
+
+1. To configure scoping filters, refer to the instructions provided in the [Scoping filter article](~/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts.md).
+
+1. Use [on-demand provisioning](~/identity/app-provisioning/provision-on-demand.md) to validate sync with a small number of users before deploying more broadly in your organization.
+
+1. When you're ready to provision, select **Start Provisioning** from the **Overview** page.
+
+## Step 6: Monitor your deployment
+Once you've configured provisioning, use the following resources to monitor your deployment:
+
+* Use the [provisioning logs](~/identity/monitoring-health/concept-provisioning-logs.md) to determine which users have been provisioned successfully or unsuccessfully
+* Check the [progress bar](~/identity/app-provisioning/application-provisioning-when-will-provisioning-finish-specific-user.md) to see the status of the provisioning cycle and how close it's to completion
+* If the provisioning configuration seems to be in an unhealthy state, the application will go into quarantine. Learn more about quarantine states [here](~/identity/app-provisioning/application-provisioning-quarantine-status.md).
+
+## Change log
+08/15/2023 - The app was added to Gov Cloud.
+
+## More resources
+
+* [Managing user account provisioning for Enterprise Apps](~/identity/app-provisioning/configure-automatic-user-provisioning-portal.md)
+* [What is application access and single sign-on with Microsoft Entra ID?](~/identity/enterprise-apps/what-is-single-sign-on.md)
+
+## Related content
+
+* [Learn how to review logs and get reports on provisioning activity](~/identity/app-provisioning/check-status-user-account-provisioning.md)
