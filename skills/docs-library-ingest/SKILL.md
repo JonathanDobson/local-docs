@@ -115,6 +115,9 @@ repository usually reveals where the docs are written.
    for the version you want (an unversioned site is a dated snapshot; say so in
    `gaps`). Check `robots.txt` allows it, then:
    → `.venv/bin/python tools/fetch_md_pages.py --sitemap <site>/sitemap.xml --prefix <site>/ --out <dest>/content [--exclude <regex>]`
+   Hugo sites (opentelemetry.io) serve `<page URL>/index.md` instead: add `--md-style index`.
+   Tabbed panes may still arrive as HTML (`<div class="tab-pane">`, highlighted
+   `<span class="line">` code); convert them to headed fenced code blocks.
    Afterwards look for pages that came out as just a title: the site may fill
    them from a data file (render it from the repo at the same commit) or only
    link elsewhere (e.g. "release notes" pages that redirect to GitHub releases —

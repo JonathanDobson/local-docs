@@ -1,0 +1,142 @@
+---
+title: 'Setting up AWS Distro for OpenTelemetry Collector in Amazon Elastic Computer Cloud'
+description:
+    'In this tutorial, we will demonstrate how to set up  AWS Distro for OpenTelemetry Collector (ADOT Collector)
+    on Amazon Elastic Computer Cloud(EC2) to collect application metrics. Note: This tutorial will set up ADOT
+    Collector on an Amazon EC2 instance in _us-west-2_ with a provided CloudFormation template. if you want to run the
+    example in the other AWS regions, please replace AMI ID in CloudFormation template we provided. '
+path: '/docs/setup/ec2'
+---
+
+import SectionSeparator from "components/MdxSectionSeparator/sectionSeparator.jsx"
+import { Link } from "gatsby"
+import img10 from "assets/img/docs/img10.png"
+import imgSSM1 from "assets/img/docs/setup/ec2/ssm/imgSSM1.png"
+import imgSSM2 from "assets/img/docs/setup/ec2/ssm/imgSSM2.png"
+import imgSSM3 from "assets/img/docs/setup/ec2/ssm/imgSSM3.png"
+import imgSSM4 from "assets/img/docs/setup/ec2/ssm/imgSSM4.png"
+import imgSSM5 from "assets/img/docs/setup/ec2/ssm/imgSSM5.png"
+import imgSSM6 from "assets/img/docs/setup/ec2/ssm/imgSSM6.png"
+import imgSSM7 from "assets/img/docs/setup/ec2/ssm/imgSSM7.png"
+import imgSSM8 from "assets/img/docs/setup/ec2/ssm/imgSSM8.png"
+import WarningBox from "components/WarningBox/WarningBox.jsx"
+
+<WarningBox warningText="This is a legacy tutorial for the ADOT Collector on Amazon EC2. For new setups, AWS recommends installing the CloudWatch agent on EC2 and sending OpenTelemetry (OTLP) data to the CloudWatch OTLP endpoints." buttonText="Install the CloudWatch agent on EC2" hyperlink="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/install-CloudWatch-Agent-on-EC2-Instance.html" />
+
+For OTLP options, see [Getting started with OpenTelemetry in CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLPGettingStarted.html).
+
+In this tutorial, we will demonstrate how to set up  AWS Distro for OpenTelemetry Collector (ADOT Collector) on
+Amazon Elastic Computer Cloud(EC2) to collect application metrics.
+
+**Note**
+This tutorial will set up ADOT Collector on an Amazon EC2 instance in _us-west-2_ with a provided CloudFormation
+template. if you want to run the example in the other AWS regions, please replace AMI ID in CloudFormation template we provided.
+
+<SectionSeparator />
+
+## Create an IAM role
+To send traces and metrics to the CloudWatch OTLP endpoints, the ADOT Collector signs each request with the credentials
+of the instance's IAM role. Create a role with the `CloudWatchAgentServerPolicy` managed policy, which allows
+`xray:PutTraceSegments` for the OTLP traces endpoint and `cloudwatch:PutMetricData` for the OTLP metrics endpoint.
+Before you send traces, enable [Transaction Search](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Transaction-Search.html).
+
+1. Open the [IAM console](https://console.aws.amazon.com/iam/).
+2. In the navigation pane, choose **Roles**, and then choose **Create role**.
+3. For **Trusted entity type**, choose **AWS service**. For **Use case**, choose **EC2**, and then choose **Next**.
+4. Search for and select `CloudWatchAgentServerPolicy`, and then choose **Next**.
+5. For **Role name**, enter `AWSDistroOpenTelemetryRole`, and then choose **Create role**.
+
+For more about the endpoints, see [CloudWatch OTLP endpoints](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLPEndpoint.html).
+
+<SectionSeparator />
+
+## Install AWS Distro for OpenTelemetry Collector on EC2 instance using CloudFormation
+1. Download the CloudFormation template file `aws-otel-ec2-deployment-cfn.yaml` for installing ADOT Collector on  Amazon EC2.
+```
+curl -O https://raw.githubusercontent.com/aws-observability/aws-otel-collector/main/deployment-template/ec2/aws-otel-ec2-deployment-cfn.yaml
+```
+2. Replace the below parameters and then run AWS CloudFormation CLI command. It will launch one EC2 instance with ADOT Collector installed.
+    * `ec2-ssh-key-name` - the key pair name for login to EC2 instance
+    * `template_path` - the local location where CloudFormation template file is downloaded in step 1
+```console lineNumbers=true
+Region=us-west-2
+IAMRole=AWSDistroOpenTelemetryRole
+EC2Key=<*ec2**-**ssh**-**key**-**name*>
+aws cloudformation create-stack --stack-name AOCEC2-Test \
+    --template-body file://<*template_path*>/aws-otel-ec2-deployment-cfn.yaml \
+    --parameters ParameterKey=IAMRole,ParameterValue=${IAMRole} \
+                 ParameterKey=KeyName,ParameterValue=${EC2Key} \
+    --capabilities CAPABILITY_NAMED_IAM \
+    --region ${Region}
+```
+3. Go to Amazon EC2 Console and verify there is a new EC2 instance that has been launched.
+4. Select the instance, and then choose *Connect. *You can login to the EC2 host with the example command below.
+```
+ssh -i "<ec2-ssh-key-name>.pem" ec2-user@ec2-<instance_id>.us-west-2.compute.amazonaws.com
+```
+5. Check if  ADOT Collector is set up and running on the new EC2 instance. If it is, you’ll see the following status.
+```
+sudo /opt/aws/aws-otel-collector/bin/aws-otel-collector-ctl -a status
+```
+<img src={img10} alt="Diagram" style="margin: 30px 0;" />
+<div style="height: 40px" />
+
+<SectionSeparator />
+
+## Install AWS Distro for OpenTelemetry Collector on EC2 instance using AWS Systems Manager Distributor
+
+AWS Systems Manager Distributor can simplify and scale distribution, installation, and update process of software package, such as AWS Distro for OpenTelemetry Collector. With Distributor, you manage your software packages from a centralized location. Software packages are securely stored in Systems Manager, providing a centralized repository with version control. You can use Run Command to install AWS Distro for OpenTelemetry Collector on demand, or you can use State Manager to update AWS Distro for OpenTelemetry Collector on target instances automatically or on a schedule.
+
+To use [AWS Systems Manager Distributor](https://docs.aws.amazon.com/systems-manager/latest/userguide/distributor.html) to install ADOT Collector on EC2 instances, the target EC2 instances need to meet following requirements.
+
+* SSM agent version 2.3.1550.0 or later installed
+* Permissions Policy `AmazonSSMManagedInstanceCore` attached in IAM Role of EC2 instance
+
+To install AWSDistroOTel-Collector package using AWS Systems Manager Distributor.
+
+1. Based on your preferences, prepare AWS Distro for OpenTelemetry Collector YAML configuration file according to [ADOT Collector Configuration](https://github.com/aws-observability/aws-otel-collector/#aws-otel-collector-configuration).
+
+2. SSM parameter doesn't support mulit-line text as String Type. So encode AWS Distro for OpenTelemetry Collector YAML configuration file as Base64 and copy the Base64 string to a new SSM parameter in [SSM Parameter Store](https://us-west-2.console.aws.amazon.com/systems-manager/parameters/). Listed below are examples to do Base64 encoding:
+    * Linux: `base64 -w0 config.yaml > aoc-config-base64.txt`
+    * Windows: `certutil.exe -f -encodehex config.yaml aoc-config-base64.txt 0x40000001`
+    * MacOSX: `base64 -i config.yaml -o aoc-config-base64.txt` 
+
+<img src={imgSSM1} alt="Diagram" style="margin: 30px 0;" />
+
+3. Navigate to the [SSM Distributor](https://console.aws.amazon.com/systems-manager/distributor) console and open the **Owned by Amazon** tab. Select `AWSDistroOTel-Collector` and choose **Install one time**.
+<img src={imgSSM2} alt="Diagram" style="margin: 30px 0;" />
+
+4. Update the SSM parameter you created in the first step by replacing **Additional Arguments** with the following (e.g. SSM parameter name is "aoc-config-base64"):
+```
+{"SSM_CONFIG": "{{ssm:aoc-config-base64}}"}
+```
+<img src={imgSSM3} alt="Diagram" style="margin: 30px 0;" />
+
+5. Continue to select the EC2 instances by EC2 instance tags, EC2 instance IDs or Resource Group in **Targets** and click **Run** button to start installation. Visit [Install or update packages](https://docs.aws.amazon.com/systems-manager/latest/userguide/distributor-working-with-packages-deploy.html) for more installation options.
+<img src={imgSSM4} alt="Diagram" style="margin: 30px 0;" />
+
+To install AWSDistroOTel-Collector package on EC2 instances of Auto Scaling groups. 
+
+1. Navigate to the [SSM Distributor](https://console.aws.amazon.com/systems-manager/distributor) console and open the **Owned by Amazon** tab. Select `AWSDistroOTel-Collector` and choose **Install on a schedule**.
+<img src={imgSSM5} alt="Diagram" style="margin: 30px 0;" />
+
+2. Update the SSM parameter you created in the previous step by replacing **Additional Arguments** with the following (e.g. SSM parameter name is "aoc-config-base64"):
+```
+{"SSM_CONFIG": "{{ssm:aoc-config-base64}}"}
+```
+<img src={imgSSM6} alt="Diagram" style="margin: 30px 0;" />
+
+3. Select **Specify instance tags** in **Targets**. Add `aws:autoscaling:groupName` as Tag key and name of Auto Scaling group as Tag value. In this example, the name of Auto Scaling group is `my-first-asg`.
+<img src={imgSSM7} alt="Diagram" style="margin: 30px 0;" />
+
+4. Set schedule in **Specify schedule** and default is 30 minutes. So Systems Manager will scan tag of Auto Scaling group and install AWSDistroOTel-Collector package in new EC2 instances every 30 minutes.
+<img src={imgSSM8} alt="Diagram" style="margin: 30px 0;" />
+
+**Notes**
+
+The SSM distributor creates an environment file at ```/opt/aws/aws-otel-collector/etc/.env``` . Any environment variable that will be used in the [open telemetry configuration](https://opentelemetry.io/docs/collector/configuration/#configuration-environment-variables) needs to be added to this file.
+
+After you finished the tutorial, remember to shut down the new EC2 instance we created in the tutorial in order to avoid additional charges.
+
+
+

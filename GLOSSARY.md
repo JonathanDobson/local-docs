@@ -152,6 +152,8 @@ every page next to the web page (`https://docs.docker.com/engine/install/ubuntu.
 The site renders it with its own build, so shared snippets, tabs and generated
 reference pages arrive already assembled. `tools/fetch_md_pages.py` fetches every
 page listed in the site's sitemap this way. Used for the Docker docs set.
+Hugo sites such as opentelemetry.io serve it at `<page>/index.md` instead; pass
+`--md-style index`. Used for the OpenTelemetry JS and Collector sets.
 
 **Snapshot (of an unversioned site)** — Some docs sites, like docs.docker.com,
 always show the current release and keep no older versions. A docs set taken from
