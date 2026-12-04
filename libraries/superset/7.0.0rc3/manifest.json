@@ -1,0 +1,77 @@
+{
+  "name": "Apache Superset",
+  "slug": "superset",
+  "version": "7.0.0rc3",
+  "requested": "apache superset version 7 (no stable 7.0.0 yet; user chose the newest release candidate, 7.0.0rc3)",
+  "kind": "application",
+  "summary": "Open-source BI / data-visualisation web app: install and upgrade, superset_config.py configuration, security and RBAC, embedding, SQL Lab, extensions, 81 database connection guides, the REST API, and 7.0 upgrade notes.",
+  "homepage": "https://superset.apache.org",
+  "docs_url": "https://superset.apache.org/docs/intro",
+  "license": "Apache-2.0",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/apache/superset.git",
+      "ref": "7.0.0rc3",
+      "path": "docs/docs, docs/admin_docs, docs/developer_docs, docs/sip",
+      "commit": "c872f24ad025650d9691544e43163057278c65dd",
+      "dest": "content",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "other",
+      "url": "https://github.com/apache/superset/blob/7.0.0rc3/docs/src/data/databases.json",
+      "ref": "7.0.0rc3",
+      "commit": "c872f24ad025650d9691544e43163057278c65dd",
+      "dest": "content/admin/configuration/databases",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "openapi",
+      "url": "https://github.com/apache/superset/blob/7.0.0rc3/docs/static/resources/openapi.json",
+      "ref": "7.0.0rc3",
+      "commit": "c872f24ad025650d9691544e43163057278c65dd",
+      "dest": "api/openapi.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/apache/superset/blob/7.0.0rc3/UPDATING.md",
+      "ref": "7.0.0rc3",
+      "dest": "content/release-notes/UPDATING.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/apache/superset/blob/7.0.0rc3/CHANGELOG/7.0.0.md",
+      "ref": "7.0.0rc3",
+      "dest": "content/release-notes/7.0.0.md",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/apache/superset/releases/tag/7.0.0rc3",
+      "ref": "7.0.0rc3",
+      "dest": "content/release-notes/7.0.0rc3-vote.md",
+      "license": "Apache-2.0"
+    }
+  ],
+  "ingested_at": "2026-12-04",
+  "coverage": "All English user, admin and developer docs as they stand at the 7.0.0rc3 tag (the docs site's unreleased 'Next' version), 81 per-database connection pages, the REST API (302 operations, 37 tags), UPDATING.md and the 7.0.0 changelog.",
+  "gaps": [
+    "Pre-release: 7.0.0 final had not shipped on 2026-12-04; refresh to 7.0.0 when it does.",
+    "The docs site has no 7.x versioned folder; these are the 'current' docs at the rc3 tag, which the site labels 'Next (unreleased)'.",
+    "Database pages are rendered from databases.json, whose 'generated' stamp is 2026-04-17; per-engine detail may lag the engine-spec code. Wording differs from the live site's React-rendered pages.",
+    "The OpenAPI spec is the committed docs snapshot (last updated 2026-11-15 UTC), not generated from the running app; a few new 7.0 endpoints (e.g. GET /api/v1/realtime/token/) are not in it.",
+    "Storybook live examples on developer/components pages are site-only components; only their props survive as text.",
+    "Screenshots and images are not included; versioned 6.x docs, the components docs section (disabled on the site), and the blog are excluded.",
+    "UPDATING.md covers every past version, not only 7.0.0."
+  ],
+  "notes": "Superset publishes no stable 7.x yet: tags 7.0.0rc1-rc3 only, PyPI latest 7.x absent (6.1.0 stable). The user chose rc3. Docs are Docusaurus MDX in the main repo; docs/docs -> content/user, docs/admin_docs -> content/admin, docs/developer_docs -> content/developer, docs/sip -> content/sip. Removed developer/sidebars.js. The site's per-database pages are built at build time from docs/src/data/databases.json by React components, so they were rendered to Markdown (one page per engine plus index.md). API pages generated with tools/openapi2md.py (spec paths already carry /api/v1). No build-time version placeholders found ({{ }} hits are Jinja/JSX examples). The repo's AGENTS.md / CLAUDE.md / docs/.claude agent instructions were not copied and were not followed.",
+  "stats": {
+    "files": 269,
+    "doc_files": 268,
+    "spec_files": 1,
+    "megabytes": 3.63
+  }
+}
