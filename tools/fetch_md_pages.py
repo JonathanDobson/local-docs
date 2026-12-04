@@ -3,7 +3,8 @@
 
 Many docs sites serve each page as Markdown at "<page URL>.md" (Docker, Next.js,
 Mintlify sites; for ".html" pages, "page.html" becomes "page.md", as on docs.aws.amazon.com); it is rendered by the site itself, so includes, tabs and
-generated reference pages come out exactly as published. This reads the page
+generated reference pages come out exactly as published. Hugo sites such as
+opentelemetry.io serve "<page URL>/index.md" instead: pass --md-style index. This reads the page
 list from --sitemap (filtered by --prefix and --exclude), fetches each page's
 Markdown, and writes it to <out>/<url path>.md with front matter recording the
 title and source URL.
@@ -55,12 +56,15 @@ def page_path(url: str, prefix: str) -> str:
     return re.sub(r"\.html?$", "", path)
 
 
-def md_url(url: str) -> str:
-    """'<page>.md' ('page.html' becomes 'page.md'); the site root is '/index.md'."""
+def md_url(url: str, style: str = "suffix") -> str:
+    """'<page>.md' ('page.html' becomes 'page.md'); the site root is '/index.md'.
+    With style 'index', '<page>/index.md' (Hugo sites such as opentelemetry.io)."""
     base = url.split("#")[0].split("?")[0]
     parts = urllib.parse.urlparse(base)
     if parts.path in ("", "/"):
         return f"{parts.scheme}://{parts.netloc}/index.md"
+    if style == "index":
+        return base.rstrip("/") + "/index.md"
     return re.sub(r"\.html?$", "", base.rstrip("/")) + ".md"
 
 
@@ -73,6 +77,8 @@ def main() -> int:
     ap.add_argument("--delay", type=float, default=0.3)
     ap.add_argument("--max-pages", type=int, default=5000)
     ap.add_argument("--refresh", action="store_true", help="fetch pages that are already saved")
+    ap.add_argument("--md-style", choices=["suffix", "index"], default="suffix",
+                    help="'suffix': <page>.md (default); 'index': <page>/index.md (Hugo sites)")
     args = ap.parse_args()
 
     out = Path(args.out)
@@ -104,7 +110,7 @@ def main() -> int:
         if dest.exists() and not args.refresh:
             skipped.append({"url": url, "why": "already saved"})
             continue
-        src = md_url(url)
+        src = md_url(url, args.md_style)
         if robots and not robots.can_fetch(USER_AGENT, src):
             skipped.append({"url": url, "why": "robots.txt"})
             continue

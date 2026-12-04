@@ -1,0 +1,95 @@
+{
+  "name": "AWS Distro for OpenTelemetry (ADOT)",
+  "slug": "adot",
+  "version": "0.51.0",
+  "requested": "OpenTelemetry Collector or ADOT (latest stable)",
+  "kind": "application",
+  "summary": "AWS Distro for OpenTelemetry: ADOT Collector v0.51.0 (built on upstream Collector v0.158.0) with its config examples and release notes, the aws-otel.github.io docs (EC2/ECS/EKS add-on/Lambda setup, X-Ray, CloudWatch EMF, AMP remote write, SDK getting-started), the ADOT JavaScript distro 0.15.0, and upstream v0.158.0 READMEs of the components ADOT bundles.",
+  "homepage": "https://aws-otel.github.io/",
+  "docs_url": "https://aws-otel.github.io/docs/introduction",
+  "companions": {
+    "upstream opentelemetry-collector / contrib": "0.158.0",
+    "@aws/aws-distro-opentelemetry-node-autoinstrumentation": "0.15.0"
+  },
+  "license": "Apache-2.0 (all sources)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/aws-observability/aws-otel-collector.git",
+      "ref": "v0.51.0",
+      "commit": "a7de7aa1873d9d4073fd2edaa822a78409c6c7ce",
+      "path": "*.md (minus vendor/, .github/, testbed/, tools/), config/, examples/, deployment-template/, config.yaml",
+      "dest": "content/collector",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/aws-observability/aws-otel-collector/tree/v0.51.0/docs/releases",
+      "ref": "v0.51.0",
+      "commit": "a7de7aa1873d9d4073fd2edaa822a78409c6c7ce",
+      "dest": "content/release-notes/collector",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/aws-otel/aws-otel.github.io.git",
+      "ref": "main",
+      "commit": "93ea8abf6d9f8da40a628dc8f7f001d3cf92521c",
+      "path": "src/docs -> website/docs, src/content/Blogs -> website/blogs",
+      "dest": "content/website",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/aws-otel/aws-otel.github.io/tree/main/src/content/Blogs/ReleaseBlogs",
+      "ref": "main",
+      "commit": "93ea8abf6d9f8da40a628dc8f7f001d3cf92521c",
+      "dest": "content/release-notes/blog",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/aws-observability/aws-otel-js-instrumentation.git",
+      "ref": "v0.15.0",
+      "commit": "e24580dfd37110fb3e14ac81983df6498a8df3e3",
+      "path": "all *.md except .github/, test/",
+      "dest": "content/js-instrumentation",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector.git",
+      "ref": "v0.158.0",
+      "commit": "0378e9add75d42e35f621a2df1c9ae819aa10778",
+      "path": "README.md/documentation.md of the core components listed in the ADOT Collector README",
+      "dest": "content/upstream-components/opentelemetry-collector",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib.git",
+      "ref": "v0.158.0",
+      "commit": "821a9d9c2c1623c4a0ceba5d47b57c48879c3f84",
+      "path": "README.md/documentation.md of the contrib components listed in the ADOT Collector README",
+      "dest": "content/upstream-components/opentelemetry-collector-contrib",
+      "license": "Apache-2.0"
+    }
+  ],
+  "ingested_at": "2026-12-04",
+  "coverage": "ADOT Collector v0.51.0 README (built-in component table), developer docs, sample configs for ECS/EKS/App Runner and CloudFormation templates, all collector release notes; the full aws-otel.github.io docs site (getting started for collector, EKS add-on, ECS, Lambda layers incl. per-region layer ARNs, X-Ray, CloudWatch, Prometheus remote write, each language SDK) and its blog/release posts; ADOT JS distro 0.15.0 READMEs and changelog; upstream component READMEs at v0.158.0 for the components ADOT ships.",
+  "gaps": [
+    "aws-otel.github.io is unversioned (main branch, 2026-12-04) and is not tagged per ADOT release",
+    "MDX site components (SectionSeparator, TipBox, WarningBox, InfoBox) left as tags; their text is inline. The two TabbedTable tables on getting-started/lambda.mdx were rendered to Markdown from src/config/supportedRuntimes.js and lambdaLayerArns.js",
+    "AWS's own docs on docs.aws.amazon.com (CloudWatch Application Signals, X-Ray, EKS add-on pages) are not included",
+    "ADOT Lambda layer repo (aws-otel-lambda) and the other language distros (Java, Python, .NET, Go) are not included beyond the website's getting-started pages",
+    "Upstream component READMEs are only those linked from the ADOT Collector README; for others see the opentelemetry-collector set (which is v0.166.0, newer than ADOT's v0.158.0)",
+    "Images removed"
+  ],
+  "notes": "ADOT Collector v0.51.0 (2026-10-28) is the newest release; its go.mod pins upstream collector/contrib v0.158.0, so upstream component docs were taken at v0.158.0 to match what ADOT actually ships. The ADOT JS distro v0.15.0 (2026-11-20) is still built on OpenTelemetry JS SDK 2.x (sdk-node 0.219.0, core 2.8.0, auto-instrumentations-node 0.77.0), not SDK 3. The docs site source is github.com/aws-otel/aws-otel.github.io (Gatsby). Lambda tables rendered by parsing the data files (not executing them).",
+  "stats": {
+    "files": 496,
+    "doc_files": 452,
+    "spec_files": 0,
+    "megabytes": 2.1
+  }
+}

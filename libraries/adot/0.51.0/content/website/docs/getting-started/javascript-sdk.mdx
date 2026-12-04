@@ -1,0 +1,25 @@
+---
+title: 'Getting Started with the JavaScript SDK on Traces and Metrics Instrumentation'
+description:
+    OpenTelemetry provides different language SDKs to instrument code for collecting telemetry data in the application.
+    In this tutorial, we will introduce how to use OpenTelemetry JavaScript SDK for traces and metrics instrumentation in the application...
+path: '/docs/getting-started/js-sdk'
+---
+
+import SectionSeparator from "components/MdxSectionSeparator/sectionSeparator.jsx"
+
+The AWS Distro for OpenTelemetry (ADOT) JavaScript refers to some components developed to complement the upstream [OpenTelemetry (OTel) JavaScript SDK](https://github.com/open-telemetry/opentelemetry-js) and [OTel JavaScript Auto-Instrumentation for Node.js](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/auto-instrumentations-node). Below are links to guides that go over how to use ADOT JavaScript to send traces, metrics, and logs to AWS, including AWS X-Ray, Amazon CloudWatch (directly to the CloudWatch OTLP endpoints or through the CloudWatch agent), and CloudWatch Application Signals.
+
+<SectionSeparator />
+
+## Getting Started
+
+* [Auto Instrumentation for Traces and Metrics with JavaScript SDK](/docs/getting-started/js-sdk/trace-metric-auto-instr)
+* [Migrating from the X-Ray SDK to OpenTelemetry Node.js (manual instrumentation)](https://docs.aws.amazon.com/xray/latest/devguide/migrate-xray-to-opentelemetry-nodejs.html)
+* [Exporting to CloudWatch OTLP endpoints with ADOT SDKs](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLP-UsingADOT.html)
+
+
+## Sample Code with JavaScript SDK
+* [Simple Express.js Server Sample Application using ADOT JavaScript Auto-Instrumentation](https://github.com/aws-observability/aws-otel-js-instrumentation/tree/main/sample-applications/simple-express-server)
+* [ADOT Sample Code with JavaScript SDK](https://github.com/aws-observability/aws-otel-community/tree/master/sample-apps/javascript-sample-app)
+
