@@ -11,3 +11,10 @@ libraries/aws-guides/
 libraries/stripe-guides/
 libraries/aws-infra-guides/
 libraries/typescript-blog/
+libraries/paymongo/
+libraries/twilio-guides/
+libraries/mongodb-atlas/
+
+# Raw Twilio specs: kept local because their example Account SIDs trip GitHub push protection.
+# Re-fetch: tools/git_docs.sh https://github.com/twilio/twilio-oai.git 2.12.0 libraries/twilio-api/2.12.0/api spec/json=spec
+libraries/twilio-api/2.12.0/api/spec/

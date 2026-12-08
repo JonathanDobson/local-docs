@@ -92,8 +92,17 @@ def main() -> int:
     p = urllib.parse.urlparse(args.prefix)
     robots = urllib.robotparser.RobotFileParser()
     robots.set_url(f"{p.scheme}://{p.netloc}/robots.txt")
+    # Read robots.txt with our own User-Agent: RobotFileParser.read() sends
+    # Python's default one, which some CDNs answer with 403, and the parser
+    # then treats the whole site as disallowed.
     try:
-        robots.read()
+        _, _, text = fetch(robots.url)
+        robots.parse(text.splitlines())
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            robots.disallow_all = True
+        else:
+            robots.allow_all = True
     except OSError:
         robots = None
 

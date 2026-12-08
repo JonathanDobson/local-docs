@@ -118,6 +118,13 @@ repository usually reveals where the docs are written.
    Hugo sites (opentelemetry.io) serve `<page URL>/index.md` instead: add `--md-style index`.
    Tabbed panes may still arrive as HTML (`<div class="tab-pane">`, highlighted
    `<span class="line">` code); convert them to headed fenced code blocks.
+   If the tool skips every page as "robots.txt", fetch `<site>/robots.txt` yourself
+   before assuming the site forbids it. A site's sitemap and `llms.txt` can also
+   leave pages out (docs.paymongo.com lists about 85% of its pages): compare
+   against the navigation sidebar of a rendered page and fetch the missing ones.
+   ReadMe-built sites embed each operation's OpenAPI JSON in its page under
+   `# OpenAPI definition`; render it into field tables with
+   `python3 tools/embedded_openapi2md.py <dest>/content`.
    Afterwards look for pages that came out as just a title: the site may fill
    them from a data file (render it from the repo at the same commit) or only
    link elsewhere (e.g. "release notes" pages that redirect to GitHub releases —

@@ -1,0 +1,82 @@
+# Twilio - Chat 1.0.0 — ChatV2Credential
+
+## GET /v2/Credentials
+
+operationId: `ListCredential`
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `PageSize` | query | integer (int64) |  | How many resources to return in each list page. The default is 50, and the maximum is 1000. |
+| `Page` | query | integer |  | The page index. This value is simply for client state. |
+| `PageToken` | query | string |  | The page token. This is provided by the API. |
+
+| Response | Description | Body |
+|---|---|---|
+| 200 | OK | object |
+
+## POST /v2/Credentials
+
+operationId: `CreateCredential`
+
+Request body (application/x-www-form-urlencoded): object
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `Type` | `credential_enum_push_service` | yes |  |
+| `FriendlyName` | string |  | A descriptive string that you create to describe the new resource. It can be up to 64 characters long. |
+| `Certificate` | string |  | [APN only] The URL encoded representation of the certificate. For example, `-----BEGIN CERTIFICATE----- MIIFnTCCBIWgAwIBAgIIAjy9H849+E8wDQYJKoZIhvcNAQEF.....A== -----END CERTIFICATE-----` |
+| `PrivateKey` | string |  | [APN only] The URL encoded representation of the private key. For example, `-----BEGIN RSA PRIVATE KEY----- MIIEpQIBAAKCAQEAuyf/lNrH9ck8DmNyo3fG... -----END RSA PRIVATE KEY-----` |
+| `Sandbox` | boolean |  | [APN only] Whether to send the credential to sandbox APNs. Can be `true` to send to sandbox APNs or `false` to send to production. |
+| `ApiKey` | string |  | [GCM only] The API key for the project that was obtained from the Google Developer console for your GCM Service application credential. |
+| `Secret` | string |  | [FCM only] The **Server key** of your project from the Firebase console, found under Settings / Cloud messaging. |
+
+| Response | Description | Body |
+|---|---|---|
+| 201 | Created | `chat.v2.credential` |
+
+## GET /v2/Credentials/{Sid}
+
+operationId: `FetchCredential`
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `Sid` | path | string | yes | The SID of the Credential resource to fetch. |
+
+| Response | Description | Body |
+|---|---|---|
+| 200 | OK | `chat.v2.credential` |
+
+## POST /v2/Credentials/{Sid}
+
+operationId: `UpdateCredential`
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `Sid` | path | string | yes | The SID of the Credential resource to update. |
+
+Request body (application/x-www-form-urlencoded): object
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `FriendlyName` | string |  | A descriptive string that you create to describe the resource. It can be up to 64 characters long. |
+| `Certificate` | string |  | [APN only] The URL encoded representation of the certificate. For example, `-----BEGIN CERTIFICATE----- MIIFnTCCBIWgAwIBAgIIAjy9H849+E8wDQYJKoZIhvcNAQEF.....A== -----END CERTIFICATE-----` |
+| `PrivateKey` | string |  | [APN only] The URL encoded representation of the private key. For example, `-----BEGIN RSA PRIVATE KEY----- MIIEpQIBAAKCAQEAuyf/lNrH9ck8DmNyo3fG... -----END RSA PRIVATE KEY-----` |
+| `Sandbox` | boolean |  | [APN only] Whether to send the credential to sandbox APNs. Can be `true` to send to sandbox APNs or `false` to send to production. |
+| `ApiKey` | string |  | [GCM only] The API key for the project that was obtained from the Google Developer console for your GCM Service application credential. |
+| `Secret` | string |  | [FCM only] The **Server key** of your project from the Firebase console, found under Settings / Cloud messaging. |
+
+| Response | Description | Body |
+|---|---|---|
+| 200 | OK | `chat.v2.credential` |
+
+## DELETE /v2/Credentials/{Sid}
+
+operationId: `DeleteCredential`
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `Sid` | path | string | yes | The SID of the Credential resource to delete. |
+
+| Response | Description | Body |
+|---|---|---|
+| 204 | The resource was deleted successfully. |  |

@@ -155,6 +155,12 @@ page listed in the site's sitemap this way. Used for the Docker docs set.
 Hugo sites such as opentelemetry.io serve it at `<page>/index.md` instead; pass
 `--md-style index`. Used for the OpenTelemetry JS and Collector sets.
 
+**Embedded OpenAPI** — Some docs sites publish no standalone spec file and instead
+put a small OpenAPI document, covering just that one operation, at the bottom of
+each API reference page (sites built with the ReadMe docs platform do this, such
+as docs.paymongo.com). `tools/embedded_openapi2md.py` turns each one into a table
+of the page's request fields, keeping the JSON underneath. Used for the PayMongo set.
+
 **Snapshot (of an unversioned site)** — Some docs sites, like docs.docker.com,
 always show the current release and keep no older versions. A docs set taken from
 one is a snapshot of a date, filed under the version the docs describe that day
@@ -248,8 +254,9 @@ see [ALL-SWITCHES.md](libraries/chrome/158/content/01-command-line-switches/ALL-
 joined by `&`, the same format an HTML form submits
 (`application/x-www-form-urlencoded`). Stripe's API takes its parameters this way,
 writing nested fields as `items[0][price]=...`. `tools/stripe_openapi2md.py`
-shows them as `items[].price`, and the generic `openapi2md.py` can't list them
-at all, which is why Stripe gets its own converter.
+shows them as `items[].price`. The generic `openapi2md.py` lists the top-level
+fields of a form body (Twilio's `To`, `From`, `Body`) but not Stripe's nested
+ones, which is why Stripe gets its own converter.
 
 **API version (dated)** — Some APIs, Stripe's among them, are versioned by release
 date (`2023-10-16`) rather than by number, and each client chooses the version it
