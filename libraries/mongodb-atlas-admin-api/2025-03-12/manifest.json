@@ -1,0 +1,44 @@
+{
+  "name": "MongoDB Atlas Administration API (v2) reference",
+  "slug": "mongodb-atlas-admin-api",
+  "version": "2025-03-12",
+  "release": "Atlas Admin API 2.0, resource versions 2023-01-01 to 2025-03-12 (mongodb/openapi main @ 3f4d563)",
+  "requested": "MongoDB Atlas docs (Atlas + CLI + Search scope), with the openly licensed Admin API spec as a separate committed set",
+  "kind": "api",
+  "summary": "MongoDB Atlas Administration API v2 (https://cloud.mongodb.com/api/atlas/v2) generated from MongoDB's official Apache-2.0 OpenAPI spec: every endpoint for organizations, projects (groups), clusters, flex clusters, database users, IP access list, network peering and private endpoints, cloud backups, alerts, Atlas Search indexes, Stream Processing, service accounts and API keys, invoices, with each resource version (vnd.atlas.YYYY-MM-DD) and every schema.",
+  "homepage": "https://www.mongodb.com/atlas",
+  "docs_url": "https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/",
+  "license": "Apache-2.0",
+  "sources": [
+    {
+      "type": "openapi",
+      "url": "https://github.com/mongodb/openapi/blob/main/openapi/v2.json",
+      "ref": "main",
+      "commit": "3f4d5632bd7ec90f4626c356494828aa085b6869",
+      "dest": "api/spec/v2.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "openapi",
+      "url": "https://github.com/mongodb/openapi/blob/main/openapi/v2/openapi-2025-03-12.json",
+      "ref": "main",
+      "commit": "3f4d5632bd7ec90f4626c356494828aa085b6869",
+      "dest": "api/spec/openapi-2025-03-12.json",
+      "license": "Apache-2.0"
+    }
+  ],
+  "ingested_at": "2026-12-08",
+  "coverage": "The combined v2 spec (359 paths, 578 operations, 63 tags, 1,246 schemas) rendered as one page per tag plus schemas.md; the 2025-03-12 per-version spec kept alongside.",
+  "gaps": [
+    "mongodb/openapi isn't tagged per release; taken from main at the commit above. The folder is named after the newest stable resource version (2025-03-12); the preview spec (openapi-preview.json) is not included.",
+    "Prose guides (getting started, authentication setup, rate limits, versioning) are in the separate local-only mongodb-atlas set, not here.",
+    "The deprecated v1.0 API is not included."
+  ],
+  "notes": "Pages generated from v2.json, which carries every resource version as a vnd.atlas.<date>+json media type, so one endpoint can list several request/response schemas (e.g. LegacyAtlasCluster for 2023-01-01, ClusterDescription20240805 for later versions). openapi-2025-03-12.json is MongoDB's spec as of that resource version only (337 paths). Licence: the mongodb/openapi repository is Apache-2.0, so this set is committed; the Atlas guides are proprietary and kept local-only (mongodb-atlas).",
+  "stats": {
+    "files": 66,
+    "doc_files": 64,
+    "spec_files": 2,
+    "megabytes": 11.85
+  }
+}
