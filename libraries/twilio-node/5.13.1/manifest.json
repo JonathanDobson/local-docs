@@ -1,0 +1,53 @@
+{
+  "name": "Twilio Node.js helper library (twilio-node)",
+  "slug": "twilio-node",
+  "version": "5.13.1",
+  "requested": "Twilio Node SDK, at the version UltraVisit's server installs (package.json ^5.11.2, package-lock 5.13.1 on DEV)",
+  "kind": "library",
+  "summary": "Twilio's official Node.js/TypeScript SDK (npm 'twilio') 5.13.1: README (client setup, env vars, autoRetry, region/edge, paging with list/each, RestException error handling, webhook validation), UPGRADE and VERSIONS guides, examples (Express webhook validation, TypeScript, PKCV, OAuth), and the full TypeScript source as searchable pages: every REST resource and its create/update/list option interfaces (e.g. MessageListInstanceCreateOptions), TwiML builders (VoiceResponse, MessagingResponse), AccessToken JWTs, validateRequest/webhook() middleware, RequestClient; plus the changelog up to 5.13.1.",
+  "homepage": "https://github.com/twilio/twilio-node",
+  "docs_url": "https://www.twilio.com/docs/libraries/reference/twilio-node/",
+  "license": "MIT",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/twilio/twilio-node.git",
+      "ref": "5.13.1",
+      "commit": "462c49d74c92b0b9f85eb0cf736f02de435718d7",
+      "path": "README.md, UPGRADE.md, VERSIONS.md, examples/, advanced-examples/",
+      "dest": "content/twilio-node",
+      "license": "MIT"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/twilio/twilio-node.git",
+      "ref": "5.13.1",
+      "commit": "462c49d74c92b0b9f85eb0cf736f02de435718d7",
+      "path": "src/, index.d.ts",
+      "dest": "content/api-reference",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/twilio/twilio-node/blob/5.13.1/CHANGES.md",
+      "ref": "5.13.1",
+      "dest": "content/release-notes/CHANGES.md",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-12-08",
+  "coverage": "README, UPGRADE.md, VERSIONS.md, all examples and advanced examples, and all 701 files under src/ plus index.d.ts at tag 5.13.1, each TypeScript/JavaScript file wrapped verbatim in a Markdown page; CHANGES.md from 5.13.1 back to the library's start.",
+  "gaps": [
+    "Twilio's generated TypeDoc site (twilio.com/docs/libraries/reference/twilio-node/) is disallowed by robots.txt and not included; the TypeScript source it is generated from is here instead.",
+    "5.13.1 (2026-03-24) is the newest 5.x release. The current major is 6.x (6.0.0 on 2026-04-20, 6.4.0 on 2026-12-04); 6.x isn't included.",
+    "Products added to Twilio's API after March 2026 aren't in this SDK version; the twilio-api set (twilio-oai 2.12.0, December 2026) is newer than this SDK.",
+    "Unit and cluster tests (spec/) are not included."
+  ],
+  "notes": "Version chosen from UltraVisit's server/package-lock.json on DEV (~/ultravisit), which pins twilio 5.13.1 (range ^5.11.2); an older checkout (deletemyinfo) uses 4.23.0. Copied with tools/git_docs.sh and raw files at the tag commit; nothing executed. Each .ts/.js file is wrapped as <name>.ts.md / <name>.js.md (front matter with the GitHub source URL, then the file verbatim in a fenced block) because search indexes Markdown and text only, the same format as the stripe-js set. The README and examples contain only placeholder credentials (ACXXX..., your_auth_token).",
+  "stats": {
+    "files": 713,
+    "doc_files": 713,
+    "spec_files": 0,
+    "megabytes": 14.6
+  }
+}
