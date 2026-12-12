@@ -107,3 +107,46 @@ def test_split_preserves_search(shared):
     assert [h["id"] for h in got_dense] == [h["id"] for h in want_dense]
     assert [h["id"] for h in got_bm25] == [h["id"] for h in want_bm25]
     assert got_dense[0]["id"] == "id1" and got_bm25[0]["id"] == "id2"
+
+
+@pytest.mark.milvus
+def test_split_recovers_unloadable_collection(shared):
+    s, _ = shared
+    split.split(s, "a", log=lambda *_: None)
+    sidecars = [p for p in (libserver.lib_dir("a") / "milvus").rglob("*") if p.suffix in (".idx", ".sidx")]
+    assert sidecars
+    for p in sidecars:
+        p.write_bytes(p.read_bytes()[:3])             # what a killed server leaves behind
+    res = split.split(s, "a", log=lambda *_: None)
+    assert res["a"]["rows"] == 3 and not res["a"]["skipped"]
+    assert len(list(libserver.lib_dir("a").glob("milvus.old-*"))) == 1
+    assert _own_count(s, "a") == 3
+
+
+@pytest.mark.milvus
+def test_skipped_library_keeps_its_state_file(shared):
+    s, _ = shared
+    split.split(s, "a", log=lambda *_: None)
+    sf = libserver.lib_dir("a") / "state.json"
+    sf.write_text(json.dumps({"libraries/a/1/p.md": "old-hash"}))
+    sp = config.DATA / "state" / f"{s.collection}.json"
+    sp.write_text(json.dumps({"libraries/a/1/p.md": "new-hash"}))      # the shared index re-indexed the file
+    assert split.split(s, "a", log=lambda *_: None)["a"]["skipped"]
+    assert json.loads(sf.read_text()) == {"libraries/a/1/p.md": "old-hash"}
+
+
+@pytest.mark.milvus
+def test_temporary_server_exit_leaves_loadable_indexes(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA", tmp_path / ".search")
+    s = config.load()
+    for i in range(5):
+        slug = f"r{i}"
+        with libserver.temporary_server(s, slug) as c:
+            store.create_collection(c, s.collection, dim=8, partition_key=False)
+            c.insert(s.collection, [{**_row(j), "library": slug} for j in range(50)])
+            c.flush(s.collection)
+        with libserver.temporary_server(s, slug) as c:
+            store.ensure_loaded(c, s.collection)
+            hit = c.search(s.collection, data=[[1.0] + [0.0] * 7], anns_field="dense", limit=1,
+                           search_params={"metric_type": "COSINE"})
+            assert hit[0]

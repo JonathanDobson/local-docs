@@ -86,7 +86,7 @@ def read_server(slug: str) -> dict | None:
         # The supervisor died without cleaning up: nothing will idle-stop its server any more.
         if _is_our_milvus(pid, slug):
             try:
-                os.kill(pid, signal.SIGTERM)
+                os.kill(pid, signal.SIGINT)
             except OSError:
                 pass
         path.unlink(missing_ok=True)
@@ -146,12 +146,15 @@ def _port_open(port: int) -> bool:
         return sock.connect_ex(("127.0.0.1", port)) == 0
 
 
-def _stop_child(proc: subprocess.Popen) -> None:
+def _stop_child(proc: subprocess.Popen, timeout: float = 60) -> None:
+    """Stop a milvus-lite server gracefully. SIGINT makes it close its database, which waits for the
+    background threads that write index files; SIGTERM would kill it mid-write and can leave truncated
+    index files that fail to load. Only after `timeout` seconds is it killed."""
     if proc.poll() is not None:
         return
-    proc.terminate()
+    proc.send_signal(signal.SIGINT)
     try:
-        proc.wait(timeout=10)
+        proc.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         proc.kill()
         proc.wait()
@@ -223,7 +226,8 @@ def temporary_server(s: Settings, slug: str) -> Iterator[MilvusClient]:
     """Run a Milvus Lite server on lib_dir(slug)/milvus just for this block and yield a connected client.
     For tools that build or fill a library's collection (split, the per-library indexer) when no supervisor
     owns it; refuses while one does. The port is picked under ports.lock, which is held until the port
-    answers. On exit the client is closed and the server stopped."""
+    answers. On exit the client is closed and the server stopped gracefully (it can take a while: the server
+    writes its index files while closing)."""
     if read_server(slug):
         raise SystemExit(f"a server for {slug} is running; stop it first (python -m search down)")
     d = lib_dir(slug)
@@ -255,7 +259,7 @@ def temporary_server(s: Settings, slug: str) -> Iterator[MilvusClient]:
         if client is not None:
             client.close()
         if proc is not None:
-            _stop_child(proc)
+            _stop_child(proc, timeout=120)
 
 
 # ---- Managing servers: what the web server, the MCP servers and the CLI call. ----
@@ -302,18 +306,20 @@ def _wait_ready(slug: str, sup_pid: int, alive: Callable[[], bool], deadline: fl
         time.sleep(0.1)
 
 
-def _terminate(slug: str, sup_pid: int | None, child_pid: int | None, timeout: float = 10) -> None:
-    """SIGTERM a supervisor (or, without one, its milvus-lite child) and wait until both are gone; SIGKILL
+def _terminate(slug: str, sup_pid: int | None, child_pid: int | None, timeout: float = 90) -> None:
+    """SIGTERM a supervisor, which then stops its child gracefully (or, without a supervisor, SIGINT the
+    milvus-lite child itself; see _stop_child for why not SIGTERM). Waits until both are gone; the default
+    timeout is longer than the supervisor's own wait for its child, which can be flushing indexes; and wait until both are gone; SIGKILL
     whatever is left at the timeout. Waiting for the child matters: until it exits it holds the data dir."""
     pids = [p for p in (sup_pid, child_pid) if isinstance(p, int)]
     if isinstance(sup_pid, int) and _pid_alive(sup_pid):
-        target = sup_pid
+        target, sig = sup_pid, signal.SIGTERM
     elif isinstance(child_pid, int) and _is_our_milvus(child_pid, slug):
-        target = child_pid
+        target, sig = child_pid, signal.SIGINT
     else:
         return
     try:
-        os.kill(target, signal.SIGTERM)
+        os.kill(target, sig)
     except OSError:
         pass
     deadline = time.time() + timeout
@@ -343,7 +349,7 @@ def running_servers() -> list[tuple[str, float]]:
     return [(d.name, last_used(d.name)) for d in sorted(libs.iterdir()) if d.is_dir() and read_server(d.name)]
 
 
-def stop(slug: str, timeout: float = 10) -> bool:
+def stop(slug: str, timeout: float = 90) -> bool:
     """Stop a library's server and wait until its supervisor and milvus-lite have exited. True if one was running."""
     info = read_server(slug)
     if not info:

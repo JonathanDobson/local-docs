@@ -221,13 +221,12 @@ def _seed_slug(root: Path, slug: str, name: str, rows: int) -> None:
         store.create_collection(c, name, dim=8, partition_key=False)
         c.insert(name, [_row(i) for i in range(rows)])
         c.flush(name)
-        # Index builds are asynchronous; a search waits for the dense index, so stopping the server
-        # afterwards cannot leave a half-written index file behind.
+        # Index files are written by a background thread; SIGINT (below) makes the server wait for it.
         c.search(name, data=[[1.0] + [0.0] * 7], anns_field="dense", limit=1, search_params={"metric_type": "COSINE"})
         c.close()
     finally:
-        proc.terminate()
-        proc.wait(timeout=15)
+        proc.send_signal(signal.SIGINT)     # graceful: SIGTERM can truncate index files being written
+        proc.wait(timeout=60)
 
 
 @pytest.mark.milvus

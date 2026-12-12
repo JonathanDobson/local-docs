@@ -67,12 +67,17 @@ def _copy(s: Settings, shared, slug: str, expected: int, dim: int, log: Callable
         finally:
             it.close()
         c.flush(s.collection)
-        if sample is not None:     # a search makes Milvus Lite write the HNSW index file before the server stops
-            c.search(s.collection, data=[sample], anns_field="dense", limit=1,
-                     search_params={"metric_type": "COSINE"})
         got = _count(c, s.collection)
     if got != expected:
         raise SystemExit(f"{slug}: copied {got} rows but the shared collection has {expected}")
+    # The server wrote its index files while shutting down. Open the data dir afresh, load the collection
+    # and search it: this proves those files load before the copy is reported as done.
+    with libserver.temporary_server(s, slug) as c:
+        store.ensure_loaded(c, s.collection)
+        got = _count(c, s.collection)
+        if got != expected:
+            raise SystemExit(f"{slug}: {got} rows after reopening, expected {expected}")
+        c.search(s.collection, data=[sample], anns_field="dense", limit=1, search_params={"metric_type": "COSINE"})
     return got
 
 
@@ -101,7 +106,11 @@ def split(s: Settings, slug: str | None = None, log: Callable = print) -> dict[s
             out[lib] = {"rows": 0, "skipped": True, "seconds": 0.0}
             log(f"{lib}: no rows in the shared collection, skipped")
             continue
-        have = _own_count(s, lib)
+        try:
+            have = _own_count(s, lib)
+        except Exception as e:      # a collection that will not load or count counts as different
+            log(f"{lib}: existing collection is unusable ({type(e).__name__}: {str(e)[:120]})")
+            have = -1
         if have == want:
             skipped = True
             log(f"{lib}: {want} rows already split, skipped")
@@ -114,7 +123,7 @@ def split(s: Settings, slug: str | None = None, log: Callable = print) -> dict[s
                 milvus.rename(aside)
             log(f"{lib}: copying {want} rows")
             _copy(s, shared, lib, want, dim, log)
-        _write_state(s, lib, shared_state, want)
+            _write_state(s, lib, shared_state, want)   # a skipped library keeps its state.json: it matches its rows
         out[lib] = {"rows": want, "skipped": skipped, "seconds": round(time.time() - t0, 2)}
         if not skipped:
             log(f"{lib}: done, {want} rows in {out[lib]['seconds']}s")
