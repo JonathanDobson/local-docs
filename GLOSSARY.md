@@ -444,6 +444,27 @@ using the partition key. Agents should scope when they know the library.
 since only one process may open the data folder. Listens on
 `127.0.0.1:19541`.
 
+**Layout** — How the index is split across Milvus Lite servers, set by `layout` in
+`search/settings.json`: `shared` (one server and collection for every library, the
+default) or `per-library` (one server per library). `LOCALDOCS_LAYOUT` overrides it.
+
+**Library server** — In the per-library layout, the Milvus Lite process that holds one
+library's index (`.search/libs/<slug>/milvus/`). Started on demand by the first search
+or index run that needs it, on a port in 19600–19699 on `127.0.0.1`, and stopped when
+idle. Costs memory only while it runs.
+
+**Supervisor** — The small process (`python -m search lib-server <slug>`) that starts a
+library server, records it in `server.json`, and stops it when it has been idle too long.
+
+**Split** — `python -m search split [slug]`: copying each library's rows out of the shared
+collection into its own library server's collection, without re-embedding.
+
+**Idle shutdown** — A library server stopping itself after `idle_minutes` (15) without a
+search; its memory is returned to the machine and the next search starts it again.
+
+**Eviction** — Stopping the least recently used library server to make room when
+`max_servers` (3) are already running and another library is needed.
+
 **gRPC** — The network protocol pymilvus uses to talk to Milvus. It prints
 harmless "too_many_pings" warnings against Milvus Lite; the tools silence them
 with `GRPC_VERBOSITY=NONE`.
