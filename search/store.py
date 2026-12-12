@@ -8,14 +8,19 @@ from __future__ import annotations
 import math
 import os
 import re
+import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import TypeVar
 
 from pymilvus import DataType, Function, FunctionType, MilvusClient
 
+from search import libserver
 from search.config import DATA, ROOT, Settings
 
 TEXT_MAX = 8192
@@ -49,14 +54,44 @@ def ensure_server(s: Settings, wait: float = 60) -> None:
     raise SystemExit(f"Milvus Lite server did not start within {wait}s; see {DATA / 'milvus-lite.log'}")
 
 
-def stop_server() -> bool:
+def _is_shared_milvus(pid: int) -> bool:
+    """Whether pid is the shared milvus-lite server (on DATA/milvus), not an unrelated process reusing the pid."""
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            argv = f.read().split(b"\0")
+    except OSError:
+        return False
+    return b"milvus-lite" in b" ".join(argv) and str(DATA / "milvus").encode() in argv
+
+
+def stop_server(timeout: float = 90) -> bool:
+    """Stop the shared server gracefully: SIGINT makes milvus-lite close its database, which waits for its
+    background index writes (SIGTERM can leave truncated index files). Waits up to `timeout` seconds for
+    the process to exit, then kills it."""
     pidf = DATA / "milvus-lite.pid"
     if not pidf.exists():
         return False
     try:
-        os.kill(int(pidf.read_text()), 15)
-    except ProcessLookupError:
-        pass
+        pid = int(pidf.read_text())
+    except ValueError:
+        pid = 0
+    if pid > 0 and libserver._pid_alive(pid) and not _is_shared_milvus(pid):
+        pidf.unlink()       # stale: the pid now belongs to some other program; never signal that
+        return False
+    if pid > 0:
+        try:
+            os.kill(pid, signal.SIGINT)
+        except ProcessLookupError:
+            pass
+        else:
+            deadline = time.time() + timeout
+            while libserver._pid_alive(pid) and time.time() < deadline:
+                time.sleep(0.1)
+            if libserver._pid_alive(pid):
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except OSError:
+                    pass
     pidf.unlink()
     return True
 
@@ -64,6 +99,107 @@ def stop_server() -> bool:
 def client(s: Settings) -> MilvusClient:
     ensure_server(s)
     return MilvusClient(uri=s.uri)
+
+
+class LibraryRequired(Exception):
+    """Per-library layout: the caller did not say which library to query."""
+
+    def __init__(self) -> None:
+        super().__init__("Name a library: call docs_list and pass its slug as `library`.")
+
+
+T = TypeVar("T")
+_SHARED = "\0shared"                          # cannot collide with a library slug
+_clients: dict[tuple, MilvusClient] = {}      # (_SHARED, uri) or (slug, port) -> client
+_clients_lock = threading.Lock()
+
+
+def _drop_client(key: tuple) -> None:
+    with _clients_lock:
+        c = _clients.pop(key, None)
+    if c is not None:
+        try:
+            c.close()
+        except Exception:
+            pass
+
+
+def drop_library_clients(slug: str) -> None:
+    """Close and forget every cached client for this library's server(s)."""
+    with _clients_lock:
+        keys = [k for k in _clients if k[0] == slug]
+    for k in keys:
+        _drop_client(k)
+
+
+def _library_client(s: Settings, slug: str) -> tuple[MilvusClient, float | None]:
+    """A cached client for the library's server, starting the server if needed, and the seconds the
+    start took (None if a ready server was already running)."""
+    info = libserver.read_server(slug)
+    ready_port = info["port"] if info and info.get("ready") else None
+    with _clients_lock:
+        stale = [k for k in _clients if k[0] == slug and k[1] != ready_port]
+    for k in stale:
+        _drop_client(k)
+    t0 = time.time()
+    port = libserver.ensure_running(s, slug)
+    started = (time.time() - t0) if ready_port is None or ready_port != port else None
+    key = (slug, port)
+    with _clients_lock:
+        c = _clients.get(key)
+        if c is None:
+            c = _clients[key] = MilvusClient(uri=f"http://127.0.0.1:{port}")
+    libserver.touch(slug)
+    return c, started
+
+
+def _is_connection_error(e: BaseException) -> bool:
+    """True when e means the server is unreachable (worth a restart + retry); False for errors the
+    server itself returned (bad filter, missing collection, ...). A dead server surfaces in pymilvus as
+    MilvusException(code=2, "Fail connecting to server ... server unavailable")."""
+    if isinstance(e, OSError):
+        return True
+    if isinstance(e, ValueError) and "closed channel" in str(e).lower():
+        return True     # grpc: another thread dropped (closed) the cached client while this one used it
+    from pymilvus.exceptions import MilvusException
+    if isinstance(e, MilvusException):
+        msg = str(getattr(e, "message", "") or e).lower()
+        return "fail connecting to server" in msg or "server unavailable" in msg or "connection refused" in msg
+    return False
+
+
+def client_for(s: Settings, library: str | None) -> MilvusClient:
+    """The Milvus client for the active layout: today's shared client, or the library's own server."""
+    if s.layout != "per-library":
+        key = (_SHARED, s.uri)
+        with _clients_lock:
+            c = _clients.get(key)
+        if c is None:
+            c = client(s)
+            with _clients_lock:
+                c = _clients.setdefault(key, c)
+        return c
+    if not library:
+        raise LibraryRequired()
+    return _library_client(s, library)[0]
+
+
+def with_library(s: Settings, library: str | None, fn: Callable[[MilvusClient], T]) -> tuple[T, float | None]:
+    """Run fn(client) against the right server; returns (result, seconds spent starting a server or None).
+    On a connection failure the cached client is dropped and fn is retried once."""
+    if s.layout != "per-library":
+        return fn(client_for(s, library)), None
+    if not library:
+        raise LibraryRequired()
+    c, started = _library_client(s, library)
+    try:
+        return fn(c), started
+    except Exception as e:
+        if not _is_connection_error(e):
+            raise
+        drop_library_clients(library)
+        c, started2 = _library_client(s, library)
+        return fn(c), started2 if started is None else started
 
 
 def ensure_loaded(c: MilvusClient, name: str) -> None:
@@ -75,10 +211,11 @@ def ensure_loaded(c: MilvusClient, name: str) -> None:
         c.load_collection(name)
 
 
-def create_collection(c: MilvusClient, name: str, dim: int) -> None:
+def create_collection(c: MilvusClient, name: str, dim: int, *, partition_key: bool = True,
+                      dense_index: str = "HNSW") -> None:
     schema = c.create_schema(auto_id=False)
     schema.add_field("id", DataType.VARCHAR, is_primary=True, max_length=32)
-    schema.add_field("library", DataType.VARCHAR, max_length=64, is_partition_key=True)
+    schema.add_field("library", DataType.VARCHAR, max_length=64, is_partition_key=partition_key)
     schema.add_field("version", DataType.VARCHAR, max_length=32)
     schema.add_field("path", DataType.VARCHAR, max_length=512)
     schema.add_field("file_hash", DataType.VARCHAR, max_length=40)
@@ -96,7 +233,7 @@ def create_collection(c: MilvusClient, name: str, dim: int) -> None:
     schema.add_function(Function(name="bm25", input_field_names=["lexical"], output_field_names=["sparse"],
                                  function_type=FunctionType.BM25))
     ip = c.prepare_index_params()
-    ip.add_index("dense", index_type="HNSW", metric_type="COSINE", params={"M": 16, "efConstruction": 200})
+    ip.add_index("dense", index_type=dense_index, metric_type="COSINE", params={"M": 16, "efConstruction": 200})
     ip.add_index("sparse", index_type="SPARSE_INVERTED_INDEX", metric_type="BM25",
                  params={"bm25_k1": 1.2, "bm25_b": 0.75})
     ip.add_index("path", index_type="INVERTED")

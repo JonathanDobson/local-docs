@@ -22,6 +22,8 @@ Run from `~/local-docs`:
 .venv/bin/python -m search search "question" -l gitea -k 5
 .venv/bin/python -m search stats                    # collections and chunk counts
 .venv/bin/python -m search eval                     # score against eval/questions.yaml
+.venv/bin/python -m search eval-compare shared.json perlib.json   # pass/fail report on two eval files (see Layouts)
+.venv/bin/python -m search split [slug]             # per-library layout: copy libraries out of the shared collection
 .venv/bin/python -m search web                      # search page at http://127.0.0.1:7710 (foreground)
 tools/web.sh start|stop|restart|status              # same page in the background (PID, log in .search/)
 .venv/bin/python -m search down                     # stop the server
@@ -43,6 +45,87 @@ Register the MCP server once per machine:
 ```bash
 claude mcp add --scope user docs-library -- ~/local-docs/tools/docs-mcp.sh
 ```
+
+## Layouts
+
+`search/settings.json` has a `layout` setting (env override `LOCALDOCS_LAYOUT`):
+
+- **`shared`** (default): one Milvus Lite server on `127.0.0.1:19541` holds every library,
+  as described above. It needs 4.3–7.3 GB of RAM (measured 2026-12-12).
+- **`per-library`**: one Milvus Lite server per library, started on demand when a search or
+  index run needs it and stopped when idle. Memory follows the libraries in use.
+
+Related settings (per-library layout only):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `idle_minutes` (env `LOCALDOCS_IDLE_MINUTES`) | 15 | a library's server stops after this long unused |
+| `max_servers` | 3 | most library servers running at once; the least recently used is stopped to make room |
+| `index_overrides` | `{}` | library → index type, e.g. `{"entra": "HNSW_SQ"}` |
+
+**Data layout.** Each library lives in `.search/libs/<slug>/`: `milvus/` (its Milvus Lite
+data dir, all its versions), `server.json` (pid and port while running), `last_used` (touched
+on every search; its mtime drives idle shutdown), `state.json` (the indexer's file → hash
+state), `meta.json`, `start.lock` (held while a server starts), and the logs
+`milvus-lite.log` and `supervisor.log`. `.search/libs/ports.lock` serializes port picking.
+`.search/milvus/` (the shared index) is left untouched.
+
+**Supervisor.** `python -m search lib-server <slug>` picks a free port in 19600–19699,
+starts `milvus-lite server` on `127.0.0.1` as its child, loads the collection, writes
+`server.json`, and checks `last_used` every 30 s; after `idle_minutes` it stops the child
+and exits. Clients start it on demand (two clients asking at once start one server;
+start timeout 120 s). Milvus Lite must be stopped with SIGINT: SIGTERM can truncate its
+index files. `search down` stops each library server by signalling its supervisor, which
+stops its Milvus Lite with SIGINT; the shared server is stopped with SIGINT directly.
+
+**Searching.** The library must be named: `-l <slug>` on the CLI, `library` in the MCP tool
+(without it `docs_search` replies "Name a library: call docs_list and pass its slug as
+`library`." and starts nothing), and the library menu on the search page, which has no
+"All libraries" in this layout. The first search in a library waits for its server; the MCP
+reply ends with `(loaded <slug> in N s)` when it started one, and the search page shows a
+loading bar. `search stats` lists each library with its chunk count and whether its server
+is running. `search index <slug>[/version]` writes to that library's server; `search
+index` with no selector goes through libraries one by one.
+
+**Migrating.** `python -m search split [slug]` copies rows from the shared collection into
+each library's own collection (the shared server must be running; no re-embedding; a
+library whose row count already matches is skipped). To check quality, run
+`python -m search eval --scoped` in each layout (per-library layout requires `--scoped`
+and writes a `_perlib` file), then
+`python -m search eval-compare <shared.json> <perlib.json>` for a pass/fail report.
+Pass mark: over the 60 questions in hybrid mode, per-library within one question of shared
+at each of r@1, r@5 and r@10, and MRR within 0.01.
+
+**Switching back** is an emergency fallback, not a live mirror: in per-library layout the
+indexer writes only to library servers, so the shared index falls behind. Set `layout` to
+`shared`, restart the search page and Claude sessions (they read settings once), then run
+`search index`, which re-embeds only files changed since. Comparing embedding models
+(`LOCALDOCS_MODEL`, `bakeoff.sh`, unscoped `eval`) works only in the shared layout.
+
+**Memory by libraries open** (measured on 2026-12-12 in a spike, 347,107 chunks in 36
+libraries; the shared server for comparison: 4.7 GB steady, 8.7 GB peak):
+
+| Libraries open | RAM (Milvus) |
+|---|---|
+| none (idle) | 0 |
+| one small library (gitea, nextjs) | ~0.2–0.5 GB |
+| one mid library (milvus, 8.8k chunks) | ~0.5–0.8 GB |
+| entra (58k chunks) | ~1.4–1.7 GB, peak 2.25 GB |
+| cap of 3, worst case (entra, twilio-guides, terraform-provider-aws) | ~4–5 GB |
+
+**Phase 1 measurements** (2026-12-12, after `split` of the live index: 36 libraries,
+347,107 chunks, about 14 minutes):
+
+| Library | Chunks | Start + load | RAM after 10 searches | Search (per-library) | Search (shared) |
+|---|---|---|---|---|---|
+| gitea | 1.8k | 1.0 s | 321 MB | 49 ms | 973 ms |
+| milvus | 8.8k | 1.0 s | 610 MB | 91 ms | 1,017 ms |
+| entra | 58k | 1.9 s | 2.2 GB | 405 ms | 1,213 ms |
+
+Search times exclude the query embedding. Quality (60 questions scoped to their library,
+hybrid, shared → per-library): r@1 41 → 40, r@5 54 → 55, r@10 56 → 57, MRR 0.790 → 0.782;
+`eval-compare` reports PASS. Details in the
+[design doc](../docs/superpowers/specs/2026-12-12-per-library-milvus-design.md).
 
 ## How it works
 

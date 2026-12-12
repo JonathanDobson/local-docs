@@ -7,14 +7,16 @@ ones inserted; files that disappeared have their chunks deleted.
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 import time
 from pathlib import Path
 
 from search.chunker import SKIP_NAMES, TEXT_EXT, Chunk, chunk_file, chunk_id, file_hash, identifier_parts
-from search.config import DATA, LIBS, ROOT, Settings
+from search import config, libserver, store
+from search.config import Settings
 from search.embed import Embedder
-from search.store import TEXT_MAX, client, create_collection, scope_filter
+from search.store import TEXT_MAX, client_for, create_collection, scope_filter
 
 FLUSH_CHUNKS = 128
 
@@ -25,7 +27,7 @@ def _clip(text: str, max_bytes: int) -> str:
 
 
 def docs_sets(selector: str | None = None) -> list[Path]:
-    sets = sorted(p.parent for p in LIBS.glob("*/*/manifest.json"))
+    sets = sorted(p.parent for p in config.LIBS.glob("*/*/manifest.json"))
     if selector:
         sel = selector.strip("/").removeprefix("libraries/")
         sets = [d for d in sets if f"{d.parent.name}/{d.name}" == sel or d.parent.name == sel]
@@ -45,13 +47,12 @@ def files_of(d: Path) -> list[Path]:
 
 
 def _state_path(s: Settings) -> Path:
-    return DATA / "state" / f"{s.collection}.json"
+    return config.DATA / "state" / f"{s.collection}.json"
 
 
-def index(s: Settings, selector: str | None = None, rebuild: bool = False, quiet: bool = False) -> dict:
-    log = (lambda *a: None) if quiet else (lambda *a: print(*a, file=sys.stderr))
+def _index_shared(s: Settings, selector: str | None, rebuild: bool, log) -> dict:
     emb = Embedder(s)
-    c = client(s)
+    c = client_for(s, None)
     sp = _state_path(s)
     sp.parent.mkdir(parents=True, exist_ok=True)
     if rebuild and c.has_collection(s.collection) and not selector:
@@ -62,10 +63,73 @@ def index(s: Settings, selector: str | None = None, rebuild: bool = False, quiet
     else:
         state = json.loads(sp.read_text()) if sp.exists() else {}
     c.load_collection(s.collection)
+    stats = _run(s, emb, c, sp, state, docs_sets(selector), selector, log)
+    stats["collection"] = s.collection
+    return stats
 
+
+def _has_collection_on_disk(s: Settings, slug: str) -> bool:
+    return (libserver.lib_dir(slug) / "milvus" / "collections" / s.collection / "schema.json").exists()
+
+
+def _index_library(s: Settings, emb: Embedder, slug: str, sets: list[Path], selector: str | None,
+                   rebuild: bool, log) -> dict:
+    was_running = bool(libserver.read_server(slug))
+    d = libserver.lib_dir(slug)
+    sp = d / "state.json"
+    try:
+        if rebuild and not selector:
+            libserver.stop(slug)
+            shutil.rmtree(d / "milvus", ignore_errors=True)
+            sp.unlink(missing_ok=True)
+        if not _has_collection_on_disk(s, slug):
+            with libserver.temporary_server(s, slug) as tc:
+                if not tc.has_collection(s.collection):
+                    create_collection(tc, s.collection, emb.dim, partition_key=False,
+                                      dense_index=s.index_overrides.get(slug, "HNSW"))
+            sp.unlink(missing_ok=True)
+        state = json.loads(sp.read_text()) if sp.exists() else {}
+        c = client_for(s, slug)
+        c.load_collection(s.collection)
+        # Every flush marks the library used, so a long run is not idle-stopped or evicted mid-index
+        # (_run saves state.json at each flush too, so an interrupted run resumes without duplicates).
+        stats = _run(s, emb, c, sp, state, sets, selector, log, on_flush=lambda: libserver.touch(slug))
+        c.flush(s.collection)
+        libserver.write_meta(slug, chunks=c.query(s.collection, filter="", output_fields=["count(*)"])[0]["count(*)"])
+        return stats
+    finally:
+        if not was_running:
+            store.drop_library_clients(slug)
+            libserver.stop(slug)
+
+
+def _index_per_library(s: Settings, selector: str | None, rebuild: bool, log) -> dict:
+    emb = Embedder(s)
+    by_slug: dict[str, list[Path]] = {}
+    for d in docs_sets(selector):
+        by_slug.setdefault(d.parent.name, []).append(d)
+    total = {"files_seen": 0, "files_indexed": 0, "files_removed": 0, "chunks": 0}
+    t0 = time.time()
+    for slug, sets in by_slug.items():
+        st = _index_library(s, emb, slug, sets, selector, rebuild, log)
+        for k in total:
+            total[k] += st[k]
+    total["seconds"] = round(time.time() - t0, 1)
+    total["collection"] = s.collection
+    return total
+
+
+def index(s: Settings, selector: str | None = None, rebuild: bool = False, quiet: bool = False) -> dict:
+    log = (lambda *a: None) if quiet else (lambda *a: print(*a, file=sys.stderr))
+    if s.layout == "per-library":
+        return _index_per_library(s, selector, rebuild, log)
+    return _index_shared(s, selector, rebuild, log)
+
+
+def _run(s: Settings, emb: Embedder, c, sp: Path, state: dict[str, str], sets: list[Path],
+         selector: str | None, log, on_flush=None) -> dict:
     t0 = time.time()
     stats = {"files_seen": 0, "files_indexed": 0, "files_removed": 0, "chunks": 0}
-    sets = docs_sets(selector)
     seen: set[str] = set()
     pending: list[tuple[Chunk, dict]] = []
     pending_files: dict[str, str] = {}
@@ -92,6 +156,8 @@ def index(s: Settings, selector: str | None = None, rebuild: bool = False, quiet
         sp.write_text(json.dumps(state))
         pending.clear()
         pending_files.clear()
+        if on_flush:
+            on_flush()
 
     for d in sets:
         manifest = json.loads((d / "manifest.json").read_text())
@@ -100,7 +166,7 @@ def index(s: Settings, selector: str | None = None, rebuild: bool = False, quiet
         files = files_of(d)
         log(f"{lib}/{ver}: {len(files)} files")
         for i, p in enumerate(files, 1):
-            rel = str(p.relative_to(ROOT))
+            rel = str(p.relative_to(config.ROOT))
             seen.add(rel)
             stats["files_seen"] += 1
             h = file_hash(p)
@@ -125,5 +191,4 @@ def index(s: Settings, selector: str | None = None, rebuild: bool = False, quiet
         stats["files_removed"] += 1
     sp.write_text(json.dumps(state))
     stats["seconds"] = round(time.time() - t0, 1)
-    stats["collection"] = s.collection
     return stats

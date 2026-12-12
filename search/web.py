@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 
 os.environ.setdefault("GRPC_VERBOSITY", "NONE")
 
-from search import config  # noqa: E402
+from search import config, libserver, store  # noqa: E402
 
 PAGE = Path(__file__).with_name("web.html")
 STATIC = Path(__file__).with_name("static")
@@ -26,17 +26,25 @@ STATIC_FILES = {"marked.umd.js": "text/javascript; charset=utf-8",
                 "purify.min.js": "text/javascript; charset=utf-8",
                 "favicon.ico": "image/x-icon",
                 "favicon.svg": "image/svg+xml"}
-_lock = threading.Lock()
+_lock = threading.Lock()        # serializes the embedder (and, in the shared layout, the whole search)
+_init_lock = threading.Lock()
 _deps: dict = {}
 
 
+def _settings():
+    with _init_lock:
+        if "s" not in _deps:
+            _deps["s"] = config.load()
+        return _deps["s"]
+
+
 def _get_deps():
-    if not _deps:
-        from search.embed import Embedder
-        from search.store import client
-        s = config.load()
-        _deps.update(s=s, emb=Embedder(s), client=client(s))
-    return _deps
+    s = _settings()
+    with _init_lock:
+        if "emb" not in _deps:
+            from search.embed import Embedder
+            _deps["emb"] = Embedder(s)
+        return _deps
 
 
 def libraries() -> list[dict]:
@@ -50,16 +58,49 @@ def libraries() -> list[dict]:
 
 def do_search(q: str, library: str | None, version: str | None, k: int, mode: str,
               doc_type: str | None = None) -> dict:
-    from search.store import search
     d = _get_deps()
-    with _lock:
-        vec = None if mode == "bm25" else d["emb"].query(q)
-        hits = search(d["client"], d["s"], vec, q, mode=mode, library=library, version=version,
-                      doc_type=doc_type, limit=k)
-    return {"model": d["s"].model, "mode": mode,
-            "thresholds": {"strong": d["s"].sure_sim, "weak": d["s"].weak_sim},
-            "hits": [{**{k: v for k, v in asdict(h).items() if k != "vec"}, "source": config.provenance(h.path)}
-                     for h in hits]}
+    s = d["s"]
+    per_library = s.layout == "per-library"
+    if per_library and not library:
+        raise store.LibraryRequired()
+    if per_library and library not in {m["slug"] for m in libraries()}:
+        raise UnknownLibrary(library)
+
+    def query_vec():
+        return None if mode == "bm25" else d["emb"].query(q)
+
+    def search_with(vec):
+        return store.with_library(s, library, lambda c: store.search(
+            c, s, vec, q, mode=mode, library=library, version=version, doc_type=doc_type, limit=k))
+
+    if per_library:
+        # No global lock around the whole search: starting a library's server can take seconds and must
+        # not hold up searches on other libraries. Only the embedder is serialized.
+        with _lock:
+            vec = query_vec()
+        hits, loaded = search_with(vec)
+    else:
+        with _lock:
+            hits, loaded = search_with(query_vec())
+    out = {"model": s.model, "mode": mode,
+           "thresholds": {"strong": s.sure_sim, "weak": s.weak_sim},
+           "hits": [{**{k: v for k, v in asdict(h).items() if k != "vec"}, "source": config.provenance(h.path)}
+                    for h in hits]}
+    if loaded is not None:
+        out["loaded_seconds"] = round(loaded, 2)
+    return out
+
+
+class UnknownLibrary(Exception):
+    pass
+
+
+def library_status(slug: str) -> dict | None:
+    """libserver.status(slug) plus the library's name; None if no library has this slug."""
+    names = [m["name"] for m in libraries() if m["slug"] == slug]
+    if not names:
+        return None
+    return {**libserver.status(slug), "name": names[0] or slug}
 
 
 def read_file(path: str) -> dict | None:
@@ -90,10 +131,35 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, obj, code: int = 200) -> None:
         self._send(code, json.dumps(obj).encode(), "application/json; charset=utf-8")
 
-    def do_GET(self):  # noqa: N802
-        # Refuse requests addressed to other host names (DNS-rebinding protection).
+    def _host_ok(self) -> bool:
+        """Refuse requests addressed to other host names (DNS-rebinding protection)."""
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
-        if host not in ("127.0.0.1", "localhost"):
+        return host in ("127.0.0.1", "localhost")
+
+    def do_POST(self):  # noqa: N802
+        if not self._host_ok():
+            return self._send(403, b"forbidden", "text/plain")
+        origin = self.headers.get("Origin")     # a page on another site must not start servers
+        if origin and (urlsplit(origin).hostname or "") not in ("127.0.0.1", "localhost"):
+            return self._send(403, b"forbidden", "text/plain")
+        url = urlsplit(self.path)
+        qs = {k: v[0] for k, v in parse_qs(url.query).items()}
+        try:
+            if url.path == "/api/library/start":
+                slug = qs.get("slug", "")
+                if library_status(slug) is None:
+                    return self._json({"error": f"unknown library: {slug}"}, 404)
+                s = _settings()
+                if s.layout != "per-library":
+                    return self._json({"error": "library servers are used only in the per-library layout"}, 400)
+                libserver.start_async(s, slug)
+                return self._json({"state": "starting"}, 202)
+            return self._send(404, b"not found", "text/plain")
+        except Exception as exc:  # noqa: BLE001
+            return self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
+
+    def do_GET(self):  # noqa: N802
+        if not self._host_ok():
             return self._send(403, b"forbidden", "text/plain")
         url = urlsplit(self.path)
         qs = {k: v[0] for k, v in parse_qs(url.query).items()}
@@ -109,6 +175,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, (STATIC / name).read_bytes(), STATIC_FILES[name])
             if url.path == "/api/libraries":
                 return self._json(libraries())
+            if url.path == "/api/config":
+                return self._json({"layout": _settings().layout})
+            if url.path == "/api/library":
+                st = library_status(qs.get("slug", ""))
+                return self._json(st) if st else self._json({"error": f"unknown library: {qs.get('slug', '')}"}, 404)
             if url.path == "/api/search":
                 q = qs.get("q", "").strip()
                 if not q:
@@ -123,6 +194,10 @@ class Handler(BaseHTTPRequestHandler):
                 f = read_file(qs.get("path", ""))
                 return self._json(f) if f else self._json({"error": "not a file under libraries/"}, 404)
             return self._send(404, b"not found", "text/plain")
+        except store.LibraryRequired as exc:
+            return self._json({"error": str(exc)}, 400)
+        except UnknownLibrary as exc:
+            return self._json({"error": f"unknown library: {exc}"}, 404)
         except SystemExit as exc:  # embedder/store report setup problems this way
             return self._json({"error": str(exc)}, 503)
         except Exception as exc:  # noqa: BLE001

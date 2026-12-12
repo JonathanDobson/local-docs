@@ -35,8 +35,10 @@ training data may be older or for a different version.
 2. **Read the set's `OVERVIEW.md`** (`libraries/<slug>/<version>/OVERVIEW.md`).
    Its "Where to look for…" table often points straight at the file you need.
    Its "Version notes" warn about changes between versions.
-3. **Search by meaning first** with the `docs_search` tool, `library` (and
-   `version`) set. It combines keyword and meaning search, so plain questions and
+3. **Search by meaning first** with the `docs_search` tool. Always pass `library`
+   (and `version`): in the per-library layout the search needs it, and the first
+   search in a library can take a few seconds while its index loads (the reply
+   says "loaded <slug> in N s"). It combines keyword and meaning search, so plain questions and
    exact identifiers both work; `docs_read` reads around a hit and `docs_list`
    lists the sets. The tools come from the MCP server that runs
    `tools/docs-mcp.sh`. Its name is whatever it was registered as: `docs-library`
