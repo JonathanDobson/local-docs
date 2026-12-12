@@ -88,33 +88,7 @@ def test_create_collection_partition_key_default(milvus_server):
 
 def _seed(root: Path, name: str) -> None:
     """Create a tiny collection under root/.search/libs/t/milvus, then stop the seeding server."""
-    from pymilvus import MilvusClient
-
-    data = root / ".search" / "libs" / "t" / "milvus"
-    data.mkdir(parents=True)
-    exe = shutil.which("milvus-lite") or str(Path(sys.executable).parent / "milvus-lite")
-    import socket
-    with socket.socket() as sk:
-        sk.bind(("127.0.0.1", 0))
-        port = sk.getsockname()[1]
-    proc = subprocess.Popen([exe, "server", "--data-dir", str(data), "--host", "127.0.0.1", "--port", str(port)],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        deadline = time.time() + 30
-        while time.time() < deadline:
-            try:
-                with socket.create_connection(("127.0.0.1", port), timeout=0.5):
-                    break
-            except OSError:
-                time.sleep(0.2)
-        c = MilvusClient(uri=f"http://127.0.0.1:{port}")
-        store.create_collection(c, name, dim=8, partition_key=False)
-        c.insert(name, [_row(i) for i in range(4)])
-        c.flush(name)
-        c.close()
-    finally:
-        proc.terminate()
-        proc.wait(timeout=15)
+    _seed_slug(root, "t", name, 4)
 
 
 def _run_supervisor(root: Path, idle: str) -> subprocess.Popen:
@@ -217,3 +191,87 @@ def test_create_collection_hnsw_sq(milvus_server):
     assert c.describe_index("sq", "dense")["index_type"] == "HNSW_SQ"
     res = c.search("sq", data=[[1.0] + [0.0] * 7], anns_field="dense", limit=2, search_params={"metric_type": "COSINE"})
     assert res[0]
+
+
+
+def _port_up(port: int) -> bool:
+    import socket
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+            return True
+    except OSError:
+        return False
+
+
+def _seed_slug(root: Path, slug: str, name: str, rows: int) -> None:
+    from pymilvus import MilvusClient
+    import socket
+
+    data = root / ".search" / "libs" / slug / "milvus"
+    data.mkdir(parents=True)
+    exe = shutil.which("milvus-lite") or str(Path(sys.executable).parent / "milvus-lite")
+    with socket.socket() as sk:
+        sk.bind(("127.0.0.1", 0))
+        port = sk.getsockname()[1]
+    proc = subprocess.Popen([exe, "server", "--data-dir", str(data), "--host", "127.0.0.1", "--port", str(port)],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        _wait_for(lambda: _port_up(port))
+        c = MilvusClient(uri=f"http://127.0.0.1:{port}")
+        store.create_collection(c, name, dim=8, partition_key=False)
+        c.insert(name, [_row(i) for i in range(rows)])
+        c.flush(name)
+        # Index builds are asynchronous; a search waits for the dense index, so stopping the server
+        # afterwards cannot leave a half-written index file behind.
+        c.search(name, data=[[1.0] + [0.0] * 7], anns_field="dense", limit=1, search_params={"metric_type": "COSINE"})
+        c.close()
+    finally:
+        proc.terminate()
+        proc.wait(timeout=15)
+
+
+@pytest.mark.milvus
+def test_concurrent_supervisors_get_distinct_ports_and_own_data(tmp_path):
+    from pymilvus import MilvusClient
+
+    name = config.load().collection
+    _seed_slug(tmp_path, "a", name, 3)
+    _seed_slug(tmp_path, "b", name, 5)
+    env = {**os.environ, "LOCALDOCS_ROOT": str(tmp_path), "LOCALDOCS_IDLE_MINUTES": "15",
+           "LOCALDOCS_CHECK_SECONDS": "0.5"}
+    sups = [subprocess.Popen([sys.executable, "-c", SERVE.replace("'t'", f"'{slug}'")], cwd=REPO, env=env)
+            for slug in ("a", "b")]
+    try:
+        infos = {slug: _wait_for(_ready_info(tmp_path / ".search" / "libs" / slug / "server.json"))
+                 for slug in ("a", "b")}
+        assert infos["a"]["port"] != infos["b"]["port"]
+        for slug, n in (("a", 3), ("b", 5)):
+            c = MilvusClient(uri=f"http://127.0.0.1:{infos[slug]['port']}")
+            assert c.query(name, filter="", output_fields=["count(*)"])[0]["count(*)"] == n
+            c.close()
+    finally:
+        for sup in sups:
+            sup.terminate()
+        for sup in sups:
+            sup.wait(timeout=30)
+
+
+@pytest.mark.milvus
+def test_orphaned_server_is_reaped_when_supervisor_killed(tmp_path, monkeypatch):
+    _seed(tmp_path, config.load().collection)
+    sj = tmp_path / ".search" / "libs" / "t" / "server.json"
+    sup = _run_supervisor(tmp_path, "15")
+    try:
+        info = _wait_for(_ready_info(sj))
+        assert info["supervisor_pid"] == sup.pid
+        sup.kill()
+        sup.wait()
+        assert libserver._pid_alive(info["pid"])        # the orphan is still running
+        monkeypatch.setattr(config, "DATA", tmp_path / ".search")
+        assert libserver.read_server("t") is None
+        assert not sj.exists()
+        _wait_for(lambda: not libserver._pid_alive(info["pid"]), 15)
+    finally:
+        if sup.poll() is None:
+            sup.kill()
+            sup.wait()

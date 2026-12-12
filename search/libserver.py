@@ -7,6 +7,7 @@ been used for `idle_minutes`.
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import signal
@@ -60,6 +61,15 @@ def read_server(slug: str) -> dict | None:
         return None
     pid = info.get("pid")
     if not isinstance(pid, int) or not _pid_alive(pid):
+        path.unlink(missing_ok=True)
+        return None
+    sup = info.get("supervisor_pid")
+    if isinstance(sup, int) and not _pid_alive(sup):
+        # The supervisor died without cleaning up: nothing will idle-stop its server any more.
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
         path.unlink(missing_ok=True)
         return None
     return info
@@ -138,29 +148,38 @@ def serve(s: Settings, slug: str, wait: float = 60) -> int:
         raise SystemExit(f"a server for {slug} is already running")
     check = float(os.environ.get("LOCALDOCS_CHECK_SECONDS", 30))
     started = time.time()
-    port = pick_port()
     exe = os.path.join(os.path.dirname(sys.executable), "milvus-lite")
     stop = threading.Event()
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda *_: stop.set())
-    with open(d / "milvus-lite.log", "ab") as log:
-        proc = subprocess.Popen(
-            [exe, "server", "--data-dir", str(d / "milvus"), "--host", "127.0.0.1", "--port", str(port)],
-            stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+    proc = None
     try:
-        _write_server(slug, pid=proc.pid, port=port, ready=False, started=started)
-        deadline = time.time() + wait
-        while not _port_open(port):
-            if proc.poll() is not None or stop.is_set() or time.time() > deadline:
+        # Port choice and the child's bind are serialized across supervisors: pick_port only probes
+        # (bind and release), so two supervisors could otherwise pick the same port and one would
+        # then report the other's server as its own.
+        with open(d.parent / "ports.lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            port = pick_port()
+            with open(d / "milvus-lite.log", "ab") as log:
+                proc = subprocess.Popen(
+                    [exe, "server", "--data-dir", str(d / "milvus"), "--host", "127.0.0.1", "--port", str(port)],
+                    stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+            _write_server(slug, pid=proc.pid, supervisor_pid=os.getpid(), port=port, ready=False, started=started)
+            deadline = time.time() + wait
+            while not _port_open(port):
+                if proc.poll() is not None or stop.is_set() or time.time() > deadline:
+                    print(f"library server for {slug} did not start; see {d / 'milvus-lite.log'}", file=sys.stderr)
+                    return 1
+                time.sleep(0.1)
+            if proc.poll() is not None:     # something else answered on the port; our child failed to bind
                 print(f"library server for {slug} did not start; see {d / 'milvus-lite.log'}", file=sys.stderr)
                 return 1
-            time.sleep(0.1)
         client = MilvusClient(uri=f"http://127.0.0.1:{port}")
         try:
             client.load_collection(s.collection)
         finally:
             client.close()
-        _write_server(slug, pid=proc.pid, port=port, ready=True, started=started)
+        _write_server(slug, pid=proc.pid, supervisor_pid=os.getpid(), port=port, ready=True, started=started)
         write_meta(slug, last_start_s=round(time.time() - started, 2))
         touch(slug)
         while not stop.wait(check):
@@ -171,5 +190,6 @@ def serve(s: Settings, slug: str, wait: float = 60) -> int:
                 break
         return 0
     finally:
-        _stop_child(proc)
         (d / "server.json").unlink(missing_ok=True)
+        if proc is not None:
+            _stop_child(proc)
