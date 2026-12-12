@@ -44,7 +44,10 @@ def _fmt(hits, width: int = 300) -> str:
 
 def cmd_search(s, a):
     from search.embed import Embedder
+    from search import libserver
     from search.store import LibraryRequired, client_for, search
+    if s.layout == "per-library" and a.library and not libserver.valid_slug(a.library):
+        raise SystemExit(f"not a library slug: {a.library}")
     try:
         c = client_for(s, a.library)
     except LibraryRequired as e:
@@ -60,7 +63,7 @@ def cmd_stats_per_library(s):
     from search.indexer import docs_sets
     print(f"layout  per-library\nmodel   {s.model}" + (f" ({s.dimensions} dims)" if s.dimensions else ""))
     libs = config.DATA / "libs"
-    have = {d.name for d in libs.iterdir() if d.is_dir()} if libs.is_dir() else set()
+    have = {d.name for d in libs.iterdir() if d.is_dir() and libserver.valid_slug(d.name)} if libs.is_dir() else set()
     for slug in sorted(have | {d.parent.name for d in docs_sets()}):
         if slug not in have:
             print(f"{slug}: not split")

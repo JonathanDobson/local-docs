@@ -46,6 +46,44 @@ def test_choose_evict():
     assert libserver.choose_evict(running[:2], 1) == ["b", "a"]
 
 
+BAD_SLUGS = ["..", ".", "", "a/b", "../x", "/abs", "-x", ".hidden", "Upper", "a b"]
+
+
+def test_valid_slug():
+    for good in ("gitea", "aws-sdk-js-v3", "typescript-blog", "a.b", "a_b", "0x"):
+        assert libserver.valid_slug(good)
+    for bad in BAD_SLUGS:
+        assert not libserver.valid_slug(bad)
+
+
+@pytest.mark.parametrize("slug", BAD_SLUGS)
+def test_lib_dir_rejects_bad_slug(root, slug):
+    with pytest.raises(ValueError):
+        libserver.lib_dir(slug)
+
+
+@pytest.mark.parametrize("slug", ["..", "a/b"])
+def test_ensure_running_never_launches_for_bad_slug(root, monkeypatch, slug):
+    # ".." would otherwise resolve to .search/ itself, whose shared schema.json passes the data check.
+    schema = config.DATA / "milvus" / "collections" / config.load().collection / "schema.json"
+    schema.parent.mkdir(parents=True)
+    schema.write_text("{}")
+    launched = []
+    monkeypatch.setattr(libserver, "_launch", lambda *a: launched.append(a))
+    with pytest.raises(ValueError):
+        libserver.ensure_running(config.load(), slug)
+    assert launched == []
+
+
+def test_cli_search_rejects_bad_slug(root, monkeypatch):
+    from search import cli, store
+    monkeypatch.setenv("LOCALDOCS_LAYOUT", "per-library")
+    monkeypatch.setattr(store, "client_for", lambda *a: pytest.fail("must not connect"))
+    with pytest.raises(SystemExit) as e:
+        cli.main(["search", "x", "-l", ".."])
+    assert "not a library slug" in str(e.value)
+
+
 def test_status_stopped_and_expected(root):
     assert libserver.status("x") == {"state": "stopped", "chunks": None, "expected_seconds": 0.5}
     libserver.write_meta("x", chunks=58147)

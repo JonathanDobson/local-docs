@@ -12,6 +12,7 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -28,7 +29,17 @@ from search import config
 from search.config import Settings
 
 
+_SLUG = re.compile(r"[a-z0-9][a-z0-9._-]*")
+
+
+def valid_slug(slug: str) -> bool:
+    """Whether slug can name a library folder: no "/", "." or "..", nothing that leaves .search/libs/."""
+    return isinstance(slug, str) and bool(_SLUG.fullmatch(slug))
+
+
 def lib_dir(slug: str) -> Path:
+    if not valid_slug(slug):
+        raise ValueError(f"not a library slug: {slug!r}")
     return config.DATA / "libs" / slug
 
 
@@ -348,7 +359,8 @@ def running_servers() -> list[tuple[str, float]]:
     libs = config.DATA / "libs"
     if not libs.is_dir():
         return []
-    return [(d.name, last_used(d.name)) for d in sorted(libs.iterdir()) if d.is_dir() and read_server(d.name)]
+    return [(d.name, last_used(d.name)) for d in sorted(libs.iterdir())
+            if d.is_dir() and valid_slug(d.name) and read_server(d.name)]
 
 
 def stop(slug: str, timeout: float = 90) -> bool:

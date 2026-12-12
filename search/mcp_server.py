@@ -65,17 +65,27 @@ def docs_search(query: str, library: str | None = None, version: str | None = No
     from search import store
     d = _deps()
     s = d["s"]
-    if s.layout == "per-library" and not library:
-        return str(store.LibraryRequired())
+    if s.layout == "per-library":
+        if not library:
+            return str(store.LibraryRequired())
+        # Checked before anything starts a server: a misspelt or path-like slug must not reach libserver.
+        from search.indexer import docs_sets
+        if library not in {p.parent.name for p in docs_sets()}:
+            return f"Unknown library `{library}`. Call docs_list and pass one of its slugs as `library`."
     limit = max(1, min(int(limit), 25))
     if mode not in ("hybrid", "dense", "bm25"):
         mode = "hybrid"
     if doc_type not in (None, "", "guide", "api", "release-notes"):
         return 'doc_type must be "guide", "api" or "release-notes".'
     vec = None if mode == "bm25" else d["emb"].query(query)
-    hits, loaded = store.with_library(
-        s, library, lambda c: store.search(c, s, vec, query, mode=mode, library=library, version=version,
-                                           doc_type=doc_type or None, limit=limit))
+    try:
+        hits, loaded = store.with_library(
+            s, library, lambda c: store.search(c, s, vec, query, mode=mode, library=library, version=version,
+                                               doc_type=doc_type or None, limit=limit))
+    except (SystemExit, store.LibraryRequired) as e:
+        # libserver reports start failures (no data, timeout, no free port) as SystemExit. This tool runs
+        # on a worker thread and the MCP SDK catches only Exception, so it would end the whole server.
+        return str(e)
     from search.present import for_agent
     scope = f" in {library}{' ' + version if version else ''}" if library else ""
     out = for_agent(hits, s, query, scope)
