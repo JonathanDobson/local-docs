@@ -99,6 +99,46 @@ def test_with_library_second_failure_propagates(monkeypatch):
     assert len(n) == 2 and calls["ensure"] == 2
 
 
+def test_closed_channel_is_a_connection_error():
+    # Another thread dropped (closed) the cached client while this one was using it.
+    assert store._is_connection_error(ValueError("Cannot invoke RPC on closed channel!"))
+    assert not store._is_connection_error(ValueError("invalid literal for int()"))
+
+
+def test_drop_library_clients():
+    closed = []
+
+    class C:
+        def __init__(self, name):
+            self.name = name
+
+        def close(self):
+            closed.append(self.name)
+
+    store._clients.update({("a", 1): C("a1"), ("a", 2): C("a2"), ("ab", 3): C("ab"), (store._SHARED, "u"): C("s")})
+    store.drop_library_clients("a")
+    assert sorted(closed) == ["a1", "a2"]
+    assert set(store._clients) == {("ab", 3), (store._SHARED, "u")}
+
+
+def test_stop_server_spares_unrelated_process(tmp_path, monkeypatch):
+    """A stale milvus-lite.pid naming some other program (pid reuse) is removed; that program lives on."""
+    import subprocess
+    import time
+
+    monkeypatch.setattr(store, "DATA", tmp_path)
+    other = subprocess.Popen(["sleep", "60"])
+    try:
+        (tmp_path / "milvus-lite.pid").write_text(str(other.pid))
+        assert store.stop_server(timeout=2) is False
+        assert not (tmp_path / "milvus-lite.pid").exists()
+        time.sleep(0.3)
+        assert other.poll() is None
+    finally:
+        other.kill()
+        other.wait()
+
+
 def test_with_library_does_not_retry_server_side_errors(monkeypatch):
     from pymilvus.exceptions import MilvusException
 

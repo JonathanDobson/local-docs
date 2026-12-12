@@ -24,6 +24,47 @@ def root(tmp_path, monkeypatch):
     libserver.stop_all()
 
 
+class _FakeClient:
+    def __init__(self):
+        self.rows = 0
+
+    def load_collection(self, name):
+        pass
+
+    def upsert(self, name, rows):
+        self.rows += len(rows)
+
+    def delete(self, name, filter):
+        pass
+
+    def flush(self, name):
+        pass
+
+    def query(self, name, filter, output_fields):
+        return [{"count(*)": self.rows}]
+
+
+def test_per_library_index_touches_and_saves_state_each_flush(root, monkeypatch):
+    """A long index run keeps its library's server from being idle-stopped or evicted (touch on every
+    flush), and saves state.json as it goes, so an interrupted run resumes without duplicate rows."""
+    fake = _FakeClient()
+    sp = libserver.lib_dir("demo") / "state.json"
+    sp.parent.mkdir(parents=True)
+    touched = []
+    monkeypatch.setattr(indexer, "FLUSH_CHUNKS", 1)
+    monkeypatch.setattr(indexer, "_has_collection_on_disk", lambda s, slug: True)
+    monkeypatch.setattr(libserver, "read_server", lambda slug: {"ready": True})    # a server already running
+    monkeypatch.setattr(indexer, "client_for", lambda s, slug: fake)
+    monkeypatch.setattr(libserver, "touch",
+                        lambda slug: touched.append((slug, sorted(json.loads(sp.read_text())) if sp.exists() else [])))
+    stats = indexer.index(config.load(), quiet=True)
+    assert stats["files_indexed"] == 2
+    flushes = [t for t in touched if t[1]]
+    assert len(flushes) >= 2 and all(slug == "demo" for slug, _ in touched)
+    assert flushes[0][1] == ["libraries/demo/1/content/a.md"]           # saved after the first file's flush
+    assert flushes[-1][1] == ["libraries/demo/1/content/a.md", "libraries/demo/1/content/b.md"]
+
+
 @pytest.mark.milvus
 def test_index_per_library_writes_own_state(root):
     s = config.load()

@@ -54,6 +54,16 @@ def ensure_server(s: Settings, wait: float = 60) -> None:
     raise SystemExit(f"Milvus Lite server did not start within {wait}s; see {DATA / 'milvus-lite.log'}")
 
 
+def _is_shared_milvus(pid: int) -> bool:
+    """Whether pid is the shared milvus-lite server (on DATA/milvus), not an unrelated process reusing the pid."""
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            argv = f.read().split(b"\0")
+    except OSError:
+        return False
+    return b"milvus-lite" in b" ".join(argv) and str(DATA / "milvus").encode() in argv
+
+
 def stop_server(timeout: float = 90) -> bool:
     """Stop the shared server gracefully: SIGINT makes milvus-lite close its database, which waits for its
     background index writes (SIGTERM can leave truncated index files). Waits up to `timeout` seconds for
@@ -65,6 +75,9 @@ def stop_server(timeout: float = 90) -> bool:
         pid = int(pidf.read_text())
     except ValueError:
         pid = 0
+    if pid > 0 and libserver._pid_alive(pid) and not _is_shared_milvus(pid):
+        pidf.unlink()       # stale: the pid now belongs to some other program; never signal that
+        return False
     if pid > 0:
         try:
             os.kill(pid, signal.SIGINT)
@@ -111,6 +124,14 @@ def _drop_client(key: tuple) -> None:
             pass
 
 
+def drop_library_clients(slug: str) -> None:
+    """Close and forget every cached client for this library's server(s)."""
+    with _clients_lock:
+        keys = [k for k in _clients if k[0] == slug]
+    for k in keys:
+        _drop_client(k)
+
+
 def _library_client(s: Settings, slug: str) -> tuple[MilvusClient, float | None]:
     """A cached client for the library's server, starting the server if needed, and the seconds the
     start took (None if a ready server was already running)."""
@@ -138,6 +159,8 @@ def _is_connection_error(e: BaseException) -> bool:
     MilvusException(code=2, "Fail connecting to server ... server unavailable")."""
     if isinstance(e, OSError):
         return True
+    if isinstance(e, ValueError) and "closed channel" in str(e).lower():
+        return True     # grpc: another thread dropped (closed) the cached client while this one used it
     from pymilvus.exceptions import MilvusException
     if isinstance(e, MilvusException):
         msg = str(getattr(e, "message", "") or e).lower()
@@ -174,8 +197,7 @@ def with_library(s: Settings, library: str | None, fn: Callable[[MilvusClient], 
     except Exception as e:
         if not _is_connection_error(e):
             raise
-        for k in [k for k in list(_clients) if k[0] == library]:
-            _drop_client(k)
+        drop_library_clients(library)
         c, started2 = _library_client(s, library)
         return fn(c), started2 if started is None else started
 

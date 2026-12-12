@@ -91,14 +91,15 @@ def _index_library(s: Settings, emb: Embedder, slug: str, sets: list[Path], sele
         state = json.loads(sp.read_text()) if sp.exists() else {}
         c = client_for(s, slug)
         c.load_collection(s.collection)
-        stats = _run(s, emb, c, sp, state, sets, selector, log)
+        # Every flush marks the library used, so a long run is not idle-stopped or evicted mid-index
+        # (_run saves state.json at each flush too, so an interrupted run resumes without duplicates).
+        stats = _run(s, emb, c, sp, state, sets, selector, log, on_flush=lambda: libserver.touch(slug))
         c.flush(s.collection)
         libserver.write_meta(slug, chunks=c.query(s.collection, filter="", output_fields=["count(*)"])[0]["count(*)"])
         return stats
     finally:
         if not was_running:
-            for k in [k for k in list(store._clients) if k[0] == slug]:
-                store._drop_client(k)
+            store.drop_library_clients(slug)
             libserver.stop(slug)
 
 
@@ -126,7 +127,7 @@ def index(s: Settings, selector: str | None = None, rebuild: bool = False, quiet
 
 
 def _run(s: Settings, emb: Embedder, c, sp: Path, state: dict[str, str], sets: list[Path],
-         selector: str | None, log) -> dict:
+         selector: str | None, log, on_flush=None) -> dict:
     t0 = time.time()
     stats = {"files_seen": 0, "files_indexed": 0, "files_removed": 0, "chunks": 0}
     seen: set[str] = set()
@@ -155,6 +156,8 @@ def _run(s: Settings, emb: Embedder, c, sp: Path, state: dict[str, str], sets: l
         sp.write_text(json.dumps(state))
         pending.clear()
         pending_files.clear()
+        if on_flush:
+            on_flush()
 
     for d in sets:
         manifest = json.loads((d / "manifest.json").read_text())
