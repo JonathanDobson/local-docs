@@ -8,13 +8,16 @@ from __future__ import annotations
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("LOCALDOCS_ROOT") or Path(__file__).resolve().parent.parent)
 LIBS = ROOT / "libraries"
 DATA = ROOT / ".search"
 SETTINGS = Path(__file__).resolve().parent / "settings.json"
+
+LIB_PORTS = range(19600, 19700)     # one Milvus Lite server per library (per-library layout), 127.0.0.1 only
+LAYOUTS = ("shared", "per-library")
 
 # Query/document wording each model was trained with. Getting this wrong
 # silently costs quality, so it lives in one place and the indexer and the
@@ -64,6 +67,10 @@ class Settings:
     dup_sim: float = 0.97       # hits whose vectors are at least this similar are collapsed into one
     sure_sim: float = 0.0       # meaning-similarity at or above which a hit is labelled "strong" (0 = no labels)
     weak_sim: float = 0.0       # below this a hit is labelled "weak"; if the top hit is weak, there is no confident match
+    layout: str = "shared"      # "shared" (one Milvus server) or "per-library" (one server per library)
+    idle_minutes: float = 15    # per-library layout: stop a library's server after this long unused
+    max_servers: int = 3        # per-library layout: most library servers running at once
+    index_overrides: dict[str, str] = field(default_factory=dict)  # per-library layout: library -> index type
 
     @property
     def uri(self) -> str:
@@ -76,8 +83,8 @@ class Settings:
         return f"docs_{slug}" + (f"_d{self.dimensions}" if self.dimensions else "")
 
 
-def load() -> Settings:
-    raw = json.loads(SETTINGS.read_text())
+def load(path: Path | None = None) -> Settings:
+    raw = json.loads((path or SETTINGS).read_text())
     model = os.environ.get("LOCALDOCS_MODEL", raw["model"])
     dims_env = os.environ.get("LOCALDOCS_DIMS")
     if dims_env is not None:
@@ -88,11 +95,16 @@ def load() -> Settings:
     env = lambda k, d: float(os.environ.get(f"LOCALDOCS_{k.upper()}", raw.get(k, d)))
     # Similarity thresholds belong to one model; for any other model, labels are off.
     same = model == raw["model"]
+    layout = os.environ.get("LOCALDOCS_LAYOUT", raw.get("layout", "shared"))
+    if layout not in LAYOUTS:
+        raise SystemExit(f"layout must be one of {', '.join(LAYOUTS)}, not '{layout}'")
     return Settings(model=model, dimensions=dims, ollama_url=raw["ollama_url"],
                     milvus_port=int(raw["milvus_port"]), rrf_k=int(env("rrf_k", 60)), api_weight=api_weight,
                     dense_weight=env("dense_weight", 1.0), ident_rrf_k=int(env("ident_rrf_k", 60)),
                     intro_weight=env("intro_weight", 1.0), dup_sim=env("dup_sim", 0.97),
-                    sure_sim=env("sure_sim", 0.0) if same else 0.0, weak_sim=env("weak_sim", 0.0) if same else 0.0)
+                    sure_sim=env("sure_sim", 0.0) if same else 0.0, weak_sim=env("weak_sim", 0.0) if same else 0.0,
+                    layout=layout, idle_minutes=env("idle_minutes", 15), max_servers=int(raw.get("max_servers", 3)),
+                    index_overrides=dict(raw.get("index_overrides", {})))
 
 
 _manifests: dict[str, dict] = {}
