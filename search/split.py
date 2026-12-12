@@ -113,7 +113,11 @@ def split(s: Settings, slug: str | None = None, log: Callable = print) -> dict[s
             have = -1
         if have == want:
             skipped = True
-            log(f"{lib}: {want} rows already split, skipped")
+            if (libserver.lib_dir(lib) / "state.json").exists():
+                log(f"{lib}: {want} rows already split, skipped")
+            else:       # a crash between the copy and the state write: finish without copying again
+                log(f"{lib}: {want} rows already split but state.json is missing; writing it")
+                _write_state(s, lib, shared_state, want)
         else:
             skipped = False
             milvus = libserver.lib_dir(lib) / "milvus"

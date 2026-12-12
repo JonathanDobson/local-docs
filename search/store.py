@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import signal
 import socket
 import subprocess
 import sys
@@ -53,14 +54,31 @@ def ensure_server(s: Settings, wait: float = 60) -> None:
     raise SystemExit(f"Milvus Lite server did not start within {wait}s; see {DATA / 'milvus-lite.log'}")
 
 
-def stop_server() -> bool:
+def stop_server(timeout: float = 90) -> bool:
+    """Stop the shared server gracefully: SIGINT makes milvus-lite close its database, which waits for its
+    background index writes (SIGTERM can leave truncated index files). Waits up to `timeout` seconds for
+    the process to exit, then kills it."""
     pidf = DATA / "milvus-lite.pid"
     if not pidf.exists():
         return False
     try:
-        os.kill(int(pidf.read_text()), 15)
-    except ProcessLookupError:
-        pass
+        pid = int(pidf.read_text())
+    except ValueError:
+        pid = 0
+    if pid > 0:
+        try:
+            os.kill(pid, signal.SIGINT)
+        except ProcessLookupError:
+            pass
+        else:
+            deadline = time.time() + timeout
+            while libserver._pid_alive(pid) and time.time() < deadline:
+                time.sleep(0.1)
+            if libserver._pid_alive(pid):
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except OSError:
+                    pass
     pidf.unlink()
     return True
 

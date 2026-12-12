@@ -150,3 +150,53 @@ def test_temporary_server_exit_leaves_loadable_indexes(tmp_path, monkeypatch):
             hit = c.search(s.collection, data=[[1.0] + [0.0] * 7], anns_field="dense", limit=1,
                            search_params={"metric_type": "COSINE"})
             assert hit[0]
+
+
+@pytest.mark.milvus
+def test_split_writes_missing_state_without_recopy(shared):
+    s, _ = shared
+    split.split(s, "a", log=lambda *_: None)
+    sf = libserver.lib_dir("a") / "state.json"
+    sf.unlink()                                                   # crash between the copy and the state write
+    libserver.lib_dir("a").joinpath("meta.json").unlink()
+    res = split.split(s, "a", log=lambda *_: None)
+    assert res["a"]["rows"] == 3
+    assert json.loads(sf.read_text()) == {"libraries/a/1/p.md": "hash"}
+    assert libserver.read_meta("a")["chunks"] == 3
+    assert not list(libserver.lib_dir("a").glob("milvus.old-*"))  # no re-copy
+
+
+@pytest.mark.milvus
+def test_stop_server_interrupts_gracefully(tmp_path, monkeypatch):
+    """store.stop_server (the shared server's stop) uses SIGINT and waits for the process to exit."""
+    import shutil
+    import subprocess
+    import sys
+    import tests.conftest as cf
+    monkeypatch.setattr(config, "DATA", tmp_path / ".search")
+    monkeypatch.setattr(store, "DATA", tmp_path / ".search")
+    exe = shutil.which("milvus-lite") or str(Path(sys.executable).parent / "milvus-lite")
+    port = cf._free_port()
+    (tmp_path / "m").mkdir()
+    proc = subprocess.Popen([exe, "server", "--data-dir", str(tmp_path / "m"), "--host", "127.0.0.1", "--port", str(port)],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        import time
+        deadline = time.time() + 30
+        while not store._port_open(port):
+            assert time.time() < deadline and proc.poll() is None
+            time.sleep(0.2)
+        config.DATA.mkdir(parents=True)
+        (config.DATA / "milvus-lite.pid").write_text(str(proc.pid))
+        sent = []
+        real_kill = store.os.kill
+        monkeypatch.setattr(store.os, "kill", lambda pid, sig: (sent.append(sig), real_kill(pid, sig))[1])
+        assert store.stop_server() is True
+        assert proc.poll() is not None                            # already gone when stop_server returns
+        import signal
+        assert sent[0] == signal.SIGINT
+        assert not (config.DATA / "milvus-lite.pid").exists()
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()

@@ -307,10 +307,12 @@ def _wait_ready(slug: str, sup_pid: int, alive: Callable[[], bool], deadline: fl
 
 
 def _terminate(slug: str, sup_pid: int | None, child_pid: int | None, timeout: float = 90) -> None:
-    """SIGTERM a supervisor, which then stops its child gracefully (or, without a supervisor, SIGINT the
-    milvus-lite child itself; see _stop_child for why not SIGTERM). Waits until both are gone; the default
-    timeout is longer than the supervisor's own wait for its child, which can be flushing indexes; and wait until both are gone; SIGKILL
-    whatever is left at the timeout. Waiting for the child matters: until it exits it holds the data dir."""
+    """Stop a library's server and wait until it is gone. With a supervisor: SIGTERM it, and it stops its
+    child gracefully. Without one: SIGINT the milvus-lite child itself (see _stop_child for why not
+    SIGTERM). Waits until the supervisor and the child have both exited, which can take a while because
+    the child flushes indexes: the default timeout is longer than the supervisor's own wait for its child.
+    At the timeout, whatever is left is killed with SIGKILL. Waiting for the child matters: until it
+    exits it holds the data dir."""
     pids = [p for p in (sup_pid, child_pid) if isinstance(p, int)]
     if isinstance(sup_pid, int) and _pid_alive(sup_pid):
         target, sig = sup_pid, signal.SIGTERM
