@@ -157,6 +157,18 @@ def _port_open(port: int) -> bool:
         return sock.connect_ex(("127.0.0.1", port)) == 0
 
 
+_RESET_SIGINT = "import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execv(sys.argv[1], sys.argv[1:])"
+
+
+def milvus_cmd(argv: list[str]) -> list[str]:
+    """argv wrapped so the program starts with SIGINT at its default. A process started in the background by
+    a non-interactive shell (the boot script, tools/web.sh) has SIGINT ignored, and an ignored signal stays
+    ignored across fork and exec: milvus-lite would then ignore the graceful stop and only go at the kill
+    timeout. The wrapper resets SIGINT and execs argv, so the pid is argv's own. (Not preexec_fn, which is
+    unsafe in the threaded web server.)"""
+    return [sys.executable, "-c", _RESET_SIGINT, *argv]
+
+
 def _stop_child(proc: subprocess.Popen, timeout: float = 60) -> None:
     """Stop a milvus-lite server gracefully. SIGINT makes it close its database, which waits for the
     background threads that write index files; SIGTERM would kill it mid-write and can leave truncated
@@ -199,7 +211,7 @@ def serve(s: Settings, slug: str, wait: float = 60) -> int:
             port = pick_port()
             with open(d / "milvus-lite.log", "ab") as log:
                 proc = subprocess.Popen(
-                    [exe, "server", "--data-dir", str(d / "milvus"), "--host", "127.0.0.1", "--port", str(port)],
+                    milvus_cmd([exe, "server", "--data-dir", str(d / "milvus"), "--host", "127.0.0.1", "--port", str(port)]),
                     stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
             _write_server(slug, pid=proc.pid, supervisor_pid=os.getpid(), port=port, ready=False, started=started)
             deadline = time.time() + wait
@@ -258,7 +270,7 @@ def temporary_server(s: Settings, slug: str) -> Iterator[MilvusClient]:
             port = pick_port()
             with open(log_path, "ab") as log:
                 proc = subprocess.Popen(
-                    [exe, "server", "--data-dir", str(d / "milvus"), "--host", "127.0.0.1", "--port", str(port)],
+                    milvus_cmd([exe, "server", "--data-dir", str(d / "milvus"), "--host", "127.0.0.1", "--port", str(port)]),
                     stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
             deadline = time.time() + 60
             while not _port_open(port):

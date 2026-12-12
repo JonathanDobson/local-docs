@@ -41,7 +41,7 @@ def ensure_server(s: Settings, wait: float = 60) -> None:
     exe = os.path.join(os.path.dirname(sys.executable), "milvus-lite")
     log = open(DATA / "milvus-lite.log", "ab")
     proc = subprocess.Popen(
-        [exe, "server", "--data-dir", str(DATA / "milvus"), "--host", "127.0.0.1", "--port", str(s.milvus_port)],
+        libserver.milvus_cmd([exe, "server", "--data-dir", str(DATA / "milvus"), "--host", "127.0.0.1", "--port", str(s.milvus_port)]),
         stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True, cwd=ROOT)
     (DATA / "milvus-lite.pid").write_text(str(proc.pid))
     deadline = time.time() + wait
