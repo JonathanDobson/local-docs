@@ -78,7 +78,8 @@ class LibraryRequired(Exception):
 
 
 T = TypeVar("T")
-_clients: dict[tuple, MilvusClient] = {}      # ("shared", uri) or (slug, port) -> client
+_SHARED = "\0shared"                          # cannot collide with a library slug
+_clients: dict[tuple, MilvusClient] = {}      # (_SHARED, uri) or (slug, port) -> client
 _clients_lock = threading.Lock()
 
 
@@ -113,10 +114,23 @@ def _library_client(s: Settings, slug: str) -> tuple[MilvusClient, float | None]
     return c, started
 
 
+def _is_connection_error(e: BaseException) -> bool:
+    """True when e means the server is unreachable (worth a restart + retry); False for errors the
+    server itself returned (bad filter, missing collection, ...). A dead server surfaces in pymilvus as
+    MilvusException(code=2, "Fail connecting to server ... server unavailable")."""
+    if isinstance(e, OSError):
+        return True
+    from pymilvus.exceptions import MilvusException
+    if isinstance(e, MilvusException):
+        msg = str(getattr(e, "message", "") or e).lower()
+        return "fail connecting to server" in msg or "server unavailable" in msg or "connection refused" in msg
+    return False
+
+
 def client_for(s: Settings, library: str | None) -> MilvusClient:
     """The Milvus client for the active layout: today's shared client, or the library's own server."""
     if s.layout != "per-library":
-        key = ("shared", s.uri)
+        key = (_SHARED, s.uri)
         with _clients_lock:
             c = _clients.get(key)
         if c is None:
@@ -132,8 +146,6 @@ def client_for(s: Settings, library: str | None) -> MilvusClient:
 def with_library(s: Settings, library: str | None, fn: Callable[[MilvusClient], T]) -> tuple[T, float | None]:
     """Run fn(client) against the right server; returns (result, seconds spent starting a server or None).
     On a connection failure the cached client is dropped and fn is retried once."""
-    from pymilvus.exceptions import MilvusException
-
     if s.layout != "per-library":
         return fn(client_for(s, library)), None
     if not library:
@@ -141,7 +153,9 @@ def with_library(s: Settings, library: str | None, fn: Callable[[MilvusClient], 
     c, started = _library_client(s, library)
     try:
         return fn(c), started
-    except (MilvusException, OSError):
+    except Exception as e:
+        if not _is_connection_error(e):
+            raise
         for k in [k for k in list(_clients) if k[0] == library]:
             _drop_client(k)
         c, started2 = _library_client(s, library)
