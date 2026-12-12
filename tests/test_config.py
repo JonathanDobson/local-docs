@@ -34,6 +34,16 @@ def test_root_override(monkeypatch, reload_config):
     assert c.SETTINGS.parent.name == "search"      # settings stay next to the code
 
 
+def test_root_override_made_absolute(monkeypatch, reload_config, tmp_path):
+    # Supervisors are launched with cwd=CODE_ROOT, so a relative root would point somewhere else there.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("LOCALDOCS_ROOT", "rel/root")
+    assert reload_config().ROOT == tmp_path.resolve() / "rel" / "root"
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("LOCALDOCS_ROOT", "~/docs")
+    assert reload_config().ROOT == tmp_path.resolve() / "docs"
+
+
 def test_root_default(monkeypatch, reload_config):
     monkeypatch.delenv("LOCALDOCS_ROOT", raising=False)
     c = reload_config()

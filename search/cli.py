@@ -191,7 +191,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--port", type=int, default=7710)
     a = ap.parse_args(argv)
     s = config.load()
-    if s.layout == "per-library" and os.environ.get("LOCALDOCS_MODEL"):
+    # Only commands that read or write a model's data; stopping servers and the like must keep working.
+    if (s.layout == "per-library" and os.environ.get("LOCALDOCS_MODEL")
+            and a.cmd in ("index", "search", "eval", "split", "web")):
         raise SystemExit("model comparison runs in shared layout")
 
     if a.cmd == "up":

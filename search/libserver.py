@@ -227,9 +227,12 @@ def serve(s: Settings, slug: str, wait: float = 60) -> int:
                 break
         return 0
     finally:
-        (d / "server.json").unlink(missing_ok=True)
-        if proc is not None:
+        # server.json goes only once the child has exited: until then it holds the data dir, and a start
+        # arriving meanwhile must see this supervisor (not ready) and wait for it rather than launch another.
+        if proc is not None and proc.poll() is None:
+            _write_server(slug, pid=proc.pid, supervisor_pid=os.getpid(), port=port, ready=False, started=started)
             _stop_child(proc)
+        (d / "server.json").unlink(missing_ok=True)
 
 
 @contextmanager

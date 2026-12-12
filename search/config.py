@@ -11,7 +11,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ROOT = Path(os.environ.get("LOCALDOCS_ROOT") or Path(__file__).resolve().parent.parent)
+# Absolute: library supervisors are launched with this root but run in the code's directory.
+ROOT = Path(os.environ.get("LOCALDOCS_ROOT") or Path(__file__).resolve().parent.parent).expanduser().resolve()
 LIBS = ROOT / "libraries"
 DATA = ROOT / ".search"
 SETTINGS = Path(__file__).resolve().parent / "settings.json"

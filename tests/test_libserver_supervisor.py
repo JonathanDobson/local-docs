@@ -61,6 +61,50 @@ def test_touch_and_last_used(tmp_path, monkeypatch):
     assert abs(libserver.last_used("x") - time.time()) < 5
 
 
+def test_idle_stop_keeps_server_json_until_child_exits(tmp_path, monkeypatch):
+    """While the supervisor stops its child, server.json stays (ready=False, with the pids), so a start
+    arriving meanwhile waits for this supervisor instead of launching a second one on the locked data dir."""
+    import dataclasses
+
+    monkeypatch.setattr(config, "DATA", tmp_path / ".search")
+    s = dataclasses.replace(config.load(), idle_minutes=0)
+    schema = libserver.lib_dir("t") / "milvus" / "collections" / s.collection / "schema.json"
+    schema.parent.mkdir(parents=True)
+    schema.write_text("{}")
+
+    class Proc:
+        pid = os.getpid()
+
+        def poll(self):
+            return None
+
+    class Client:
+        def __init__(self, uri):
+            pass
+
+        def load_collection(self, name):
+            pass
+
+        def close(self):
+            pass
+
+    during_stop = []
+    monkeypatch.setenv("LOCALDOCS_CHECK_SECONDS", "0.01")
+    monkeypatch.setattr(libserver.signal, "signal", lambda *a: None)    # keep pytest's own handlers
+    monkeypatch.setattr(libserver.subprocess, "Popen", lambda *a, **k: Proc())
+    monkeypatch.setattr(libserver, "pick_port", lambda: 19698)
+    monkeypatch.setattr(libserver, "_port_open", lambda port: True)
+    monkeypatch.setattr(libserver, "MilvusClient", Client)
+    monkeypatch.setattr(libserver, "_stop_child",
+                        lambda proc, timeout=60: during_stop.append(libserver._read_json(libserver.lib_dir("t") / "server.json")))
+    assert libserver.serve(s, "t") == 0
+    assert len(during_stop) == 1
+    info = during_stop[0]
+    assert info.get("ready") is False
+    assert info.get("pid") == os.getpid() and info.get("supervisor_pid") == os.getpid() and info.get("port") == 19698
+    assert not (libserver.lib_dir("t") / "server.json").exists()     # removed once the child is gone
+
+
 def _row(i: int, dim: int = 8) -> dict:
     return {"id": f"id{i}", "library": "t", "version": "1", "path": f"libraries/t/1/p{i}.md", "file_hash": "h",
             "breadcrumb": "t > p", "start_line": 1, "end_line": 2, "source_url": "", "text": f"hello {i}",

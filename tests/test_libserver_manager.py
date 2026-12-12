@@ -84,6 +84,56 @@ def test_cli_search_rejects_bad_slug(root, monkeypatch):
     assert "not a library slug" in str(e.value)
 
 
+@pytest.mark.parametrize("cmd", [["down"], ["lib-server", "x"], ["stats"], ["mcp"], ["eval-compare", "a", "b"]])
+def test_model_guard_spares_management_commands(root, monkeypatch, cmd):
+    from search import cli, mcp_server, store
+    monkeypatch.setenv("LOCALDOCS_LAYOUT", "per-library")
+    monkeypatch.setenv("LOCALDOCS_MODEL", "nomic-embed-text")
+    monkeypatch.setattr(store, "stop_server", lambda: False)
+    monkeypatch.setattr(libserver, "stop_all", lambda: [])
+    monkeypatch.setattr(libserver, "serve", lambda s, slug: 0)
+    monkeypatch.setattr(cli, "cmd_stats", lambda s, a: None)
+    monkeypatch.setattr(cli, "cmd_eval_compare", lambda a: 0)
+    monkeypatch.setattr(mcp_server, "run", lambda: None)
+    assert cli.main(cmd) == 0
+
+
+@pytest.mark.parametrize("cmd", [["index"], ["search", "q", "-l", "gitea"], ["eval", "--scoped"], ["split"], ["web"]])
+def test_model_guard_still_blocks_data_commands(root, monkeypatch, cmd):
+    from search import cli, indexer, split, web
+    monkeypatch.setenv("LOCALDOCS_LAYOUT", "per-library")
+    monkeypatch.setenv("LOCALDOCS_MODEL", "nomic-embed-text")
+    for mod, name in ((indexer, "index"), (split, "split"), (web, "serve"), (cli, "cmd_search"), (cli, "cmd_eval")):
+        monkeypatch.setattr(mod, name, lambda *a, **k: pytest.fail("guard did not stop the command"))
+    with pytest.raises(SystemExit, match="model comparison runs in shared layout"):
+        cli.main(cmd)
+
+
+def test_ensure_running_waits_for_stopping_supervisor(root, monkeypatch):
+    """A supervisor shutting down leaves server.json with ready=False until its child has exited (see serve).
+    ensure_running must wait for that supervisor to exit before launching a new one."""
+    s = config.load()
+    schema = libserver.lib_dir("w") / "milvus" / "collections" / s.collection / "schema.json"
+    schema.parent.mkdir(parents=True)
+    schema.write_text("{}")
+    stopping = subprocess.Popen(["sleep", "1.5"])       # stands in for the stopping supervisor and its child
+    libserver._write_server("w", pid=stopping.pid, supervisor_pid=stopping.pid, port=19699, ready=False, started=1)
+    seen = []
+
+    def launch(s, slug):
+        seen.append(libserver._pid_alive(stopping.pid))
+        raise RuntimeError("stop here")
+
+    monkeypatch.setattr(libserver, "_launch", launch)
+    try:
+        with pytest.raises(RuntimeError, match="stop here"):
+            libserver.ensure_running(s, "w", timeout=30)
+        assert seen == [False]
+    finally:
+        stopping.kill()
+        stopping.wait()
+
+
 def test_status_stopped_and_expected(root):
     assert libserver.status("x") == {"state": "stopped", "chunks": None, "expected_seconds": 0.5}
     libserver.write_meta("x", chunks=58147)
