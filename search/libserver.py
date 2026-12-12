@@ -3,7 +3,9 @@
 Each library gets its own data dir and its own `milvus-lite server`, started on
 demand and stopped when idle. The supervisor (`serve`) owns one such server:
 it starts it, publishes `server.json`, and stops it once the library has not
-been used for `idle_minutes`.
+been used for `idle_minutes`. `ensure_running` / `start_async` start supervisors on demand
+(one per library, at most `max_servers`, least recently used evicted), `stop` stops them,
+and `status` reports their state.
 """
 from __future__ import annotations
 
@@ -17,7 +19,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from typing import Callable
+from typing import Callable, NoReturn
 
 from pymilvus import MilvusClient
 
@@ -50,11 +52,26 @@ def _pid_alive(pid: int) -> bool:
         return False
     except PermissionError:
         return True
-    return True
+    try:    # a zombie (exited, not yet reaped by its parent) is not running
+        stat = Path(f"/proc/{pid}/stat").read_text()
+        return stat[stat.rindex(")") + 2] != "Z"
+    except (OSError, ValueError, IndexError):
+        return True
+
+
+def _is_our_milvus(pid: int, slug: str) -> bool:
+    """Whether pid is still this library's milvus-lite server (and not an unrelated process reusing the pid)."""
+    try:
+        argv = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+    except OSError:
+        return False
+    cmd = b" ".join(argv)
+    return b"milvus-lite" in cmd and str(lib_dir(slug) / "milvus").encode() in argv
 
 
 def read_server(slug: str) -> dict | None:
-    """The running server's {"pid", "port", "ready", "started"}, or None. A file whose pid is dead is removed."""
+    """The running server's {"pid", "supervisor_pid", "port", "ready", "started"}, or None. A file whose
+    child or supervisor is dead is removed (and an orphaned child is stopped)."""
     path = lib_dir(slug) / "server.json"
     info = _read_json(path)
     if not info:
@@ -66,10 +83,11 @@ def read_server(slug: str) -> dict | None:
     sup = info.get("supervisor_pid")
     if isinstance(sup, int) and not _pid_alive(sup):
         # The supervisor died without cleaning up: nothing will idle-stop its server any more.
-        try:
-            os.kill(pid, signal.SIGTERM)
-        except OSError:
-            pass
+        if _is_our_milvus(pid, slug):
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError:
+                pass
         path.unlink(missing_ok=True)
         return None
     return info
@@ -138,12 +156,16 @@ def _stop_child(proc: subprocess.Popen) -> None:
         proc.wait()
 
 
+def _require_data(s: Settings, slug: str) -> None:
+    if not (lib_dir(slug) / "milvus" / "collections" / s.collection / "schema.json").exists():
+        raise SystemExit(f"no per-library data for {slug}; run: python -m search split {slug}")
+
+
 def serve(s: Settings, slug: str, wait: float = 60) -> int:
     """Run one library's Milvus Lite server until it has been idle for s.idle_minutes. Returns the exit code
     (0 after an idle or signalled stop, 1 if the server died or never became ready)."""
     d = lib_dir(slug)
-    if not (d / "milvus" / "collections" / s.collection / "schema.json").exists():
-        raise SystemExit(f"no per-library data for {slug}; run: python -m search split {slug}")
+    _require_data(s, slug)
     if read_server(slug):
         raise SystemExit(f"a server for {slug} is already running")
     check = float(os.environ.get("LOCALDOCS_CHECK_SECONDS", 30))
@@ -193,3 +215,199 @@ def serve(s: Settings, slug: str, wait: float = 60) -> int:
         (d / "server.json").unlink(missing_ok=True)
         if proc is not None:
             _stop_child(proc)
+
+
+# ---- Managing servers: what the web server, the MCP servers and the CLI call. ----
+# Every start goes through ensure_running, which holds libs/<slug>/start.lock from its "is one running?"
+# check until the new server is ready, so concurrent callers (threads or processes) start one server.
+
+CODE_ROOT = Path(__file__).resolve().parent.parent
+FULL_CHUNKS = 58147                 # chunks in the full index; a server holding them all starts in ~6 s
+_errors: dict[str, str] = {}        # slug -> why its last start_async failed (cleared at the next start)
+_starting: set[str] = set()         # slugs with a start_async in flight in this process
+_state_lock = threading.Lock()
+
+
+def _log_tail(slug: str, lines: int = 20) -> str:
+    try:
+        text = (lib_dir(slug) / "supervisor.log").read_text(errors="replace")
+    except OSError:
+        return "(no supervisor log)"
+    return "\n".join(text.splitlines()[-lines:])
+
+
+def _fail(slug: str, why: str) -> NoReturn:
+    raise SystemExit(f"library server for {slug} {why}; see {lib_dir(slug) / 'supervisor.log'}:\n{_log_tail(slug)}")
+
+
+def _launch(s: Settings, slug: str) -> subprocess.Popen:
+    env = {**os.environ, "LOCALDOCS_ROOT": str(config.DATA.parent), "LOCALDOCS_IDLE_MINUTES": str(s.idle_minutes)}
+    with open(lib_dir(slug) / "supervisor.log", "ab") as log:
+        return subprocess.Popen([sys.executable, "-m", "search", "lib-server", slug], cwd=CODE_ROOT, env=env,
+                                stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+
+
+def _wait_ready(slug: str, sup_pid: int, alive: Callable[[], bool], deadline: float) -> dict | None:
+    """The server.json of sup_pid's server once it is ready and answering; None if the supervisor exits first.
+    Raises SystemExit at the deadline."""
+    while True:
+        info = read_server(slug)
+        if info and info.get("supervisor_pid") == sup_pid and info.get("ready") and _port_open(info["port"]):
+            return info
+        if not alive():
+            return None
+        if time.time() > deadline:
+            _fail(slug, "did not become ready in time")
+        time.sleep(0.1)
+
+
+def _terminate(slug: str, sup_pid: int | None, child_pid: int | None, timeout: float = 10) -> None:
+    """SIGTERM a supervisor (or, without one, its milvus-lite child) and wait until both are gone; SIGKILL
+    whatever is left at the timeout. Waiting for the child matters: until it exits it holds the data dir."""
+    pids = [p for p in (sup_pid, child_pid) if isinstance(p, int)]
+    if isinstance(sup_pid, int) and _pid_alive(sup_pid):
+        target = sup_pid
+    elif isinstance(child_pid, int) and _is_our_milvus(child_pid, slug):
+        target = child_pid
+    else:
+        return
+    try:
+        os.kill(target, signal.SIGTERM)
+    except OSError:
+        pass
+    deadline = time.time() + timeout
+    while any(_pid_alive(p) for p in pids) and time.time() < deadline:
+        time.sleep(0.1)
+    for p in pids:
+        if _pid_alive(p) and (p == sup_pid or _is_our_milvus(p, slug)):
+            try:
+                os.kill(p, signal.SIGKILL)
+            except OSError:
+                pass
+
+
+def choose_evict(running: list[tuple[str, float]], max_servers: int) -> list[str]:
+    """Slugs to stop, least recently used first, so that one more server fits under max_servers."""
+    excess = len(running) - max(max_servers - 1, 0)
+    if excess <= 0:
+        return []
+    return [slug for slug, _ in sorted(running, key=lambda r: r[1])[:excess]]
+
+
+def running_servers() -> list[tuple[str, float]]:
+    """(slug, last_used) for every library with a live server."""
+    libs = config.DATA / "libs"
+    if not libs.is_dir():
+        return []
+    return [(d.name, last_used(d.name)) for d in sorted(libs.iterdir()) if d.is_dir() and read_server(d.name)]
+
+
+def stop(slug: str, timeout: float = 10) -> bool:
+    """Stop a library's server and wait until its supervisor and milvus-lite have exited. True if one was running."""
+    info = read_server(slug)
+    if not info:
+        return False
+    _terminate(slug, info.get("supervisor_pid"), info.get("pid"), timeout)
+    read_server(slug)       # drops a server.json left behind by a supervisor that had to be killed
+    return True
+
+
+def stop_all() -> list[str]:
+    return [slug for slug, _ in running_servers() if stop(slug)]
+
+
+def ensure_running(s: Settings, slug: str, timeout: float = 120) -> int:
+    """Start the library's server unless it is already up; returns its port. Raises SystemExit (with the
+    supervisor log tail) if it cannot be started."""
+    _require_data(s, slug)
+    deadline = time.time() + timeout
+    with open(lib_dir(slug) / "start.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        info = read_server(slug)
+        if info and not info.get("ready"):
+            # A supervisor started outside ensure_running (by hand); give it the chance to come up.
+            sup = info.get("supervisor_pid")
+            if isinstance(sup, int):
+                info = _wait_ready(slug, sup, lambda: _pid_alive(sup), deadline) or read_server(slug)
+        if info and info.get("ready") and _port_open(info["port"]):
+            touch(slug)
+            return info["port"]
+        if info:                # running but not answering
+            stop(slug)
+        for other in choose_evict([r for r in running_servers() if r[0] != slug], s.max_servers):
+            stop(other)
+        proc = _launch(s, slug)
+        try:
+            info = _wait_ready(slug, proc.pid, lambda: proc.poll() is None, deadline)
+            if info is None:
+                _fail(slug, f"exited while starting (code {proc.returncode})")
+        except BaseException:
+            started = read_server(slug)
+            _terminate(slug, proc.pid, started.get("pid") if started else None)
+            proc.poll()
+            raise
+        threading.Thread(target=proc.wait, daemon=True).start()     # reap the supervisor whenever it exits
+        touch(slug)
+        with _state_lock:
+            _errors.pop(slug, None)
+        return info["port"]
+
+
+def _start_lock_held(slug: str) -> bool:
+    """Whether some thread or process is inside ensure_running for slug (probed without blocking or keeping it)."""
+    try:
+        fd = os.open(lib_dir(slug) / "start.lock", os.O_RDONLY)
+    except OSError:
+        return False
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    else:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return False
+    finally:
+        os.close(fd)
+
+
+def status(slug: str) -> dict:
+    """{"state": "stopped"|"starting"|"ready"|"error", "chunks", "expected_seconds"[, "error"]}."""
+    meta = read_meta(slug)
+    chunks = meta.get("chunks")
+    if "last_start_s" in meta:
+        expected = float(meta["last_start_s"])
+    else:
+        expected = 0.5 + 6.0 * (chunks or 0) / FULL_CHUNKS
+    base = {"chunks": chunks, "expected_seconds": expected}
+    with _state_lock:
+        err = _errors.get(slug)
+        in_flight = slug in _starting
+    if err is not None:
+        return {"state": "error", "error": err, **base}
+    info = read_server(slug)
+    if info and info.get("ready"):
+        state = "ready"
+    elif info or in_flight or _start_lock_held(slug):
+        state = "starting"
+    else:
+        state = "stopped"
+    return {"state": state, **base}
+
+
+def start_async(s: Settings, slug: str) -> None:
+    """ensure_running on a daemon thread; a failure is reported by status() until the next start."""
+    with _state_lock:
+        _errors.pop(slug, None)
+        _starting.add(slug)
+
+    def run() -> None:
+        try:
+            ensure_running(s, slug)
+        except BaseException as e:      # SystemExit included: it is how start failures are reported
+            with _state_lock:
+                _errors[slug] = str(e) or type(e).__name__
+        finally:
+            with _state_lock:
+                _starting.discard(slug)
+
+    threading.Thread(target=run, daemon=True, name=f"libserver-start-{slug}").start()

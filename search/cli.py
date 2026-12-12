@@ -10,6 +10,7 @@
   .venv/bin/python -m search eval [--modes hybrid,dense,bm25]   score search on search/eval/questions.yaml
   .venv/bin/python -m search web [--port 7710]       search page for people at http://127.0.0.1:7710
   .venv/bin/python -m search mcp                     run the MCP server on stdio (Claude Code starts this)
+  .venv/bin/python -m search lib-server <slug>       one library's server until idle (started on demand)
 
 Set LOCALDOCS_MODEL / LOCALDOCS_DIMS to try another embedding model without
 changing search/settings.json (each model gets its own collection).
@@ -140,6 +141,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--library", help="only questions about this library")
     p.add_argument("--no-dedupe", action="store_true", help="keep near-duplicate hits (to compare)")
     sub.add_parser("mcp")
+    p = sub.add_parser("lib-server", help="run one library's Milvus Lite server until idle (started on demand)")
+    p.add_argument("slug")
     p = sub.add_parser("web")
     p.add_argument("--port", type=int, default=7710)
     a = ap.parse_args(argv)
@@ -167,6 +170,9 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "mcp":
         from search.mcp_server import run
         run()
+    elif a.cmd == "lib-server":
+        from search import libserver
+        return libserver.serve(s, a.slug)
     return 0
 
 
