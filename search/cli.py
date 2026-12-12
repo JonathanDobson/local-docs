@@ -11,6 +11,7 @@
   .venv/bin/python -m search web [--port 7710]       search page for people at http://127.0.0.1:7710
   .venv/bin/python -m search mcp                     run the MCP server on stdio (Claude Code starts this)
   .venv/bin/python -m search lib-server <slug>       one library's server until idle (started on demand)
+  .venv/bin/python -m search split [slug]            copy each library from the shared collection into its own
 
 Set LOCALDOCS_MODEL / LOCALDOCS_DIMS to try another embedding model without
 changing search/settings.json (each model gets its own collection).
@@ -143,6 +144,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("mcp")
     p = sub.add_parser("lib-server", help="run one library's Milvus Lite server until idle (started on demand)")
     p.add_argument("slug")
+    p = sub.add_parser("split", help="copy each library out of the shared collection into its own")
+    p.add_argument("slug", nargs="?")
     p = sub.add_parser("web")
     p.add_argument("--port", type=int, default=7710)
     a = ap.parse_args(argv)
@@ -170,6 +173,9 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "mcp":
         from search.mcp_server import run
         run()
+    elif a.cmd == "split":
+        from search.split import split
+        print(json.dumps(split(s, a.slug)))
     elif a.cmd == "lib-server":
         from search import libserver
         return libserver.serve(s, a.slug)

@@ -18,8 +18,9 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Callable, NoReturn
+from typing import Callable, Iterator, NoReturn
 
 from pymilvus import MilvusClient
 
@@ -213,6 +214,46 @@ def serve(s: Settings, slug: str, wait: float = 60) -> int:
         return 0
     finally:
         (d / "server.json").unlink(missing_ok=True)
+        if proc is not None:
+            _stop_child(proc)
+
+
+@contextmanager
+def temporary_server(s: Settings, slug: str) -> Iterator[MilvusClient]:
+    """Run a Milvus Lite server on lib_dir(slug)/milvus just for this block and yield a connected client.
+    For tools that build or fill a library's collection (split, the per-library indexer) when no supervisor
+    owns it; refuses while one does. The port is picked under ports.lock, which is held until the port
+    answers. On exit the client is closed and the server stopped."""
+    if read_server(slug):
+        raise SystemExit(f"a server for {slug} is running; stop it first (python -m search down)")
+    d = lib_dir(slug)
+    (d / "milvus").mkdir(parents=True, exist_ok=True)
+    exe = os.path.join(os.path.dirname(sys.executable), "milvus-lite")
+    log_path = d / "milvus-lite.log"
+    proc = None
+    client = None
+    try:
+        with open(d.parent / "ports.lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if read_server(slug):
+                raise SystemExit(f"a server for {slug} is running; stop it first (python -m search down)")
+            port = pick_port()
+            with open(log_path, "ab") as log:
+                proc = subprocess.Popen(
+                    [exe, "server", "--data-dir", str(d / "milvus"), "--host", "127.0.0.1", "--port", str(port)],
+                    stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+            deadline = time.time() + 60
+            while not _port_open(port):
+                if proc.poll() is not None or time.time() > deadline:
+                    raise SystemExit(f"temporary server for {slug} did not start; see {log_path}")
+                time.sleep(0.1)
+            if proc.poll() is not None:
+                raise SystemExit(f"temporary server for {slug} did not start; see {log_path}")
+        client = MilvusClient(uri=f"http://127.0.0.1:{port}")
+        yield client
+    finally:
+        if client is not None:
+            client.close()
         if proc is not None:
             _stop_child(proc)
 
