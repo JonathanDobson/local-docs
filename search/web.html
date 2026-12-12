@@ -245,8 +245,13 @@ function queryWords(q) {
 
 async function api(path, opts) {
   const r = await fetch(path, opts);
-  const body = await r.json();
-  if (!r.ok) throw new Error(body.error || r.statusText);
+  let body = {};
+  try { body = await r.json(); } catch (e) { if (r.ok) throw e; }
+  if (!r.ok) {  // the server answered with an error (not a lost connection)
+    const err = new Error(body.error || r.statusText || `HTTP ${r.status}`);
+    err.http = true;
+    throw err;
+  }
   return body;
 }
 
@@ -284,6 +289,7 @@ let perLibrary = false;
 let libGen = 0;          // bumped at every library choice (and retry); replies for an older one are ignored
 let libSlug = "";        // the library chosen now
 let libReady = false;    // its server answers
+let libError = false;    // its start failed; the bar says why and offers "Try again"
 let pendingRun = false;  // a search was submitted while it loads; runs when it is ready
 let progressTimer = 0;
 
@@ -293,7 +299,7 @@ function updateGo() {
   const go = $("go");
   if (!perLibrary) { go.disabled = false; go.textContent = "Search"; return; }
   go.disabled = !libSlug || !libReady;
-  go.textContent = libSlug && !libReady ? "Waiting for docs" : "Search";
+  go.textContent = libSlug && !libReady && !libError ? "Waiting for docs" : "Search";
 }
 
 function showBar(name, expected, t0, error) {
@@ -313,25 +319,37 @@ function showBar(name, expected, t0, error) {
 
 function hideBar() { clearInterval(progressTimer); $("libbar").hidden = true; }
 
+function libFailed(name, t0, message) { libError = true; showBar(name, 1, t0, message); updateGo(); }
+
 async function startLibrary(slug, gen) {
   const name = libName(slug);
   const t0 = performance.now();
-  libReady = false; updateGo();
+  libReady = false; libError = false; updateGo();
   showBar(name, 1, t0);
   try { await api("/api/library/start?slug=" + encodeURIComponent(slug), { method: "POST" }); }
-  catch (e) { if (gen === libGen) { showBar(name, 1, t0, e.message); updateGo(); } return; }
+  catch (e) { if (gen === libGen) libFailed(name, t0, e.message); return; }
   let shownFor = null;
+  let fails = 0;    // polls in a row that got no answer
+  let stopped = 0;  // polls in a row that said "stopped"
   while (gen === libGen) {
     let st;
-    try { st = await api("/api/library?slug=" + encodeURIComponent(slug)); }
-    catch (e) { await new Promise((r) => setTimeout(r, 500)); continue; }  // transient: keep polling
+    try { st = await api("/api/library?slug=" + encodeURIComponent(slug)); fails = 0; }
+    catch (e) {
+      if (gen !== libGen) return;
+      if (++fails >= 10) { libFailed(name, t0, e.http ? e.message : "Lost contact with the search page server"); return; }
+      await new Promise((r) => setTimeout(r, 500)); continue;  // transient: keep polling
+    }
     if (gen !== libGen) return;  // the user chose another library meanwhile
     if (st.state === "ready") {
       libReady = true; hideBar(); updateGo();
       if (pendingRun) { pendingRun = false; runSearch(readState()); }
       return;
     }
-    if (st.state === "error") { showBar(st.name || name, 1, t0, st.error || "unknown error"); updateGo(); return; }
+    if (st.state === "error") { libFailed(st.name || name, t0, st.error || "unknown error"); return; }
+    // The start request marks the library "starting" before it is answered, so "stopped" now means the
+    // start ended without recording why (or the page server restarted).
+    stopped = st.state === "stopped" ? stopped + 1 : 0;
+    if (stopped >= 3) { libFailed(st.name || name, t0, "the server stopped before it was ready"); return; }
     if (shownFor !== st.expected_seconds) { shownFor = st.expected_seconds; showBar(st.name || name, st.expected_seconds, t0); }
     await new Promise((r) => setTimeout(r, 500));
   }
@@ -339,7 +357,7 @@ async function startLibrary(slug, gen) {
 
 function chooseLibrary() {
   const slug = $("scope").value.split("@")[0];
-  libSlug = slug; libReady = false; pendingRun = false;
+  libSlug = slug; libReady = false; libError = false; pendingRun = false;
   const gen = ++libGen;
   searchSeq++;  // drop any search still running for the previous library
   $("results").replaceChildren(); $("results").style.opacity = ""; $("status").textContent = "";
