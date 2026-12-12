@@ -102,7 +102,7 @@ indexer writes only to library servers, so the shared index falls behind. Set `l
 `search index`, which re-embeds only files changed since. Comparing embedding models
 (`LOCALDOCS_MODEL`, `bakeoff.sh`, unscoped `eval`) works only in the shared layout.
 
-**Memory by libraries open** (measured on 2026-12-12 in a spike, 347,107 chunks in 39
+**Memory by libraries open** (measured on 2026-12-12 in a spike, 347,107 chunks in 36
 libraries; the shared server for comparison: 4.7 GB steady, 8.7 GB peak):
 
 | Libraries open | RAM (Milvus) |
@@ -113,9 +113,19 @@ libraries; the shared server for comparison: 4.7 GB steady, 8.7 GB peak):
 | entra (58k chunks) | ~1.4–1.7 GB, peak 2.25 GB |
 | cap of 3, worst case (entra, twilio-guides, terraform-provider-aws) | ~4–5 GB |
 
-Start plus load took 0.5–0.6 s for gitea, nextjs and milvus and 6.5 s for entra. Quality in
-the spike (60 questions scoped to their library, hybrid): r@1 41 → 40, r@5 54 → 55, r@10
-56 → 57, MRR 0.790 → 0.783 (shared → per-library), which meets the pass mark.
+**Phase 1 measurements** (2026-12-12, after `split` of the live index: 36 libraries,
+347,107 chunks, about 14 minutes):
+
+| Library | Chunks | Start + load | RAM after 10 searches | Search (per-library) | Search (shared) |
+|---|---|---|---|---|---|
+| gitea | 1.8k | 1.0 s | 321 MB | 49 ms | 973 ms |
+| milvus | 8.8k | 1.0 s | 610 MB | 91 ms | 1,017 ms |
+| entra | 58k | 1.9 s | 2.2 GB | 405 ms | 1,213 ms |
+
+Search times exclude the query embedding. Quality (60 questions scoped to their library,
+hybrid, shared → per-library): r@1 41 → 40, r@5 54 → 55, r@10 56 → 57, MRR 0.790 → 0.782;
+`eval-compare` reports PASS. Details in the
+[design doc](../docs/superpowers/specs/2026-12-12-per-library-milvus-design.md).
 
 ## How it works
 

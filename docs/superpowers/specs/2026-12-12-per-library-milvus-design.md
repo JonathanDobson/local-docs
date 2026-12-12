@@ -204,6 +204,41 @@ Each server costs ~160 MB before data. Average search time 0.2–1.5 s including
 searches after a start (some search data is built on first use). Copying entra's 58k rows
 took 2 minutes and pushed the shared server into swap while it ran.
 
+### Phase 1 measurements (2026-12-12, real split of the live index)
+
+`split` copied 36 libraries, 347,107 rows, each matching its shared count, in about 14
+minutes (entra 82 s, twilio-guides 66 s). WSL had 18 GB RAM and 16 GB swap; the shared
+server peaked at 9.6 GB while being read, available RAM never fell below 6.3 GB, and no swap
+was used.
+
+Quality (`eval --scoped` in both layouts, then `eval-compare`): **PASS**. Hybrid r@1 41 → 40,
+r@5 54 → 55, r@10 56 → 57, MRR 0.790 → 0.782. Moved in Hybrid: gitea-06 2→3, milvus-10 2→4,
+milvus-13 4→2, milvus-20 7→6, milvus-23 1→2, milvus-25 miss→10, milvus-27 6→4. Dense r@10
+58 → 59 (milvus-14 miss→9); BM25 moves both ways.
+
+Per library server, started from stopped, then 10 searches (gitea and milvus: their first 10
+eval questions; entra: 10 hand-written questions). Shared search time is the same 10 queries
+against the shared server (7.2 GB, idle otherwise), same library filter:
+
+| Library | Chunks | Start + load | RAM loaded | RAM after 10 searches | Peak | Search (per-library) | Search (shared) |
+|---|---|---|---|---|---|---|---|
+| gitea | 1.8k | 1.0 s | 297 MB | 321 MB | 321 MB | 49 ms | 973 ms |
+| milvus | 8.8k | 1.0 s | 486 MB | 610 MB | 610 MB | 91 ms | 1,017 ms |
+| entra | 58k | 1.9 s | 1.5 GB | 2.2 GB | 2.2 GB | 405 ms | 1,213 ms |
+
+Entra starts faster than in the spike (1.9 s against 6.5 s) because the split writes its index
+files to disk; the spike's copies built them on first load. Search time excludes the query
+embedding.
+
+Cap and idle (`LOCALDOCS_IDLE_MINUTES=1`): opening gitea, nextjs, milvus, then traefik left at
+most 3 running (gitea, the least recently used, was stopped); every server stopped within 100 s
+of its last search, and `stats` showed them stopped.
+
+Web page (per-library layout, real data, built-in browser): choosing entra showed
+`Loading Microsoft Entra … docs… about 1 s` with the bar and `Waiting for docs`, then
+results; choosing stripe-guides and then gitea mid-load showed only gitea's bar, and the
+waiting search ran once, on gitea.
+
 ## Phases
 
 1. **MVP:** layout setting; `split`; library servers with idle shutdown and cap; one-library
