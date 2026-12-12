@@ -428,15 +428,17 @@ def status(slug: str) -> dict:
     else:
         expected = 0.5 + 6.0 * (chunks or 0) / FULL_CHUNKS
     base = {"chunks": chunks, "expected_seconds": expected}
+    info = read_server(slug)
+    if info and info.get("ready"):      # a running server outranks a failure left by an earlier start
+        with _state_lock:
+            _errors.pop(slug, None)
+        return {"state": "ready", **base}
     with _state_lock:
         err = _errors.get(slug)
         in_flight = slug in _starting
     if err is not None:
         return {"state": "error", "error": err, **base}
-    info = read_server(slug)
-    if info and info.get("ready"):
-        state = "ready"
-    elif info or in_flight or _start_lock_held(slug):
+    if info or in_flight or _start_lock_held(slug):
         state = "starting"
     else:
         state = "stopped"

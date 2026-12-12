@@ -86,6 +86,16 @@ def test_start_async_error_reported(root):
     assert "search split" in st["error"]
 
 
+def test_status_ready_server_outranks_stale_error(root):
+    libserver._errors["x"] = "an earlier start failed"
+    assert libserver.status("x")["state"] == "error"
+    libserver._write_server("x", pid=os.getpid(), supervisor_pid=os.getpid(), port=19600, ready=True, started=1)
+    assert libserver.status("x")["state"] == "ready"
+    assert "x" not in libserver._errors     # and the stale error is dropped
+    (libserver.lib_dir("x") / "server.json").unlink()
+    assert libserver.status("x")["state"] == "stopped"
+
+
 def test_orphan_reap_spares_unrelated_process(root):
     """A recorded child pid that now belongs to some other program (pid reuse) is not killed."""
     other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
