@@ -177,8 +177,9 @@ def test_stop_server_interrupts_gracefully(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "DATA", tmp_path / ".search")
     exe = shutil.which("milvus-lite") or str(Path(sys.executable).parent / "milvus-lite")
     port = cf._free_port()
-    (tmp_path / "m").mkdir()
-    proc = subprocess.Popen([exe, "server", "--data-dir", str(tmp_path / "m"), "--host", "127.0.0.1", "--port", str(port)],
+    data = tmp_path / ".search" / "milvus"       # the shared data dir: stop_server checks the pid is milvus-lite on it
+    data.mkdir(parents=True)
+    proc = subprocess.Popen([exe, "server", "--data-dir", str(data), "--host", "127.0.0.1", "--port", str(port)],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         import time
@@ -186,7 +187,7 @@ def test_stop_server_interrupts_gracefully(tmp_path, monkeypatch):
         while not store._port_open(port):
             assert time.time() < deadline and proc.poll() is None
             time.sleep(0.2)
-        config.DATA.mkdir(parents=True)
+        config.DATA.mkdir(parents=True, exist_ok=True)
         (config.DATA / "milvus-lite.pid").write_text(str(proc.pid))
         sent = []
         real_kill = store.os.kill
@@ -194,7 +195,7 @@ def test_stop_server_interrupts_gracefully(tmp_path, monkeypatch):
         assert store.stop_server() is True
         assert proc.poll() is not None                            # already gone when stop_server returns
         import signal
-        assert sent[0] == signal.SIGINT
+        assert [sig for sig in sent if sig != 0][0] == signal.SIGINT    # 0: liveness probes
         assert not (config.DATA / "milvus-lite.pid").exists()
     finally:
         if proc.poll() is None:
