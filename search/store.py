@@ -11,11 +11,15 @@ import re
 import socket
 import subprocess
 import sys
+import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import TypeVar
 
 from pymilvus import DataType, Function, FunctionType, MilvusClient
 
+from search import libserver
 from search.config import DATA, ROOT, Settings
 
 TEXT_MAX = 8192
@@ -64,6 +68,84 @@ def stop_server() -> bool:
 def client(s: Settings) -> MilvusClient:
     ensure_server(s)
     return MilvusClient(uri=s.uri)
+
+
+class LibraryRequired(Exception):
+    """Per-library layout: the caller did not say which library to query."""
+
+    def __init__(self) -> None:
+        super().__init__("Name a library: call docs_list and pass its slug as `library`.")
+
+
+T = TypeVar("T")
+_clients: dict[tuple, MilvusClient] = {}      # ("shared", uri) or (slug, port) -> client
+_clients_lock = threading.Lock()
+
+
+def _drop_client(key: tuple) -> None:
+    with _clients_lock:
+        c = _clients.pop(key, None)
+    if c is not None:
+        try:
+            c.close()
+        except Exception:
+            pass
+
+
+def _library_client(s: Settings, slug: str) -> tuple[MilvusClient, float | None]:
+    """A cached client for the library's server, starting the server if needed, and the seconds the
+    start took (None if a ready server was already running)."""
+    info = libserver.read_server(slug)
+    ready_port = info["port"] if info and info.get("ready") else None
+    with _clients_lock:
+        stale = [k for k in _clients if k[0] == slug and k[1] != ready_port]
+    for k in stale:
+        _drop_client(k)
+    t0 = time.time()
+    port = libserver.ensure_running(s, slug)
+    started = (time.time() - t0) if ready_port is None or ready_port != port else None
+    key = (slug, port)
+    with _clients_lock:
+        c = _clients.get(key)
+        if c is None:
+            c = _clients[key] = MilvusClient(uri=f"http://127.0.0.1:{port}")
+    libserver.touch(slug)
+    return c, started
+
+
+def client_for(s: Settings, library: str | None) -> MilvusClient:
+    """The Milvus client for the active layout: today's shared client, or the library's own server."""
+    if s.layout != "per-library":
+        key = ("shared", s.uri)
+        with _clients_lock:
+            c = _clients.get(key)
+        if c is None:
+            c = client(s)
+            with _clients_lock:
+                c = _clients.setdefault(key, c)
+        return c
+    if not library:
+        raise LibraryRequired()
+    return _library_client(s, library)[0]
+
+
+def with_library(s: Settings, library: str | None, fn: Callable[[MilvusClient], T]) -> tuple[T, float | None]:
+    """Run fn(client) against the right server; returns (result, seconds spent starting a server or None).
+    On a connection failure the cached client is dropped and fn is retried once."""
+    from pymilvus.exceptions import MilvusException
+
+    if s.layout != "per-library":
+        return fn(client_for(s, library)), None
+    if not library:
+        raise LibraryRequired()
+    c, started = _library_client(s, library)
+    try:
+        return fn(c), started
+    except (MilvusException, OSError):
+        for k in [k for k in list(_clients) if k[0] == library]:
+            _drop_client(k)
+        c, started2 = _library_client(s, library)
+        return fn(c), started2 if started is None else started
 
 
 def ensure_loaded(c: MilvusClient, name: str) -> None:
