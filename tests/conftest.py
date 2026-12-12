@@ -14,6 +14,14 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "milvus: test needs a real milvus-lite server")
 
 
+@pytest.fixture(autouse=True)
+def _hermetic_env(monkeypatch):
+    """Keep a developer's shell settings out of the tests; a test that needs one sets it itself."""
+    for k in ("LOCALDOCS_ROOT", "LOCALDOCS_LAYOUT", "LOCALDOCS_IDLE_MINUTES", "LOCALDOCS_CHECK_SECONDS",
+              "LOCALDOCS_MODEL", "LOCALDOCS_DIMS"):
+        monkeypatch.delenv(k, raising=False)
+
+
 def _free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))

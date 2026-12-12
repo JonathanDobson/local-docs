@@ -75,10 +75,11 @@ def ensure_loaded(c: MilvusClient, name: str) -> None:
         c.load_collection(name)
 
 
-def create_collection(c: MilvusClient, name: str, dim: int) -> None:
+def create_collection(c: MilvusClient, name: str, dim: int, *, partition_key: bool = True,
+                      dense_index: str = "HNSW") -> None:
     schema = c.create_schema(auto_id=False)
     schema.add_field("id", DataType.VARCHAR, is_primary=True, max_length=32)
-    schema.add_field("library", DataType.VARCHAR, max_length=64, is_partition_key=True)
+    schema.add_field("library", DataType.VARCHAR, max_length=64, is_partition_key=partition_key)
     schema.add_field("version", DataType.VARCHAR, max_length=32)
     schema.add_field("path", DataType.VARCHAR, max_length=512)
     schema.add_field("file_hash", DataType.VARCHAR, max_length=40)
@@ -96,7 +97,7 @@ def create_collection(c: MilvusClient, name: str, dim: int) -> None:
     schema.add_function(Function(name="bm25", input_field_names=["lexical"], output_field_names=["sparse"],
                                  function_type=FunctionType.BM25))
     ip = c.prepare_index_params()
-    ip.add_index("dense", index_type="HNSW", metric_type="COSINE", params={"M": 16, "efConstruction": 200})
+    ip.add_index("dense", index_type=dense_index, metric_type="COSINE", params={"M": 16, "efConstruction": 200})
     ip.add_index("sparse", index_type="SPARSE_INVERTED_INDEX", metric_type="BM25",
                  params={"bm25_k1": 1.2, "bm25_b": 0.75})
     ip.add_index("path", index_type="INVERTED")
