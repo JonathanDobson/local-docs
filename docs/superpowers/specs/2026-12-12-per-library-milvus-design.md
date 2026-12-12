@@ -117,8 +117,9 @@ is left untouched.
 `store.search()` takes a library (MVP: exactly one). In per-library layout it gets that
 library's client (starting the server if needed), touches `last_used`, and runs today's
 search code unchanged: the same two searches, fusion, weights, duplicate collapsing and
-labels. The `library ==` filter is dropped (the collection holds only that library); the
-version and doc-type filters stay.
+labels. The `library ==` filter is kept, although the collection holds only that library:
+it costs little and guards against a copy that ever held other rows. The version and
+doc-type filters stay too.
 
 ### Web GUI
 

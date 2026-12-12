@@ -74,9 +74,9 @@ state), `meta.json`, `start.lock` (held while a server starts), and the logs
 starts `milvus-lite server` on `127.0.0.1` as its child, loads the collection, writes
 `server.json`, and checks `last_used` every 30 s; after `idle_minutes` it stops the child
 and exits. Clients start it on demand (two clients asking at once start one server;
-start timeout 120 s). Servers must be stopped with SIGINT: SIGTERM can truncate Milvus
-Lite's index files, so `search down` (which stops the shared server and every library
-server) uses SIGINT.
+start timeout 120 s). Milvus Lite must be stopped with SIGINT: SIGTERM can truncate its
+index files. `search down` stops each library server by signalling its supervisor, which
+stops its Milvus Lite with SIGINT; the shared server is stopped with SIGINT directly.
 
 **Searching.** The library must be named: `-l <slug>` on the CLI, `library` in the MCP tool
 (without it `docs_search` replies "Name a library: call docs_list and pass its slug as
