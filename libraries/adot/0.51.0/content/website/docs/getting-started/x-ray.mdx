@@ -1,0 +1,23 @@
+---
+title: 'Getting Started with the AWS X-Ray Exporter in the Collector'
+description:
+    This page is deprecated. It described how to send traces from the ADOT Collector with the AWS X-Ray exporter (awsxray). Send traces to the CloudWatch OTLP traces endpoint instead, with Transaction Search enabled.
+path: '/docs/getting-started/x-ray'
+---
+
+import WarningBox from "components/WarningBox/WarningBox.jsx"
+
+<WarningBox
+  warningText="This page is deprecated and is no longer maintained."
+  buttonText="View current documentation →"
+  hyperlink="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLPSimplesetup.html"
+/>
+
+This page is deprecated. It described how to send traces from the ADOT Collector with the AWS X-Ray exporter (awsxray). Send traces to the CloudWatch OTLP traces endpoint (`https://xray.<region>.amazonaws.com/v1/traces`) instead, using the `otlp_http` exporter with SigV4 authentication. The OTLP traces endpoint requires Transaction Search, and accepts W3C trace IDs, so you don't need the X-Ray ID generator.
+
+## Use these resources instead
+
+- [Sending OpenTelemetry data to CloudWatch OTLP endpoints](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLPSimplesetup.html)
+- [CloudWatch OTLP endpoints](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLPEndpoint.html)
+- [Transaction Search](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Transaction-Search.html)
+- [Migrating from X-Ray instrumentation to OpenTelemetry](https://docs.aws.amazon.com/xray/latest/devguide/xray-sdk-migration.html)

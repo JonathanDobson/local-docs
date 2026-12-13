@@ -104,7 +104,8 @@ until it prints `OK`.
 **Skill** — A folder with a `SKILL.md` file of instructions that Claude Code loads
 when a request matches the skill's description. This project has two: `docs-library`
 (look things up) and `docs-library-ingest` (add docs). They are not named
-`local-docs`, which is the separate weekly-synced mirror skill. They live in `skills/` and
+`local-docs`, which is the separate weekly-synced mirror skill (installed on some
+machines only; where it's missing, `docs-library` is the default way to look docs up). They live in `skills/` and
 are linked into `~/.claude/skills` by `tools/install-skills.sh` so they work in
 every project.
 
@@ -151,6 +152,14 @@ every page next to the web page (`https://docs.docker.com/engine/install/ubuntu.
 The site renders it with its own build, so shared snippets, tabs and generated
 reference pages arrive already assembled. `tools/fetch_md_pages.py` fetches every
 page listed in the site's sitemap this way. Used for the Docker docs set.
+Hugo sites such as opentelemetry.io serve it at `<page>/index.md` instead; pass
+`--md-style index`. Used for the OpenTelemetry JS and Collector sets.
+
+**Embedded OpenAPI** — Some docs sites publish no standalone spec file and instead
+put a small OpenAPI document, covering just that one operation, at the bottom of
+each API reference page (sites built with the ReadMe docs platform do this, such
+as docs.paymongo.com). `tools/embedded_openapi2md.py` turns each one into a table
+of the page's request fields, keeping the JSON underneath. Used for the PayMongo set.
 
 **Snapshot (of an unversioned site)** — Some docs sites, like docs.docker.com,
 always show the current release and keep no older versions. A docs set taken from
@@ -205,6 +214,54 @@ operation, its inputs, outputs, errors and documentation) in AWS's Smithy format
 stored as JSON. The AWS SDKs are generated from these models, and so is the API
 reference text on docs.aws.amazon.com. `tools/smithy2md.py` turns one into one
 Markdown page per operation; used for the AWS SDK for JavaScript v3 docs set.
+
+**Chrome DevTools Protocol (CDP)** — The message format programs use to
+remote-control Chrome or Chromium: start the browser with
+`--remote-debugging-port`, connect over a WebSocket, then send commands such as
+`Page.navigate` and receive events such as `Page.loadEventFired`. Puppeteer,
+ChromeDriver and Chrome DevTools itself are built on it. It is grouped into
+*domains* (a set of related features, e.g. `Network`), each with commands,
+events and data types. Two docs sets cover it: `chrome` has the protocol of one
+Chrome release, one page per domain in
+[libraries/chrome/158/api/cdp](libraries/chrome/158/api/cdp/README.md);
+`chrome-devtools-protocol` has the latest development ("tip-of-tree") protocol
+and its changelog.
+
+**Protocol JSON (Chrome DevTools Protocol)** — The machine-readable definition of
+the Chrome DevTools Protocol (CDP), the message format tools such as Puppeteer use
+to remote-control Chrome. It lists every *domain* (a group of related features,
+e.g. `Network`), and in each one the commands you can send, the events Chrome sends
+back, and the data types both use. Published as `browser_protocol.json` and
+`js_protocol.json`; `tools/cdp2md.py` turns each into one Markdown page per domain.
+Used for the `chrome-devtools-protocol` docs set.
+
+**PDL (protocol definition language)** — The indented plain-text format the
+Chromium and V8 source code use to define the Chrome DevTools Protocol: every
+domain, command, event, parameter and type, with a comment describing each.
+It is the source the protocol JSON and documentation are generated from, and,
+unlike the JSON, it is available at every Chrome release tag.
+Stored unchanged in `api/pdl/` of the `chrome` docs set; `tools/pdl2md.py`
+turns it into one Markdown page per domain.
+
+**Command-line switch (Chrome)** — An option given when starting the browser,
+written `--name` or `--name=value` (e.g. `--headless`, `--user-data-dir=/tmp/p`).
+Chrome publishes no official list of them; each is defined in the Chromium
+source as a named constant with a comment, in files ending `_switches.h` or
+`_switches.cc`. `tools/switches2md.py` turns those files into reference pages;
+see [ALL-SWITCHES.md](libraries/chrome/158/content/01-command-line-switches/ALL-SWITCHES.md).
+
+**Form-encoded body** — A way of sending request parameters as `key=value` pairs
+joined by `&`, the same format an HTML form submits
+(`application/x-www-form-urlencoded`). Stripe's API takes its parameters this way,
+writing nested fields as `items[0][price]=...`. `tools/stripe_openapi2md.py`
+shows them as `items[].price`. The generic `openapi2md.py` lists the top-level
+fields of a form body (Twilio's `To`, `From`, `Body`) but not Stripe's nested
+ones, which is why Stripe gets its own converter.
+
+**API version (dated)** — Some APIs, Stripe's among them, are versioned by release
+date (`2023-10-16`) rather than by number, and each client chooses the version it
+talks to. The `stripe-api` docs set is filed under the API version, not a package
+version, because that date decides which fields a response contains.
 
 **Schema / model** — The described shape of a piece of data (which fields, what
 types). Listed in `api/schemas.md`.
@@ -386,6 +443,27 @@ using the partition key. Agents should scope when they know the library.
 (`python -m search up`), which the indexer and every MCP server connect to,
 since only one process may open the data folder. Listens on
 `127.0.0.1:19541`.
+
+**Layout** — How the index is split across Milvus Lite servers, set by `layout` in
+`search/settings.json`: `shared` (one server and collection for every library, the
+default) or `per-library` (one server per library). `LOCALDOCS_LAYOUT` overrides it.
+
+**Library server** — In the per-library layout, the Milvus Lite process that holds one
+library's index (`.search/libs/<slug>/milvus/`). Started on demand by the first search
+or index run that needs it, on a port in 19600–19699 on `127.0.0.1`, and stopped when
+idle. Costs memory only while it runs.
+
+**Supervisor** — The small process (`python -m search lib-server <slug>`) that starts a
+library server, records it in `server.json`, and stops it when it has been idle too long.
+
+**Split** — `python -m search split [slug]`: copying each library's rows out of the shared
+collection into its own library server's collection, without re-embedding.
+
+**Idle shutdown** — A library server stopping itself after `idle_minutes` (15) without a
+search; its memory is returned to the machine and the next search starts it again.
+
+**Eviction** — Stopping the least recently used library server to make room when
+`max_servers` (3) are already running and another library is needed.
 
 **gRPC** — The network protocol pymilvus uses to talk to Milvus. It prints
 harmless "too_many_pings" warnings against Milvus Lite; the tools silence them

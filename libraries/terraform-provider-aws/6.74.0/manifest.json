@@ -1,0 +1,43 @@
+{
+  "name": "Terraform AWS Provider",
+  "slug": "terraform-provider-aws",
+  "version": "6.74.0",
+  "requested": "Terraform AWS provider 6.74.0, the version UltraVisit locks after #2061 step 1 (~> 6.58)",
+  "kind": "tool",
+  "summary": "HashiCorp's Terraform AWS provider 6.74.0: every resource (aws_*) and data source with arguments, attributes, import syntax and examples; list resources, actions, ephemeral resources, provider functions; guides incl. the version 6 upgrade and enhanced region support; 6.x changelog.",
+  "homepage": "https://registry.terraform.io/providers/hashicorp/aws/6.74.0",
+  "docs_url": "https://registry.terraform.io/providers/hashicorp/aws/6.74.0/docs",
+  "license": "MPL-2.0",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/hashicorp/terraform-provider-aws.git",
+      "ref": "v6.74.0",
+      "path": "website/docs/{r,d,actions,list-resources,ephemeral-resources,functions,guides}, website/docs/index.html.markdown",
+      "commit": "37a03ed2ae866e067de31f8288c039ab53e132f1",
+      "dest": "content",
+      "license": "MPL-2.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.74.0/CHANGELOG.md",
+      "ref": "v6.74.0",
+      "dest": "content/release-notes",
+      "license": "MPL-2.0"
+    }
+  ],
+  "ingested_at": "2026-12-03",
+  "coverage": "All provider docs at tag v6.74.0 (2026-11-23), the newest release: 1,765 resource pages (content/r), 686 data sources (content/d), 286 list resources, 12 actions, 11 ephemeral resources, 4 provider functions, 11 guides (provider configuration, enhanced region support, resource tagging, tag policy compliance, custom endpoints, version 2-6 upgrade guides), the provider index page, and the 6.0.0-6.74.0 changelog.",
+  "gaps": [
+    "Which Lambda runtimes a version accepts isn't in these docs: r/lambda_function links to the AWS runtime list, and the provider validates against the AWS SDK for Go's runtime enum (go.mod at the tag). The changelog names nodejs24.x (6.21.0) but never nodejs26.x, which 6.58.0 and later accept through that enum.",
+    "CDKTF translations are not included (the provider removed them in 6.42.0).",
+    "The 5.x changelog is in the 5.100.0 set, not here."
+  ],
+  "notes": "Resolved with `git ls-remote --tags`: newest tag v6.74.0. Docs are Markdown with Registry front matter (subcategory, page_title); kept unchanged. The `{{ }}` occurrences (5 files) are literal content such as Image Builder and SES template syntax, not build placeholders.",
+  "stats": {
+    "files": 2777,
+    "doc_files": 2777,
+    "spec_files": 0,
+    "megabytes": 13.25
+  }
+}

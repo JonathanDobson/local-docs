@@ -1,0 +1,179 @@
+---
+title: Configure Blink for automatic user provisioning with Microsoft Entra ID
+description: Learn how to configure Microsoft Entra ID to automatically provision and de-provision user accounts to Blink.
+
+ms.topic: how-to
+ms.date: 05/26/2026
+
+# Customer intent: As an IT administrator, I want to learn how to automatically provision and deprovision user accounts from Microsoft Entra ID to Blink so that I can streamline the user management process and ensure that users have the appropriate access to Blink.
+--- 
+
+# Configure Blink for automatic user provisioning with Microsoft Entra ID
+
+The objective of this article is to demonstrate the steps to be performed in Blink and Microsoft Entra ID to configure Microsoft Entra ID to automatically provision and de-provision users to Blink.
+
+> [!NOTE]
+> This article describes a connector built on top of the Microsoft Entra user Provisioning Service. For important details on what this service does, how it works, and frequently asked questions, see [Automate user provisioning and deprovisioning to SaaS applications with Microsoft Entra ID](~/identity/app-provisioning/user-provisioning.md).
+>
+
+Blink is available in the following [national cloud deployments](/graph/deployments).
+
+---
+ms.date: 05/26/2026
+ms.topic: include
+# Purpose:
+# This is used to include the national cloud deployments availability table
+# for SaaS apps that are available in the Global service and US Government clouds.
+--- 
+
+| Global service | US Government | China operated by 21Vianet |
+|:---:|:---:|:---:|
+| :white_check_mark: | :white_check_mark: |  |
+
+## Capabilities supported
+
+> [!div class="checklist"]
+> * Create users in Blink.
+> * Remove users in Blink when they don't require access anymore.
+> * Keep user attributes synchronized between Microsoft Entra ID and Blink.
+> * [Single sign-on](blink-tutorial.md) to Blink (recommended).
+> * Long lived bearer token authentication supported.
+
+## Prerequisites
+
+The scenario outlined in this article assumes that you already have the following prerequisites:
+
+---
+ms.date: 02/24/2025
+ms.topic: include
+# Purpose:
+# This is used to include the content for prerequisites in SaaS apps articles
+--- 
+
+- A Microsoft Entra user account with an active subscription. If you don't already have one, you can [Create an account for free](https://azure.microsoft.com/pricing/purchase-options/azure-account?cid=msft_learn).
+- One of the following roles: 
+    - [Application Administrator](/entra/identity/role-based-access-control/permissions-reference#application-administrator)
+    - [Cloud Application Administrator](/entra/identity/role-based-access-control/permissions-reference#cloud-application-administrator)
+    - [Application Owner](/entra/fundamentals/users-default-permissions#owned-enterprise-applications).
+* [A Blink tenant](https://joinblink.com/pricing)
+* A user account in Blink with Admin permissions.
+
+## Assigning users to Blink
+
+Microsoft Entra ID uses a concept called *assignments* to determine which users should receive access to selected apps. In the context of automatic user provisioning, only the users and/or group members that have been assigned to an application in Microsoft Entra ID are synchronized.
+
+Before configuring and enabling automatic user provisioning, you should decide which users and/or group members in Microsoft Entra ID need access to Blink. Once decided, you can assign these users and/or groups to Blink by following the instructions here:
+* [Assign a user or group to an enterprise app](~/identity/enterprise-apps/assign-user-or-group-access-portal.md)
+
+## Important tips for assigning users to Blink
+
+* It's recommended that a single Microsoft Entra user is assigned to Blink to test the automatic user provisioning configuration. Additional users and/or groups may be assigned later.
+
+* When assigning a user to Blink, you must select any valid application-specific role (if available) in the assignment dialog. Users with the **Default Access** role are excluded from provisioning.
+
+## Setup Blink for provisioning
+
+1. Log a [Support Case](https://support.joinblink.com) or email **Blink support** at support@joinblink.com to request a SCIM token.
+
+2.	Copy the **SCIM Authentication Token**. This value is entered in the Secret Token field in the Provisioning tab of your Blink application.
+
+## Add Blink from the gallery
+
+Before configuring Blink for automatic user provisioning with Microsoft Entra ID, you need to add Blink from the Microsoft Entra application gallery to your list of managed SaaS applications.
+
+**To add Blink from the Microsoft Entra application gallery, perform the following steps:**
+
+1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) as at least a [Cloud Application Administrator](~/identity/role-based-access-control/permissions-reference.md#cloud-application-administrator).
+1. Browse to **Entra ID** > **Enterprise apps** > **New application**.
+1. In the **Add from the gallery** section, type **Blink**, select **Blink** in the search box.
+1. Select **Blink** from results panel and then add the app. Wait a few seconds while the app is added to your tenant.
+	![Blink in the results list](common/search-new-app.png)
+
+## Configuring automatic user provisioning to Blink 
+
+This section guides you through the steps to configure the Microsoft Entra provisioning service to create, update, and disable users in Blink based on user and/or group assignments in Microsoft Entra ID.
+
+> [!TIP]
+> You may also choose to enable SAML-based single sign-on for Blink, following the instructions provided in the [Blink Single sign-on  article](./blink-tutorial.md). Single sign-on can be configured independently of automatic user provisioning, though these two features complement each other
+
+<a name='to-configure-automatic-user-provisioning-for-blink-in-azure-ad'></a>
+
+### To configure automatic user provisioning for Blink in Microsoft Entra ID:
+
+1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) as at least a [Cloud Application Administrator](~/identity/role-based-access-control/permissions-reference.md#cloud-application-administrator).
+1. Browse to **Entra ID** > **Enterprise apps**
+
+	![Enterprise applications blade](common/enterprise-applications.png)
+
+1. In the applications list, select **Blink**.
+
+	![The Blink link in the Applications list](common/all-applications.png)
+
+3. Select the **Provisioning** tab.
+
+	![Screenshot of the Manage options with the Provisioning option called out.](common/provisioning.png)
+
+1. Set **+ New configuration**.
+
+	![Screenshot of Provisioning tab automatic.](common/application-provisioning.png)
+
+1. In the **Tenant URL** field, input your Blink Tenant URL and Secret Token. Select **Test Connection** to ensure Microsoft Entra ID can connect to Blink. If the connection fails, ensure your Blink account has the required admin permissions and try again.
+
+   ![Screenshot of Provisioning test connection.](common/provisioning-test-connection.png)
+
+1. Select **Create** to create your configuration.	
+
+1. Select **Properties** in the **Overview** page. 
+
+1. Select the pencil to edit the properties. Enable notification emails and provide an email to receive quarantine emails. Enable accidental deletions prevention. Select **Apply** to save the changes.
+
+   ![Screenshot of Provisioning properties.](common/provisioning-properties.png)
+
+1. Select **Attribute Mapping** in the left panel and select **users**.
+
+9. Review the user attributes that are synchronized from Microsoft Entra ID to Blink in the **Attribute Mapping** section. The attributes selected as **Matching** properties are used to match the user accounts in Blink for update operations. Select the **Save** button to commit any changes.
+
+   |Attribute|Type|Supported for filtering|
+   |---|---|---|
+   |userName|String|&check;|
+   |active|Boolean||
+   |title|String||
+   |emails[type eq "work"].value|String||
+   |name.givenName|String||
+   |name.familyName|String||
+   |phoneNumbers[type eq "work"].value|String||
+   |phoneNumbers[type eq "mobile"].value|String||
+   |externalId|String||
+   |urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department|String||
+   |urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:employeeNumber|String||
+   |urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager|Reference||
+   |urn:ietf:params:scim:schemas:extension:blink:2.0:User:company|String||
+   |urn:ietf:params:scim:schemas:extension:blink:2.0:User:description|String||
+   |urn:ietf:params:scim:schemas:extension:blink:2.0:User:location|String||
+
+1. To configure scoping filters, refer to the following instructions provided in the [Scoping filter article](~/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts.md).
+
+1. Use [on-demand provisioning](~/identity/app-provisioning/provision-on-demand.md) to validate sync with a small number of users before deploying more broadly in your organization.  
+
+1. When you're ready to provision, select **Start Provisioning** from the **Overview** page.
+
+## Step 6: Monitor your deployment
+Once you've configured provisioning, use the following resources to monitor your deployment:
+
+* Use the [provisioning logs](~/identity/monitoring-health/concept-provisioning-logs.md) to determine which users have been provisioned successfully or unsuccessfully
+* Check the [progress bar](~/identity/app-provisioning/application-provisioning-when-will-provisioning-finish-specific-user.md) to see the status of the provisioning cycle and how close it's to completion
+* If the provisioning configuration seems to be in an unhealthy state, the application will go into quarantine. Learn more about quarantine states [here](~/identity/app-provisioning/application-provisioning-quarantine-status.md).  
+
+
+## Change log
+
+* 01/14/2021 - Custom extension attributes **company**, **description**, and **location** have been added.
+
+## Additional resources
+
+* [Managing user account provisioning for Enterprise Apps](~/identity/app-provisioning/configure-automatic-user-provisioning-portal.md)
+* [What is application access and single sign-on with Microsoft Entra ID?](~/identity/enterprise-apps/what-is-single-sign-on.md)
+
+## Related content
+
+* [Learn how to review logs and get reports on provisioning activity](~/identity/app-provisioning/check-status-user-account-provisioning.md)

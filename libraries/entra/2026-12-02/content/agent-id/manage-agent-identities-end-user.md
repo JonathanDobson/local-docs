@@ -1,0 +1,65 @@
+---
+title: Manage agents in end user experience
+description: Learn how to manage agent identities in the end user experience within Microsoft Entra. View, control, and take action on agents you own or sponsor with ease.
+ms.custom: entra-id-governance
+ms.topic: how-to
+ms.date: 11/06/2026
+ai-usage: ai-assisted
+
+#CustomerIntent: As an agent identity owner, I want to manage the agents I own so that I can control their access and functionality.
+---
+
+# Manage Agents in end user experience
+
+The Manage Agents feature in Microsoft Entra lets you view and control, [agent identities you own or sponsor](agent-owners-sponsors-managers.md). [Agents identities](what-are-agent-identities.md) are special identities, such as bots or automated processes, that act on behalf of users or teams. With the manage agents feature, you can easily see which agents you’re responsible for, review their details, and take action to enable, disable, or request access for them.
+
+> [!NOTE]
+> This article is for agent identity owners and sponsors. The **Manage agents** menu only appears for users who own or sponsor at least one agent identity. For tenant-wide management by administrators, see [Manage agent identities in your organization](manage-agent-identities-admin.md).
+
+## Manage agents as an agent identity owner or sponsor
+
+1.	Sign in to the [My Account end user portal](https://myaccount.microsoft.com/) as either an owner or sponsor of at least one agent identity.
+
+1.	If you haven’t opted in to the new homepage yet, select **Use new version** in the banner.
+    > [!NOTE]
+    > If you’re already using the new homepage, the banner still appears with the message "You’re using the new version of the account homepage" and a **Use previous version** button.
+   
+1.	In the left menu, select **Manage agents**.
+    > [!NOTE]
+    > This menu item will only appear if you're an owner or sponsor of at least one agent identity.
+
+1.	Choose either the **Agents you sponsor** or **Agents you own** tab to view your agents.
+    :::image type="content" source="media/manage-agent/manage-agents-list.png" alt-text="Screenshot of the managed agents page in the My Account portal.":::
+
+1.	Select an agent to view details about it.
+    :::image type="content" source="media/manage-agent/manage-agent-view.png" alt-text="Screenshot of the manage agent view.":::
+
+## Enable or disable an agent
+
+1. To disable an agent, select it from the list and choose **Disable agent**. This blocks users from being able to access it and prevents it from being issued tokens. This has the same effect as disabling the agent from the admin center.
+
+    > [!NOTE]
+    > Sponsors can't re-enable agents. Ask an owner or administrator to re-enable an agent that a sponsor disabled.
+
+1. To re-enable an agent, an owner or administrator selects the disabled agent and chooses **Enable agent**. This allows users to access the agent and allows it to be issued tokens.
+
+## Request an access package on behalf of an agent identity
+
+As the owner or sponsor of an agent identity, you can request an access package for that agent identity by doing the following steps:
+
+1. Sign in to the My Access portal at [https://myaccess.microsoft.com](https://myaccess.microsoft.com).
+
+1. On the My Access Portal page, select **Access packages**.
+
+1. On the Access packages page, locate the access package you want to request for an agent identity to have, and select **Request**.
+
+1. On the Request pane under **Request details**, select **Requesting for Sponsored agent** or **Requesting for Owned agent**.
+
+1. Select the agent identity and then select **Continue**.
+
+## Next steps
+
+- [Manage agent identities in your organization](manage-agent-identities-admin.md) - Full agent management overview including roles, security, and governance.
+- [View and filter agent identities in your tenant](agent-lists.md) - For organization-wide agent viewing, filtering, and search.
+- If an agent needs other access packages, [Request an access package on behalf of an agent identity](../id-governance/entitlement-management-request-behalf.md#scenarios-for-requesting-on-behalf-of-agent-identities)
+- [Governing Agent Identities](/entra/id-governance/agent-id-governance-overview) - Understand sponsor responsibilities and access package governance.

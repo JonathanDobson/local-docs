@@ -18,7 +18,9 @@ from search import config  # noqa: E402
 INSTRUCTIONS = """Offline, versioned copies of official documentation for libraries, packages,
 products and APIs (catalogue: docs_list). Use docs_search before answering from memory
 whenever a task depends on the exact behaviour, configuration or API of a tool in the
-catalogue. Pass `library` (and `version` when the project pins one) to narrow results.
+catalogue. Always pass `library` (and `version` when the project pins one) to narrow results.
+The first search in a library can take a few seconds while its index loads (entra, the
+largest, about 7 s).
 Read around a hit with docs_read before relying on it, and cite the file path and the
 `<ref> @<commit>` shown with it. Each hit is labelled strong / related / weak by how close
 it is in meaning; a weak top hit means "no confident match". A miss is not proof the docs
@@ -32,9 +34,8 @@ _state: dict = {}
 def _deps():
     if not _state:
         from search.embed import Embedder
-        from search.store import client
         s = config.load()
-        _state.update(s=s, emb=Embedder(s), client=client(s))
+        _state.update(s=s, emb=Embedder(s))
     return _state
 
 
@@ -61,19 +62,36 @@ def docs_search(query: str, library: str | None = None, version: str | None = No
     Results show each hit's file, line range and upstream commit, a confidence label, any
     other files with the same text ("same text also in"), and where a long hit was cut.
     """
-    from search.store import search
+    from search import store
     d = _deps()
+    s = d["s"]
+    if s.layout == "per-library":
+        if not library:
+            return str(store.LibraryRequired())
+        # Checked before anything starts a server: a misspelt or path-like slug must not reach libserver.
+        from search.indexer import docs_sets
+        if library not in {p.parent.name for p in docs_sets()}:
+            return f"Unknown library `{library}`. Call docs_list and pass one of its slugs as `library`."
     limit = max(1, min(int(limit), 25))
     if mode not in ("hybrid", "dense", "bm25"):
         mode = "hybrid"
-    vec = None if mode == "bm25" else d["emb"].query(query)
     if doc_type not in (None, "", "guide", "api", "release-notes"):
         return 'doc_type must be "guide", "api" or "release-notes".'
-    hits = search(d["client"], d["s"], vec, query, mode=mode, library=library, version=version,
-                  doc_type=doc_type or None, limit=limit)
+    vec = None if mode == "bm25" else d["emb"].query(query)
+    try:
+        hits, loaded = store.with_library(
+            s, library, lambda c: store.search(c, s, vec, query, mode=mode, library=library, version=version,
+                                               doc_type=doc_type or None, limit=limit))
+    except (SystemExit, store.LibraryRequired) as e:
+        # libserver reports start failures (no data, timeout, no free port) as SystemExit. This tool runs
+        # on a worker thread and the MCP SDK catches only Exception, so it would end the whole server.
+        return str(e)
     from search.present import for_agent
     scope = f" in {library}{' ' + version if version else ''}" if library else ""
-    return for_agent(hits, d["s"], query, scope)
+    out = for_agent(hits, s, query, scope)
+    if loaded is not None:
+        out += f"\n(loaded {library} in {loaded:.1f} s)"
+    return out
 
 
 @server.tool()

@@ -1,0 +1,193 @@
+---
+title: Configure Zscaler One for automatic user provisioning with Microsoft Entra ID
+description: Learn how to configure Microsoft Entra ID to automatically provision and deprovision user accounts to Zscaler One.
+ms.topic: how-to
+ms.date: 06/11/2026
+ms.custom: sfi-image-nochange
+# Customer intent: As an IT administrator, I want to learn how to automatically provision and deprovision user accounts from Microsoft Entra ID to Zscaler One so that I can streamline the user management process and ensure that users have the appropriate access to Zscaler One.
+---
+
+# Configure Zscaler One for automatic user provisioning with Microsoft Entra ID
+
+This article demonstrates the steps to perform in Zscaler One and Microsoft Entra ID to configure Microsoft Entra ID to automatically provision and deprovision users and groups to Zscaler One.
+
+> [!NOTE]
+> This article describes a connector that's built on top of the Microsoft Entra user provisioning service. For information on what this service does, how it works, and frequently asked questions, see [Automate user provisioning and deprovisioning to software-as-a-service (SaaS) applications with Microsoft Entra ID](~/identity/app-provisioning/user-provisioning.md).
+
+
+Zscaler One is available in the following [national cloud deployments](/graph/deployments).
+
+---
+ms.date: 05/26/2026
+ms.topic: include
+# Purpose:
+# This is used to include the national cloud deployments availability table
+# for SaaS apps that are available in the Global service and China operated by 21Vianet clouds.
+--- 
+
+| Global service | US Government | China operated by 21Vianet |
+|:---:|:---:|:---:|
+| :white_check_mark: |  | :white_check_mark: |
+
+## Prerequisites
+
+The scenario outlined in this article assumes that you have:
+
+---
+ms.date: 02/24/2025
+ms.topic: include
+# Purpose:
+# This is used to include the content for prerequisites in SaaS apps articles
+--- 
+
+- A Microsoft Entra user account with an active subscription. If you don't already have one, you can [Create an account for free](https://azure.microsoft.com/pricing/purchase-options/azure-account?cid=msft_learn).
+- One of the following roles: 
+    - [Application Administrator](/entra/identity/role-based-access-control/permissions-reference#application-administrator)
+    - [Cloud Application Administrator](/entra/identity/role-based-access-control/permissions-reference#cloud-application-administrator)
+    - [Application Owner](/entra/fundamentals/users-default-permissions#owned-enterprise-applications)..
+* A Zscaler One tenant.
+* A user account in Zscaler One with admin permissions.
+
+> [!NOTE]
+> The Microsoft Entra provisioning integration relies on the Zscaler One SCIM API. This API is available to Zscaler One developers for accounts with the Enterprise package.
+
+## Step 1: Add Zscaler One from the Azure Marketplace
+
+Before you configure Zscaler One for automatic user provisioning with Microsoft Entra ID, add Zscaler One from the Azure Marketplace to your list of managed SaaS applications.
+
+To add Zscaler One from the Marketplace, follow these steps.
+
+1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) as at least a [Cloud Application Administrator](~/identity/role-based-access-control/permissions-reference.md#cloud-application-administrator).
+1. Browse to **Entra ID** > **Enterprise apps** > **New application**.
+1. In the **Add from the gallery** section, type **Zscaler One** and select **Zscaler One** from the result panel. To add the application, select **Add**.
+
+	![Screenshot of Zscaler One in the results list.](common/search-new-app.png)
+
+## Step 2: Assign users to Zscaler One
+
+Microsoft Entra ID uses a concept called *assignments* to determine which users should receive access to selected apps. In the context of automatic user provisioning, only the users or groups that were assigned to an application in Microsoft Entra ID are synchronized.
+
+Before you configure and enable automatic user provisioning, decide which users or groups in Microsoft Entra ID need access to Zscaler One. To assign these users or groups to Zscaler One, follow the instructions in [Assign a user or group to an enterprise app](~/identity/enterprise-apps/assign-user-or-group-access-portal.md).
+
+### Important tips for assigning users to Zscaler One
+
+* We recommend that you assign a single Microsoft Entra user to Zscaler One to test the automatic user provisioning configuration. You can assign additional users or groups later.
+
+* When you assign a user to Zscaler One, select any valid application-specific role, if available, in the assignment dialog box. Users with the **Default Access** role are excluded from provisioning.
+
+## Step 3: Configure automatic user provisioning to Zscaler One
+
+This section guides you through the steps to configure the Microsoft Entra provisioning service. Use it to create, update, and disable users or groups in Zscaler One based on user or group assignments in Microsoft Entra ID.
+
+> [!TIP]
+> You also can enable SAML-based single sign-on for Zscaler One. Follow the instructions in the [Zscaler One single sign-on  article](zscaler-One-tutorial.md). Single sign-on can be configured independently of automatic user provisioning, although these two features complement each other.
+
+> [!NOTE]
+> When users and groups are provisioned or de-provisioned we recommend to periodically restart provisioning to ensure that group memberships are properly updated. Doing a restart will force our service to re-evaluate all the groups and update the memberships.  
+
+<a name='configure-automatic-user-provisioning-for-zscaler-one-in-azure-ad'></a>
+
+### Configure automatic user provisioning for Zscaler One in Microsoft Entra ID
+
+1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) as at least a [Cloud Application Administrator](~/identity/role-based-access-control/permissions-reference.md#cloud-application-administrator).
+1. Browse to **Entra ID** > **Enterprise apps** > **Zscaler One**.
+
+	![Screenshot of Enterprise applications blade.](common/enterprise-applications.png)
+
+1. In the applications list, select **Zscaler One**.
+
+	![Screenshot of The Zscaler One link in the applications list.](common/all-applications.png)
+
+1. Select the **Provisioning** tab.
+
+	![Screenshot ofZscaler One Provisioning.](./media/zscaler-one-provisioning-tutorial/provisioning-tab.png)
+
+1. Select **+ New configuration**.
+
+	![Screenshot of new configuration.](common/application-provisioning.png)
+
+1. Under the **Admin Credentials** section, enter the **Tenant URL** and **Secret Token** of your Zscaler Beta account as described later in this article.
+
+1. To obtain the tenant URL and secret token, go to **Administration** > **Authentication Settings** in the Zscaler One portal UI. Under **Authentication Type**, select **SAML**.
+
+	![Screenshot of Zscaler One Authentication Settings.](./media/zscaler-one-provisioning-tutorial/secret-token-1.png)
+
+1. Select **Configure SAML** to open the **Configure SAML** options.
+
+	![Screenshot of Zscaler One Configure SAML.](./media/zscaler-one-provisioning-tutorial/secret-token-2.png)
+
+1. Select **Enable SCIM-Based Provisioning** to get the settings in **Base URL** and **Bearer Token**. Then save the settings. Copy the **Base URL** setting to **Tenant URL**. Copy the **Bearer Token** setting to **Secret Token**.
+
+7. After you fill in the boxes shown in Step 5, select **Test Connection** to make sure that Microsoft Entra ID can connect to Zscaler One. If the connection fails, make sure your Zscaler One account has admin permissions and try again.
+
+	![Screenshot of Zscaler One Test Connection.](common/provisioning-testconnection-tenanturltoken.png)
+
+1. Select **Create** to create your configuration.
+
+1. Select **Properties** on the **Overview** page.
+
+1. Select the **Edit** icon to edit the properties. Enable notification emails and provide an email to receive quarantine notifications. Enable **Accidental deletions prevention**. Select **Apply** to save the changes.
+
+   ![Screenshot of Provisioning properties.](common/provisioning-properties.png)
+
+1. Select **Attribute Mapping** in the left panel and select **users**.
+
+1. Review the user attributes that are synchronized from Microsoft Entra ID to Zscaler One in the **Attribute Mappings** section. The attributes selected as **Matching** properties are used to match the user accounts in Zscaler One for update operations. To save any changes, select **Save**.
+
+  	 |Attribute|Type|Supported for filtering|Required by Zscaler One|
+  	 |---|---|---|---|
+  	 |userName|String|&check;|&check;
+     |active|Boolean||&check;
+     |displayName|String||&check;
+     |externalId|String||&check;
+     |name.givenName|String||
+     |name.familyName|String||
+     |urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department|String||&check;
+
+1. Select **Groups**.
+
+1. Review the group attributes that are synchronized from Microsoft Entra ID to Zscaler One in the **Attribute Mappings** section. The attributes selected as **Matching** properties are used to match the groups in Zscaler One for update operations. To save any changes, select **Save**.
+
+    |Attribute|Type|Supported for filtering|Required by Zscaler One|
+    |---|---|---|---|
+    |displayName|String|&check;|&check;
+    |externalId|String||&check;
+    |members|Reference|
+
+1. To configure scoping filters, refer to the instructions provided in the [Scoping filter article](~/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts.md).
+
+1. Use [on-demand provisioning](~/identity/app-provisioning/provision-on-demand.md) to validate sync with a small number of users before deploying more broadly in your organization.
+
+1. When you're ready to provision, select **Start Provisioning** from the **Overview** page.
+
+## Step 4: Monitor your deployment
+
+---
+ms.date: 02/24/2025
+ms.topic: include
+# Purpose:
+# This is used to include the content for monitoring deployment of an application in SaaS apps provisioning articles
+--- 
+
+Once you configure provisioning, use the following resources to monitor your deployment:
+
+1. Use the [provisioning logs](~/identity/monitoring-health/concept-provisioning-logs.md) to determine which users are provisioned successfully or unsuccessfully
+2. Check the [progress bar](~/identity/app-provisioning/application-provisioning-when-will-provisioning-finish-specific-user.md) to see the status of the provisioning cycle and how close it's to completion
+3. If the provisioning configuration seems to be in an unhealthy state, the application goes into quarantine. Learn more about quarantine states the [application provisioning quarantine status](~/identity/app-provisioning/application-provisioning-quarantine-status.md) article.
+
+## Change Logs
+* 05/16/2022 - **Schema Discovery** feature enabled on this app.
+
+## Additional resources
+
+* [Manage user account provisioning for enterprise apps](~/identity/app-provisioning/configure-automatic-user-provisioning-portal.md)
+* [What is application access and single sign-on with Microsoft Entra ID?](~/identity/enterprise-apps/what-is-single-sign-on.md)
+
+## Related content
+
+* [Learn how to review logs and get reports on provisioning activity](~/identity/app-provisioning/check-status-user-account-provisioning.md)
+
+<!--Image references-->
+[1]: ./media/zscaler-one-provisioning-tutorial/tutorial-general-01.png
+[2]: ./media/zscaler-one-provisioning-tutorial/tutorial-general-02.png
+[3]: ./media/zscaler-one-provisioning-tutorial/tutorial-general-03.png

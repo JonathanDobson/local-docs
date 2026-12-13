@@ -10,5 +10,9 @@
   "intro_weight": 1.0,
   "dup_sim": 0.97,
   "sure_sim": 0.6,
-  "weak_sim": 0.4
+  "weak_sim": 0.4,
+  "layout": "shared",
+  "idle_minutes": 15,
+  "max_servers": 3,
+  "index_overrides": {}
 }

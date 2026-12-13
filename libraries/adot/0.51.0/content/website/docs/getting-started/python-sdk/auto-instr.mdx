@@ -1,0 +1,135 @@
+---
+title: 'Tracing and Metrics with the AWS Distro for OpenTelemetry Python Auto-Instrumentation'
+description:
+    OpenTelemetry provides different language SDKs to instrument code for collecting telemetry data in the application.
+    In this tutorial, we will introduce how to use OpenTelemetry Python SDK for traces and metrics instrumentation in the application...
+path: '/docs/getting-started/python-sdk/auto-instr'
+---
+
+import SectionSeparator from "components/MdxSectionSeparator/sectionSeparator.jsx"
+import SubSectionSeparator from "components/MdxSubSectionSeparator/subsectionSeparator.jsx"
+import TipBox from "components/TipBox/TipBox.jsx"
+
+## Introduction
+
+OpenTelemetry Python supports automatic instrumentation. It automatically produces spans with telemetry data describing the values used by the Python frameworks in your application without adding a single line of code. It is preconfigured for compatibility with AWS X-Ray and propagates the trace context across AWS services, it can also be used with any other tracing backend.
+
+In this guide, we walk through the steps needed to trace an application and produce metrics with auto-instrumentation.
+
+<SectionSeparator />
+
+## Requirements
+
+Python versions 3.10 to 3.14 are required to run an application using OpenTelemetry.
+
+A collector is not required to send traces and logs to AWS; metrics still need the CloudWatch agent or a collector. ADOT Python 0.10.0 and later can export traces and logs directly to the CloudWatch OTLP endpoints, or you can export through the CloudWatch agent or any OpenTelemetry Collector.
+
+<TipBox
+  textContent="For application performance monitoring on AWS, use CloudWatch Application Signals, which uses ADOT Python auto-instrumentation with the CloudWatch agent. To send traces and logs without running a collector, configure ADOT Python (0.10.0 or later, with botocore installed) to export directly to the CloudWatch OTLP endpoints."
+  buttonText="Export directly to CloudWatch OTLP endpoints"
+  hyperlink="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLP-UsingADOT.html"
+/>
+
+<SectionSeparator />
+
+## Installation
+
+The easiest way to download the packages needed for auto-instrumentation is using pip:
+
+```bash
+$ pip install aws-opentelemetry-distro
+```
+
+The `aws-opentelemetry-distro` package provides methods which configure the OpenTelemetry SDK with some basic defaults. These methods are used by Auto Instrumentation. The `Instrumentors` , `opentelemetry-api`, `opentelemetry-sdk`, and `opentelemetry-instrumentation` dependency packages are installed by default along with `aws-opentelemetry-distro`. And `opentelemetry-instrumentation` provides commands to detect, install, and initialize all instrumentation packages supported for your application’s dependencies. Notably, it installs the `opentelemetry-instrument` executables on your system. Check out the OpenTelemetry registry for a [full list of instrumentation packages provided by OpenTelemetry Python](https://opentelemetry.io/ecosystem/registry/?s=&component=instrumentation&language=python).
+
+## Running an Application with Auto-Instrumentation
+
+Auto-instrumentation uses the `opentelemetry-instrument` executable functions as a wrapper to automatically initialize the `Instrumentors` and start the provided application.
+
+The AWS Distro is configured using two environment variables as `OTEL_PYTHON_DISTRO="aws_distro"` and `OTEL_PYTHON_CONFIGURATOR="aws_configurator"`.
+
+Start your application using auto-instrumentation can be as simple as the following:
+
+```bash
+$ OTEL_PYTHON_DISTRO="aws_distro" \
+OTEL_PYTHON_CONFIGURATOR="aws_configurator" \
+opentelemetry-instrument python3 ./path/to/your/app.py
+```
+
+### Configuring Auto-Instrumentation
+
+**Note:** Skip this part if you are onboarding with CloudWatch Application Signals.
+
+Environment variables are the primary way in which the OpenTelemetry SDK for Python is configured. For example:
+
+* By default, `aws-opentelemetry-distro` uses the OTLP exporter and is configured to send data to an OTLP endpoint, such as the CloudWatch agent or an OpenTelemetry collector, at `http://localhost:4317` for both metrics and traces. To export directly to AWS without a collector, see [Exporting to CloudWatch OTLP endpoints with ADOT SDKs](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLP-UsingADOT.html).
+
+* If the Collector the application will connect to is running with TLS configured, the `OTEL_EXPORTER_OTLP_CERTIFICATE=/path/to/my-cert.crt` environment variable is used to provide a path to credentials to be used to establish a secure connection for the app’s exporter. The credentials at this path should be the public certificate of the collector, or one of its root certificates. If no certificate is found, the gRPC method `ssl_channel_credentials()` will attempt to “retrieve the PEM-encoded root certificates from a default location chosen by gRPC runtime” as explained in the [gRPC Python Documentation](https://grpc.github.io/grpc/python/grpc.html?highlight=ssl_channel_credentials).
+
+* The random sampling rate for creating traces can be set through the environment variables `OTEL_TRACES_SAMPLER=parentbased_traceidratio` and `OTEL_TRACES_SAMPLER_ARG=0.3` to configure a sampling rate of 30%. Sampling related configuration can be found in [opentelemetry.sdk.trace.sampling submodule public doc](https://opentelemetry-python.readthedocs.io/en/latest/sdk/trace.sampling.html).
+
+More SDK configuration can be found in upstream [opentelemetry SDK config public doc](https://opentelemetry.io/docs/languages/sdk-configuration/).
+
+### Using CloudWatch Application Signals
+
+You can use CloudWatch Application Signals to automatically instrument your applications on AWS using ADOT python auto-instrumentation so that you can monitor current application health and track long-term application performance against your business objectives. Application Signals provides you with a unified, application-centric view of your applications, services, and dependencies, and helps you monitor and triage application health.
+
+[Get started with CloudWatch Application Signals](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Application-Monitoring-Sections.html)
+
+### Using X-Ray Remote Sampling
+
+The ADOT Python Auto-Instrumentation can be configured to use [X-Ray remote sampling](https://docs.aws.amazon.com/xray/latest/devguide/xray-console-sampling.html)
+by setting the environment variable `OTEL_TRACES_SAMPLER=xray`. You will also need an agent or collector that proxies sampling requests to X-Ray, such as the
+CloudWatch agent or an [OpenTelemetry collector configured for remote sampling](/docs/getting-started/remote-sampling), to allow the application to fetch sampling configuration.
+
+You can further configure the Sampler by setting the `OTEL_TRACES_SAMPLER_ARG` environment variable. You can update the endpoint and the polling rate as follows:
+```
+OTEL_TRACES_SAMPLER_ARG=endpoint=<ENDPOINT>,polling_interval=<INTERVAL_IN_SECS>
+``` 
+
+By default the sampler sends requests to `http://localhost:2000` and has a polling rate of `300 seconds`. By setting `OTEL_TRACES_SAMPLER_ARG` 
+environment variable you can change the endpoint the sampler talks with when getting sampling configuration from AWS X-Ray Console. For example setting 
+`OTEL_TRACES_SAMPLER_ARG=endpoint=http://localhost:4000,polling_interval=60` would configure the sampler to communicate with `http://localhost:4000` and poll the sampling rules every `60 seconds`.
+
+### Using Code Attributes
+
+Code attributes is an experimental feature that automatically captures source code context information when trace data is generated. This feature enhances observability by providing precise code-level details that help developers quickly identify and debug issues.
+
+Code attributes capture:
+* **Source file path** - The absolute path of the source file where the telemetry originated
+* **Function name** - The method or function fully-qualified name, including class/namespace context when applicable (e.g., `com.example.MyService.processRequest`, `MyClass.my_method`)
+* **Line numbers** - Precise code location for pinpoint debugging
+
+To enable code attributes, set the following environment variable:
+```bash
+export OTEL_AWS_EXPERIMENTAL_CODE_ATTRIBUTES=true
+```
+
+**⚠️ Note: This is an experimental feature and its behavior may change in future releases.**
+
+<SectionSeparator />
+
+## Using Manual Instrumentation
+
+Because there can only be one global `TracerProvider` and `MeterProvider`, manual instrumentation should not instantiate its own `TracerProvider` or `MeterProvider` if used together alongside auto-instrumentation. Given that the same `TracerProvider` and `MeterProvider` is used, custom tracing and metrics works the same way when using automatic instrumentation or manual instrumentation. For information about custom trace instrumentation, see the upstream [OpenTelemetry Python instrumentation documentation](https://opentelemetry.io/docs/languages/python/instrumentation/) and the [X-Ray guide to migrating to OpenTelemetry Python](https://docs.aws.amazon.com/xray/latest/devguide/migrate-xray-to-opentelemetry-python.html).
+
+<SectionSeparator />
+
+## Sample Application
+
+See a [Sample App using OpenTelemetry Python SDK Automatic Instrumentation](https://github.com/aws-observability/aws-otel-community/tree/master/sample-apps/python-auto-instrumentation-sample-app).
+
+**NOTE:**
+
+* Python Web Frameworks like Flask and Django normally include a "reloader" when running in `debug` mode so that you can apply changes during development. This reloader will break auto-instrumentation because the app is restarted without giving OpenTelemetry a chance to wrap the instrumented libraries. When using `debug` mode, set the `use_reloader=False` as is done in the referenced sample app:
+
+```python
+# See more: https://github.com/open-telemetry/opentelemetry-python-contrib/issues/546
+if __name__ == "__main__":
+    app.run(port=8082, debug=True, use_reloader=False)
+```
+
+* For Django applications, there are a few things that customer needs to be aware of when enabling ADOT Python auto-instrumentation. Some of them are called out in [OTel Python Django Instrumentation doc](https://opentelemetry-python.readthedocs.io/en/latest/examples/django/README.html):
+    1. Use `--noreload` when running the Django application.
+    2. Set the `DJANGO_SETTINGS_MODULE` environment variable to the location of your Django application’s `settings.py` file.
+    3. When running a Django application in a container, set the `PYTHONPATH` environment variable to the location of your application’s working directory. Note that this is not called out in the OTel Python doc but is [a known issue in Otel](https://github.com/open-telemetry/opentelemetry-operator/issues/2302).

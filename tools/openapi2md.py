@@ -132,7 +132,16 @@ def main() -> int:
             elif op.get("requestBody"):
                 content = op["requestBody"].get("content", {})
                 for ctype, media in content.items():
-                    lines += ["", f"Request body ({ctype}): {ref_name(media.get('schema'))}"]
+                    schema = media.get("schema") or {}
+                    lines += ["", f"Request body ({ctype}): {ref_name(schema)}"]
+                    # Inline object bodies (e.g. Twilio's form-encoded bodies) have
+                    # no named schema in schemas.md, so list their fields here.
+                    if "$ref" not in schema and schema.get("properties"):
+                        req = set(schema.get("required") or [])
+                        lines += ["", "| Field | Type | Required | Description |", "|---|---|---|---|"]
+                        for fname, fs in schema["properties"].items():
+                            lines.append(f"| `{fname}` | {cell(ref_name(fs))} | "
+                                         f"{'yes' if fname in req else ''} | {cell(fs.get('description'))} |")
             resp = op.get("responses", {})
             if resp:
                 lines += ["", "| Response | Description | Body |", "|---|---|---|"]

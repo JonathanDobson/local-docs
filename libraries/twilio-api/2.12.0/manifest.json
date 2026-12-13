@@ -1,0 +1,44 @@
+{
+  "name": "Twilio REST API reference (twilio-oai)",
+  "slug": "twilio-api",
+  "version": "2.12.0",
+  "requested": "Twilio docs (core comms scope), with the openly licensed OpenAPI spec as a separate committed set",
+  "kind": "api",
+  "summary": "Twilio REST API reference generated from Twilio's official MIT-licensed OpenAPI specs (twilio-oai 2.12.0, 2026-12-03): every endpoint and form-body field for the 2010-04-01 core API (Messages, Calls, IncomingPhoneNumbers, Recordings, Conferences), Messaging v1-v3 (services, A2P 10DLC brand/campaign registration, toll-free verification), Verify v2, Lookup v1/v2, Conversations, Voice, Video, Studio, Serverless, Sync, Trust Hub, Numbers, Content API, Events, IAM/API keys, TaskRouter, Flex and more, plus the twilio-oai changelog.",
+  "homepage": "https://www.twilio.com",
+  "docs_url": "https://www.twilio.com/docs/usage/api",
+  "license": "MIT",
+  "sources": [
+    {
+      "type": "openapi",
+      "url": "https://github.com/twilio/twilio-oai.git",
+      "ref": "2.12.0",
+      "path": "spec/json",
+      "commit": "67eef840d6932e4cb5f6f43db59cda2bbfcd82bf",
+      "dest": "api/spec",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/twilio/twilio-oai/blob/2.12.0/CHANGES.md",
+      "ref": "2.12.0",
+      "dest": "content/release-notes/CHANGES.md",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-12-08",
+  "coverage": "All 60 JSON specs in twilio-oai spec/json at tag 2.12.0 (1,605 operations), one folder per product and API version (api/<product>_<version>/endpoints/*.md, one page per resource, plus schemas.md), and the full twilio-oai changelog.",
+  "gaps": [
+    "Guides, quickstarts, TwiML reference, webhook request parameters and error-code pages are not in OpenAPI; they are in the separate local-only twilio-guides set.",
+    "Endpoint page names follow the spec's tags (e.g. api20100401message.md); some operations without tags are in untagged.md.",
+    "The YAML copies of the specs (spec/yaml) were not taken; they duplicate the JSON.",
+    "The raw spec files (api/spec/*.json) are not committed: GitHub push protection flags the example Account SIDs in them as secrets. They are git-ignored and kept on this machine; on another clone, re-fetch them with: tools/git_docs.sh https://github.com/twilio/twilio-oai.git 2.12.0 libraries/twilio-api/2.12.0/api spec/json=spec"
+  ],
+  "notes": "Newest twilio-oai release on 2026-12-08 is 2.12.0 (2026-12-03). Specs are copied unchanged. Pages generated with tools/openapi2md.py per spec file; that tool was extended in this change to list the fields of inline request bodies (Twilio sends form-encoded bodies with no named schema, so To/From/Body for CreateMessage were otherwise invisible). Licence: twilio-oai is MIT, so this set is committed; the twilio.com/docs guides are proprietary and kept local-only (twilio-guides).",
+  "stats": {
+    "files": 662,
+    "doc_files": 602,
+    "spec_files": 60,
+    "megabytes": 15.9
+  }
+}

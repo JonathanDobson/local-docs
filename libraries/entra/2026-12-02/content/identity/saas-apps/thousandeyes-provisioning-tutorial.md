@@ -1,0 +1,127 @@
+---
+title: Automate User provisioning into ThousandEyes with Microsoft Entra ID
+description: Learn how to configure Microsoft Entra ID to automatically provision and de-provision user accounts to ThousandEyes.
+ms.topic: how-to
+ms.date: 04/06/2026
+ms.custom: sfi-image-nochange
+# Customer intent: As an IT administrator, I want to learn how to automatically provision and deprovision user accounts from Microsoft Entra ID to ThousandEyes so that I can streamline the user management process and ensure that users have the appropriate access to ThousandEyes.
+--- 
+
+# Automate User provisioning into ThousandEyes with Microsoft Entra ID
+
+The objective of this article is to show you the steps you need to perform in ThousandEyes and Microsoft Entra ID to automatically provision and de-provision user accounts from Microsoft Entra ID to ThousandEyes. 
+
+## Prerequisites
+
+The scenario outlined in this article assumes that you already have the following items:
+
+* ---
+* ms.date: 02/24/2025
+* ms.topic: include
+* # Purpose:
+* # This is used to include the content for prerequisites in SaaS apps articles
+* --- 
+* 
+* - A Microsoft Entra user account with an active subscription. If you don't already have one, you can [Create an account for free](https://azure.microsoft.com/pricing/purchase-options/azure-account?cid=msft_learn).
+* - One of the following roles: 
+*     - [Application Administrator](/entra/identity/role-based-access-control/permissions-reference#application-administrator)
+*     - [Cloud Application Administrator](/entra/identity/role-based-access-control/permissions-reference#cloud-application-administrator)
+*     - [Application Owner](/entra/fundamentals/users-default-permissions#owned-enterprise-applications).
+* A ThousandEyes tenant with the [Standard plan](https://www.thousandeyes.com/pricing) or better enabled 
+* A user account in ThousandEyes with Admin permissions 
+
+> [!NOTE]
+> The Microsoft Entra provisioning integration relies on the [ThousandEyes SCIM API](https://success.thousandeyes.com/PublicArticlePage?articleIdParam=kA044000000CnWrCAK), which is available to ThousandEyes teams on the Standard plan or better.
+
+## Step 1: Assign users to ThousandEyes
+
+Microsoft Entra ID uses a concept called "assignments" to determine which users should receive access to selected apps. In the context of automatic user account provisioning, only the users and groups that have been "assigned" to an application in Microsoft Entra ID is synchronized. 
+
+Before configuring and enabling the provisioning service, you need to decide what users and/or groups in Microsoft Entra ID represent the users who need access to your ThousandEyes app. Once decided, you can assign these users to your ThousandEyes app by following the instructions here:
+
+[Assign a user or group to an enterprise app](~/identity/enterprise-apps/assign-user-or-group-access-portal.md)
+
+### Important tips for assigning users to ThousandEyes
+
+* It's recommended that a single Microsoft Entra user is assigned to ThousandEyes to test the provisioning configuration. More users and/or groups may be assigned later.
+
+* When assigning a user to ThousandEyes, you must select either the **User** role, or another valid application-specific role (if available) in the assignment dialog. The **Default Access** role doesn't work for provisioning, and these users are skipped.
+
+## Step 2: Configure user provisioning to ThousandEyes 
+
+This section guides you through connecting your Microsoft Entra ID to ThousandEyes's user account provisioning API, and configuring the provisioning service to create, update, and disable assigned user accounts in ThousandEyes based on user and group assignment in Microsoft Entra ID.
+
+> [!TIP]
+> You may also choose to enable SAML-based single sign-on for ThousandEyes, following the instructions provided in the [Azure portal](https://portal.azure.com). Single sign-on can be configured independently of automatic provisioning, though these two features complement each other.
+
+<a name='configure-automatic-user-account-provisioning-to-thousandeyes-in-azure-ad'></a>
+
+### Configure automatic user account provisioning to ThousandEyes in Microsoft Entra ID
+
+1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) as at least a [Cloud Application Administrator](~/identity/role-based-access-control/permissions-reference.md#cloud-application-administrator).
+
+1. Browse to **Entra ID** > **Enterprise apps**
+
+	![Screenshot of Enterprise applications blade.](common/enterprise-applications.png)
+
+1. If you have already configured ThousandEyes for single sign-on, search for your instance of ThousandEyes using the search field. Otherwise, select **Add** and search for **ThousandEyes** in the application gallery. Select ThousandEyes from the search results, and add it to your list of applications.
+
+	![Screenshot of ThousandEyes link in the Applications list.](common/all-applications.png)
+	
+1. Select your instance of ThousandEyes, then select the **Provisioning** tab.
+
+	![Screenshot of Provisioning tab.](common/provisioning.png)
+
+1. Select **+ New configuration**.
+
+	![Screenshot of New configuration.](common/application-provisioning.png)
+	
+1. Under the **Admin Credentials**  section, enter the **OAuth Bearer Token** generated by your ThousandEyes's account (you can find and generate a token under your ThousandEyes account **Profile** section).
+
+	![Screenshot shows where to find the Account Settings link for the Current Account Group.](./media/thousandeyes-provisioning-tutorial/ThousandEyes2.png)
+
+1. Select **Test Connection** to ensure Microsoft Entra ID can connect to your ThousandEyes app. If the connection fails, ensure your ThousandEyes account has Admin permissions and try step 5 again.
+
+1. Select **Create** to create your configuration.
+
+1. Select **Properties** on the **Overview** page.
+
+1. Select the **Edit** icon to edit the properties. Enable notification emails and provide an email to receive quarantine notifications. Enable **Accidental deletions prevention**. Select **Apply** to save the changes.
+
+   ![Screenshot of Provisioning properties.](common/provisioning-properties.png)
+
+1. Select **Attribute Mapping** in the left panel and select **users**.
+
+1. Review the user attributes that are synchronized from Microsoft Entra ID to ThousandEyes in the **Attribute-Mapping** section. The attributes selected as **Matching** properties are used to match the user accounts in ThousandEyes for update operations. If you choose to change the [matching target attribute](~/identity/app-provisioning/customize-application-attributes.md), you need to ensure that the ThousandEyes API supports filtering users based on that attribute. Select the **Save** button to commit any changes.
+
+ 	 |Attribute|Type|Supported for filtering|
+  	 |---|---|---|
+  	 |externalId|String|&check;|
+  	 |userName|String|&check;|
+  	 |active|Boolean|
+  	 |displayName|String|
+  	 |emails[type eq "work"].value|String|
+  	 |name.formatted|String|
+
+1. To configure scoping filters, refer to the instructions provided in the [Scoping filter article](~/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts.md).
+
+1. Use [on-demand provisioning](~/identity/app-provisioning/provision-on-demand.md) to validate sync with a small number of users before deploying more broadly in your organization.  
+
+1. When you're ready to provision, select **Start Provisioning** from the **Overview** page.
+
+## Step 6: Monitor your deployment
+
+Once you've configured provisioning, use the following resources to monitor your deployment:
+
+1. Use the [provisioning logs](~/identity/monitoring-health/concept-provisioning-logs.md) to determine which users have been provisioned successfully or unsuccessfully
+1. Check the [progress bar](~/identity/app-provisioning/application-provisioning-when-will-provisioning-finish-specific-user.md) to see the status of the provisioning cycle and how close it's to completion
+1. If the provisioning configuration seems to be in an unhealthy state, the application goes into quarantine. Learn more about quarantine states [here](~/identity/app-provisioning/application-provisioning-quarantine-status.md).  
+
+## Additional resources
+
+* [Managing user account provisioning for Enterprise Apps](~/identity/app-provisioning/configure-automatic-user-provisioning-portal.md)
+* [What is application access and single sign-on with Microsoft Entra ID?](~/identity/enterprise-apps/what-is-single-sign-on.md)
+
+## Related content
+
+[Learn how to review logs and get reports on provisioning activity](~/identity/app-provisioning/check-status-user-account-provisioning.md)

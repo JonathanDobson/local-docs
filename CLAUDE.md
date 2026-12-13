@@ -27,7 +27,8 @@ tools/                        fetch, convert and validate scripts; docs-mcp.sh l
 search/                       the search engine (see search/README.md)
   settings.json               chosen embedding model, ports
   eval/questions.yaml         the retrieval test set; eval/bakeoff.sh compares models
-.venv/  .staging/  .search/   local only, git-ignored (.search/ = Milvus Lite data + eval results)
+.venv/  .staging/  .search/   local only, git-ignored (.search/ = Milvus Lite data + eval results;
+                              .search/libs/<slug>/ = one library's server data in the per-library layout)
 ```
 
 ## Rules

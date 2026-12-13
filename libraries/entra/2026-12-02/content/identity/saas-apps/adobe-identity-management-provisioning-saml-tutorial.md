@@ -1,0 +1,194 @@
+---
+title: Configure Adobe Identity Management (SAML) for automatic user provisioning with Microsoft Entra ID
+description: Learn how to automatically provision and de-provision user accounts from Microsoft Entra ID to Adobe Identity Management (SAML).
+
+ms.topic: how-to
+ms.date: 05/26/2026
+
+# Customer intent: As an IT administrator, I want to learn how to automatically provision and deprovision user accounts from Microsoft Entra ID to Adobe Identity Management (SAML) so that I can streamline the user management process and ensure that users have the appropriate access to Adobe Identity Management (SAML).
+
+--- 
+
+# Configure Adobe Identity Management (SAML) for automatic user provisioning with Microsoft Entra ID
+
+This article describes the steps you need to perform in both Adobe Identity Management (SAML) and Microsoft Entra ID to configure automatic user provisioning. When configured, Microsoft Entra ID automatically provisions and de-provisions users and groups to Adobe Identity Management (SAML) using the Microsoft Entra provisioning service. For important details on what this service does, how it works, and frequently asked questions, see [Automate user provisioning and deprovisioning to SaaS applications with Microsoft Entra ID](~/identity/app-provisioning/user-provisioning.md). 
+
+
+## Capabilities supported
+> [!div class="checklist"]
+> * Create users in Adobe Identity Management (SAML).
+> * Remove users in Adobe Identity Management (SAML) when they don't require access anymore.
+> * Keep user attributes synchronized between Microsoft Entra ID and Adobe Identity Management (SAML).
+> * Provision groups and group memberships in Adobe Identity Management (SAML).
+> * [Single sign-on](adobe-identity-management-tutorial.md) to Adobe Identity Management (SAML) (recommended).
+
+Adobe Identity Management (SAML) is available in the following [national cloud deployments](/graph/deployments).
+
+---
+ms.date: 05/26/2026
+ms.topic: include
+# Purpose:
+# This is used to include the national cloud deployments availability table
+# for SaaS apps that are available in the Global service and US Government clouds.
+--- 
+
+| Global service | US Government | China operated by 21Vianet |
+|:---:|:---:|:---:|
+| :white_check_mark: | :white_check_mark: |  |
+
+## Prerequisites
+
+The scenario outlined in this article assumes that you already have the following prerequisites:
+
+* [A Microsoft Entra tenant](~/identity-platform/quickstart-create-new-tenant.md).
+* One of the following roles: [Application Administrator](/entra/identity/role-based-access-control/permissions-reference#application-administrator), [Cloud Application Administrator](/entra/identity/role-based-access-control/permissions-reference#cloud-application-administrator), or [Application Owner](/entra/fundamentals/users-default-permissions#owned-enterprise-applications). 
+* A federated directory in the [Adobe Admin Console](https://adminconsole.adobe.com/) with verified domains.
+* Review the [Adobe documentation](https://helpx.adobe.com/enterprise/using/add-azure-sync.html#add-sync) on user provisioning
+
+> [!NOTE]
+> If your organization uses the User Sync Tool or a UMAPI integration, you must first pause the integration. Then, add Microsoft Entra automatic provisioning to automate user management. Once Microsoft Entra automatic provisioning is configured and running, you can completely remove the User Sync Tool or UMAPI integration.
+
+## Step 1: Plan your provisioning deployment
+1. Learn about [how the provisioning service works](~/identity/app-provisioning/user-provisioning.md).
+2. Determine who is in [scope for provisioning](~/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts.md).
+3. Determine what data to [map between Microsoft Entra ID and Adobe Identity Management (SAML)](~/identity/app-provisioning/customize-application-attributes.md). 
+
+<a name='step-2-configure-adobe-identity-management-saml-to-support-provisioning-with-azure-ad'></a>
+
+## Step 2: Configure Adobe Identity Management (SAML) to support provisioning with Microsoft Entra ID
+
+1. Log in to [Adobe Admin Console](https://adminconsole.adobe.com/). Navigate to **Settings > Directory Details > Sync**. 
+
+2. Select **Add Sync**.
+
+    ![Screenshot shows to add.](media/adobe-identity-management-provisioning-saml-tutorial/add-sync.png "Add")
+
+3. Select **Sync users from Microsoft Azure** and select **Next**.
+
+    ![Screenshot that shows 'Sync users from Microsoft Entra ID' selected.](media/adobe-identity-management-provisioning-saml-tutorial/sync-users.png)
+
+4. Copy and save the **Tenant URL** and the **Secret token**. These values are entered in the **Tenant URL** and **Secret Token** fields in the Provisioning tab of your Adobe Identity Management (SAML) application.
+
+    ![Screenshot shows to sync.](media/adobe-identity-management-provisioning-saml-tutorial/token.png "Sync")
+
+<a name='step-3-add-adobe-identity-management-from-the-azure-ad-application-gallery'></a>
+
+## Step 3: Add Adobe Identity Management (SAML) from the Microsoft Entra application gallery
+
+Add Adobe Identity Management (SAML) from the Microsoft Entra application gallery to start managing provisioning to Adobe Identity Management (SAML). If you have previously setup Adobe Identity Management (SAML) for SSO, you can use the same application. However it's recommended that you create a separate app when testing out the integration initially. Learn more about adding an application from the gallery [here](~/identity/enterprise-apps/add-application-portal.md). 
+
+## Step 4: Define who is in scope for provisioning 
+
+---
+ms.date: 02/24/2025
+ms.topic: include
+# Purpose:
+# This is used to include the content for creating and assigning a user to application into in SaaS apps provisioning articles
+--- 
+
+The Microsoft Entra provisioning service allows you to scope who is provisioned based on assignment to the application, or based on attributes of the user or group. If you choose to scope who is provisioned to your app based on assignment, you can use the [steps to assign users and groups to the application](~/identity/enterprise-apps/assign-user-or-group-access-portal.md). If you choose to scope who is provisioned based solely on attributes of the user or group, you can [use a scoping filter](~/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts.md). 
+
+- Start small. Test with a small set of users and groups before rolling out to everyone. When scope for provisioning is set to assigned users and groups, you can control this by assigning one or two users or groups to the app. When scope is set to all users and groups, you can specify an [attribute based scoping filter](~/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts.md). 
+
+- If you need extra roles, you can [update the application manifest](~/identity-platform/howto-add-app-roles-in-apps.md) to add new roles.
+
+## Step 5: Configure automatic user provisioning to Adobe Identity Management (SAML) 
+
+This section guides you through the steps to configure the Microsoft Entra provisioning service to create, update, and disable users and/or groups in TestApp based on user and/or group assignments in Microsoft Entra ID.
+
+> [!VIDEO https://www.youtube.com/embed/k2_fk7BY8Ow]
+
+
+<a name='to-configure-automatic-user-provisioning-for-adobe-identity-management-in-azure-ad'></a>
+
+### To configure automatic user provisioning for Adobe Identity Management (SAML) in Microsoft Entra ID:
+
+1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) as at least a [Cloud Application Administrator](~/identity/role-based-access-control/permissions-reference.md#cloud-application-administrator).
+1. Browse to **Entra ID** > **Enterprise apps**
+
+    ![Screenshot shows the enterprise applications blade.](common/enterprise-applications.png "Enterprise application")
+
+1. In the applications list, select **Adobe Identity Management (SAML)**.
+
+    ![Screenshot shows the Adobe Identity Management (SAML) link in the Applications list.](common/all-applications.png "Application List")
+
+3. Select the **Provisioning** tab.
+
+    ![Screenshot shows the provisioning tab.](common/provisioning.png "Tab")
+
+1. Set **+ New configuration**.
+
+	![Screenshot of Provisioning tab automatic.](common/application-provisioning.png)
+
+1. In the **Tenant URL** field, input your Adobe Identity Management (SAML) Tenant URL and Secret Token. Select **Test Connection** to ensure Microsoft Entra ID can connect to Adobe Identity Management (SAML). If the connection fails, ensure your Adobe Identity Management (SAML) account has the required admin permissions and try again.
+
+   ![Screenshot of Provisioning test connection.](common/provisioning-test-connection.png)
+
+1. Select **Create** to create your configuration.	
+
+1. Select **Properties** in the **Overview** page. 
+
+1. Select the pencil to edit the properties. Enable notification emails and provide an email to receive quarantine emails. Enable accidental deletions prevention. Select **Apply** to save the changes.
+
+   ![Screenshot of Provisioning properties.](common/provisioning-properties.png)
+
+1. Select **Attribute Mapping** in the left panel and select **users**.
+
+9. Review the user attributes that are synchronized from Microsoft Entra ID to Adobe Identity Management (SAML) in the **Attribute-Mapping** section. The attributes selected as **Matching** properties are used to match the user accounts in Adobe Identity Management (SAML) for update operations. If you choose to change the [matching target attribute](~/identity/app-provisioning/customize-application-attributes.md), you need to ensure that the Adobe Identity Management (SAML) API supports filtering users based on that attribute. Select the **Save** button to commit any changes.
+
+   |Attribute|Type|Supported for filtering|Required by Adobe Identity Management (SAML)
+   |---|---|---|---|
+   |userName|String|&check;|&check;   
+   |active|Boolean||
+   |emails[type eq "work"].value|String||
+   |addresses[type eq "work"].country|String||
+   |name.givenName|String||
+   |name.familyName|String||
+   |urn:ietf:params:scim:schemas:extension:Adobe:2.0:User:emailAliases|String||
+   |urn:ietf:params:scim:schemas:extension:Adobe:2.0:User:eduRole|String||
+
+    > [!NOTE]
+    > The **eduRole** field accepts values like `Teacher or Student`, anything else is ignored.
+
+10. Select **Groups**.
+
+11. Review the group attributes that are synchronized from Microsoft Entra ID to Adobe Identity Management (SAML) in the **Attribute-Mapping** section. The attributes selected as **Matching** properties are used to match the groups in Adobe Identity Management (SAML) for update operations. Select the **Save** button to commit any changes.
+
+      |Attribute|Type|Supported for filtering|Required by Adobe Identity Management (SAML)
+      |---|---|---|---|
+      |displayName|String|&check;|&check;
+      |members|Reference||
+
+1. To configure scoping filters, refer to the following instructions provided in the [Scoping filter article](~/identity/app-provisioning/define-conditional-rules-for-provisioning-user-accounts.md).
+
+1. Use [on-demand provisioning](~/identity/app-provisioning/provision-on-demand.md) to validate sync with a small number of users before deploying more broadly in your organization.  
+
+1. When you're ready to provision, select **Start Provisioning** from the **Overview** page.
+
+## Step 6: Monitor your deployment
+
+---
+ms.date: 02/24/2025
+ms.topic: include
+# Purpose:
+# This is used to include the content for monitoring deployment of an application in SaaS apps provisioning articles
+--- 
+
+Once you configure provisioning, use the following resources to monitor your deployment:
+
+1. Use the [provisioning logs](~/identity/monitoring-health/concept-provisioning-logs.md) to determine which users are provisioned successfully or unsuccessfully
+2. Check the [progress bar](~/identity/app-provisioning/application-provisioning-when-will-provisioning-finish-specific-user.md) to see the status of the provisioning cycle and how close it's to completion
+3. If the provisioning configuration seems to be in an unhealthy state, the application goes into quarantine. Learn more about quarantine states the [application provisioning quarantine status](~/identity/app-provisioning/application-provisioning-quarantine-status.md) article.
+
+## Change log
+* 07/18/2023 - The app was added to Gov Cloud.
+* 08/15/2023 - Added support for Schema Discovery.
+
+## More resources
+
+* [Managing user account provisioning for Enterprise Apps](~/identity/app-provisioning/configure-automatic-user-provisioning-portal.md)
+* [What is application access and single sign-on with Microsoft Entra ID?](~/identity/enterprise-apps/what-is-single-sign-on.md)
+
+## Related content
+
+* [Learn how to review logs and get reports on provisioning activity](~/identity/app-provisioning/check-status-user-account-provisioning.md)

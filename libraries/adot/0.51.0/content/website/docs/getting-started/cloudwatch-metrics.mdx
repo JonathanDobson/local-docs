@@ -1,0 +1,25 @@
+---
+title: 'Using CloudWatch Metrics with AWS Distro for OpenTelemetry'
+description:
+    This page is deprecated. CloudWatch now ingests OpenTelemetry metrics natively through its OTLP metrics endpoint, and the CloudWatch agent is the recommended collector. The EMF exporter (awsemf) approach described here is no longer the recommended way to send OpenTelemetry metrics to CloudWatch.
+path: '/docs/getting-started/cloudwatch-metrics'
+---
+
+import WarningBox from "components/WarningBox/WarningBox.jsx"
+
+<WarningBox
+  warningText="This page is deprecated and is no longer maintained."
+  buttonText="View current documentation →"
+  hyperlink="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OpenTelemetry-Sections.html"
+/>
+
+CloudWatch now ingests OpenTelemetry metrics natively through its OTLP metrics endpoint, and the CloudWatch agent is the recommended collector. The EMF exporter (awsemf) approach described here is no longer the recommended way to send OpenTelemetry metrics to CloudWatch.
+
+## Use these resources instead
+
+- [OpenTelemetry in CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OpenTelemetry-Sections.html)
+- [Getting started with OpenTelemetry in CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLPGettingStarted.html)
+- [Sending OpenTelemetry data to CloudWatch OTLP endpoints](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLPSimplesetup.html)
+- [CloudWatch OTLP endpoints reference](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLPEndpoint.html)
+- [CloudWatch agent OpenTelemetry metrics](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Agent-OpenTelemetry-metrics.html)
+- [AWS CloudWatch EMF exporter README (legacy)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/awsemfexporter)

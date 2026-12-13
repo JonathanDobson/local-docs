@@ -1,0 +1,68 @@
+{
+  "name": "OpenTelemetry Collector (core + contrib)",
+  "slug": "opentelemetry-collector",
+  "version": "0.166.0",
+  "release": "v1.72.0/v0.166.0",
+  "requested": "OpenTelemetry Collector (latest stable)",
+  "kind": "application",
+  "summary": "OpenTelemetry Collector v0.166.0 (stable modules v1.72.0): opentelemetry.io Collector docs (install, configuration, deployment patterns, scaling, troubleshooting, OCB builder, Kubernetes Operator/Helm) plus the README and generated documentation.md of every receiver, processor, exporter, extension and connector in core and contrib.",
+  "homepage": "https://opentelemetry.io/docs/collector/",
+  "docs_url": "https://opentelemetry.io/docs/collector/",
+  "companions": {
+    "opentelemetry-collector-contrib": "v1.5.0/v0.166.0",
+    "collector stable modules": "1.72.0"
+  },
+  "license": "Apache-2.0 (collector repos); CC-BY-4.0 (opentelemetry.io site pages)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector.git",
+      "ref": "v0.166.0",
+      "commit": "4b5ae43f8998fedf783b52917ff0ffb7cad1ed48",
+      "path": "all *.md except .github/, testdata/, AGENTS.md, CLAUDE.md",
+      "dest": "content/core",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib.git",
+      "ref": "v0.166.0",
+      "commit": "706ba19f3c7773e7085225c2547e05ee89e9b8fa",
+      "path": "all *.md except .github/, .chloggen/, testdata/, AGENTS.md, CLAUDE.md",
+      "dest": "content/contrib",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "other",
+      "url": "https://opentelemetry.io/docs/ (per-page Markdown, <page>/index.md, from https://opentelemetry.io/en/sitemap.xml)",
+      "ref": "main (unversioned site, fetched 2026-12-04)",
+      "commit": "922652368a5518f455a5043520638428a5509b81",
+      "path": "/docs/collector/, /docs/platforms/kubernetes/",
+      "dest": "content/website",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector/blob/v0.166.0/CHANGELOG.md (+ CHANGELOG-API.md, contrib CHANGELOG.md)",
+      "ref": "v0.166.0",
+      "dest": "content/core/CHANGELOG.md",
+      "license": "Apache-2.0"
+    }
+  ],
+  "ingested_at": "2026-12-04",
+  "coverage": "opentelemetry.io Collector section (56 pages incl. Kubernetes Operator/Helm), core repo docs/ (architecture, component stability, security best practices, RFCs) and component READMEs, and every contrib component README plus generated metrics/telemetry documentation.md, with core and contrib changelogs.",
+  "gaps": [
+    "opentelemetry.io is unversioned: a snapshot of 2026-12-04, may describe newer or older behaviour than v0.166.0 in places",
+    "/docs/collector/registry only links to the online registry; not included",
+    "No Go API (pkg.go.dev) reference; component config is documented in each README and config.md",
+    "opentelemetry-collector-releases (distribution manifests, packaging) not included",
+    "ADOT (AWS's distribution) is a separate set: adot/0.51.0"
+  ],
+  "notes": "Latest release at ingest: core v1.72.0/v0.166.0 (2026-11-23), contrib v1.5.0/v0.166.0 (2026-11-24). Folder named after the v0.x number, which is the one users see in image tags (otel/opentelemetry-collector-contrib:0.166.0). opentelemetry.io pages are the site's own rendered Markdown. The CONTRIBUTING files mention policies for AI-assisted contributions; they are contributor policy, not instructions.",
+  "stats": {
+    "files": 802,
+    "doc_files": 802,
+    "spec_files": 0,
+    "megabytes": 8.51
+  }
+}

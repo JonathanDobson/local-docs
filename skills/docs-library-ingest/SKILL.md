@@ -1,6 +1,6 @@
 ---
 name: docs-library-ingest
-description: "Add or refresh a docs set in the exact-version docs library (~/local-docs, the 186-local-docs repo): resolve the release, download the official docs, write the manifest and overview, and index them. Use when the user asks to ingest, add or refresh docs in the docs library or versioned docs (\"ingest gitea 28 docs into the docs library\"), or wants one specific release's docs kept. To add a package to the default `local-docs` mirror (latest docs, weekly sync), use `local-docs-onboard` instead."
+description: "Add or refresh a docs set in the exact-version docs library (~/local-docs, the 186-local-docs repo): resolve the release, download the official docs, write the manifest and overview, and index them. Use when the user asks to ingest, add or refresh docs in the docs library or versioned docs (\"ingest gitea 28 docs into the docs library\"), or wants one specific release's docs kept. On a machine that also has the separate weekly-synced `local-docs` mirror (~/.mavis/docs.local), adding a package to that mirror is `local-docs-onboard` instead; without the mirror, \"ingest X into local-docs\" means this skill."
 ---
 
 # Ingest documentation into the docs library
@@ -115,6 +115,16 @@ repository usually reveals where the docs are written.
    for the version you want (an unversioned site is a dated snapshot; say so in
    `gaps`). Check `robots.txt` allows it, then:
    → `.venv/bin/python tools/fetch_md_pages.py --sitemap <site>/sitemap.xml --prefix <site>/ --out <dest>/content [--exclude <regex>]`
+   Hugo sites (opentelemetry.io) serve `<page URL>/index.md` instead: add `--md-style index`.
+   Tabbed panes may still arrive as HTML (`<div class="tab-pane">`, highlighted
+   `<span class="line">` code); convert them to headed fenced code blocks.
+   If the tool skips every page as "robots.txt", fetch `<site>/robots.txt` yourself
+   before assuming the site forbids it. A site's sitemap and `llms.txt` can also
+   leave pages out (docs.paymongo.com lists about 85% of its pages): compare
+   against the navigation sidebar of a rendered page and fetch the missing ones.
+   ReadMe-built sites embed each operation's OpenAPI JSON in its page under
+   `# OpenAPI definition`; render it into field tables with
+   `python3 tools/embedded_openapi2md.py <dest>/content`.
    Afterwards look for pages that came out as just a title: the site may fill
    them from a data file (render it from the repo at the same commit) or only
    link elsewhere (e.g. "release notes" pages that redirect to GitHub releases —
@@ -134,6 +144,21 @@ repository usually reveals where the docs are written.
    For AWS services, the API model is a Smithy JSON file (vendored in the SDK at
    `codegen/sdk-codegen/aws-models/<service>.json`, or in `aws/api-models-aws`):
    → `.venv/bin/python tools/smithy2md.py <model.json> api/<service> [--js-client @aws-sdk/client-<service>]`
+   Stripe's spec (`github.com/stripe/openapi`) has no tags and puts request
+   parameters in an inline form body, so use the Stripe-specific converter:
+   → `python3 tools/stripe_openapi2md.py api/spec3.json api/` (one page per resource)
+   The Chrome DevTools Protocol publishes protocol JSON instead of OpenAPI
+   (`github.com/ChromeDevTools/devtools-protocol`, tagged per Chromium revision,
+   not per Chrome release):
+   → `python3 tools/cdp2md.py api/browser_protocol.json api/browser-protocol` (one page per domain)
+   For the protocol of one exact Chrome release, use the PDL files at that
+   Chromium release tag instead (`third_party/blink/public/devtools_protocol/browser_protocol.pdl`,
+   which includes `domains/*.pdl`, plus V8's `include/js_protocol.pdl` at the
+   `v8_revision` in that tag's `DEPS`):
+   → `python3 tools/pdl2md.py api/cdp api/pdl/browser_protocol.pdl api/pdl/js_protocol.pdl`
+   Chrome's command-line switches have no official reference; generate one from
+   the Chromium `*_switches.{h,cc}` source files at the release tag:
+   → `python3 tools/switches2md.py <chromium-checkout> content/01-command-line-switches <file>...`
    Use the overrides when the spec carries build-time placeholders instead of a
    real version or path; never edit the spec file itself. If the spec comes in
    both Swagger 2 and OpenAPI 3, keep both and generate pages from OpenAPI 3.

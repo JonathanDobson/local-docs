@@ -1,0 +1,105 @@
+---
+title: Add Google as an identity provider
+description: Learn how to add Google as an identity provider for your external tenant.
+ms.topic: how-to
+ms.date: 03/27/2026
+ms.custom: it-pro, has-azure-ad-ps-ref, sfi-ga-nochange
+ai-usage: ai-assisted
+#Customer intent: As a dev, devops, or it admin, I want to add Google as an identity provider for my external tenant so that customers can sign in with their Google accounts.
+---
+
+# Add Google as an identity provider
+
+**Applies to**: ![Green circle with a white check mark symbol that indicates the following content applies to external tenants.](../media/common/applies-to-yes.png) External tenants ([learn more](/entra/external-id/tenant-configurations))
+
+By setting up federation with Google, you allow customers to sign in to your applications with their own Google accounts. (Learn more about [authentication methods and identity providers for customers](concept-authentication-methods-customers.md).)
+
+## Prerequisites
+
+- An [external tenant](how-to-create-external-tenant-portal.md).
+- A [sign-up and sign-in user flow](how-to-user-flow-sign-up-sign-in-customers.md).
+
+## Create a Google application
+
+To enable sign-in for customers with a Google account, you need to create an application in [Google Cloud console](https://console.cloud.google.com/). For more information, see [Manage OAuth clients](https://support.google.com/cloud/answer/15549257). If you don't already have a Google account, you can sign up at [`https://accounts.google.com/signup`](https://accounts.google.com/signup).
+
+1. Sign in to the [Google Cloud console](https://console.cloud.google.com/) with your Google account credentials.
+1. Accept the terms of service if you're prompted to do so.
+1. In the upper-left corner of the page, select the project list, and then select **New Project**.
+1. Enter a **Project Name**, select **Create**.
+1. Make sure you're using the new project by selecting the project drop-down in the top-left of the screen. Select your project by name, then select **Open**.
+1. Under the **Quick access**, or in the left menu, select **APIs & services** and then **OAuth consent screen**.
+1. For the **User Type**, select **External** and then select **Create**.
+1. On the **OAuth consent screen**, under **App information**
+   1. Enter a **Name** for your application.
+   1. Select a **User support email** address.
+1. Under the **Authorized domains** section, select **Add domain**, and then add `ciamlogin.com` and `microsoftonline.com`.
+1. In the **Developer contact information** section, enter comma separated emails for Google to notify you about any changes to your project.
+1. Select **Save and Continue**.
+1. From the left menu, select **Credentials**
+1. Select **Create credentials**, and then **OAuth client ID**.
+1. Under **Application type**, select **Web application**.
+   1. Enter a suitable **Name** for your application, such as "Microsoft Entra External ID."
+   1. In **Valid OAuth redirect URIs**, enter the following URIs. Replace `<tenant-ID>` with your customer Directory (tenant) ID and `<tenant-subdomain>` with your customer Directory (tenant) subdomain. If you don't have your tenant name, [learn how to read your tenant details](how-to-create-external-tenant-portal.md#get-the-external-tenant-details).  
+    - `https://login.microsoftonline.com`
+    - `https://login.microsoftonline.com/te/<tenant-ID>/oauth2/authresp`
+    - `https://login.microsoftonline.com/te/<tenant-subdomain>.onmicrosoft.com/oauth2/authresp`
+    - `https://<tenant-ID>.ciamlogin.com/<tenant-ID>/federation/oidc/accounts.google.com`
+    - `https://<tenant-ID>.ciamlogin.com/<tenant-subdomain>.onmicrosoft.com/federation/oidc/accounts.google.com`
+    - `https://<tenant-subdomain>.ciamlogin.com/<tenant-ID>/federation/oauth2`
+    - `https://<tenant-subdomain>.ciamlogin.com/<tenant-subdomain>.onmicrosoft.com/federation/oauth2`
+
+1. Select **Create**.
+1. Record the values of **Client ID** and **Client secret**. You need both values to configure Google as an identity provider in your tenant.
+
+> [!NOTE]
+> In some cases, your app might require verification by Google (for example, if you update the application logo). For more information, check out the [Google's verification status guide](https://support.google.com/cloud/answer/10311615#verification-status).
+
+<a name='configure-google-federation-in-azure-ad-for-customers'></a>
+
+## Configure Google federation in Microsoft Entra External ID
+
+After you create the Google application, in this step you set the Google client ID and client secret in Microsoft Entra ID. You can use the Microsoft Entra admin center or PowerShell to do so. To configure Google federation in the Microsoft Entra admin center, follow these steps:
+
+1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com). 
+1. Browse to **Entra ID** > **External Identities** > **All identity providers**.
+1. On the **Built-in** tab, next to **Google**, select **Configure**.
+
+   <!-- ![Screenshot that shows how to add Google identity provider in Microsoft Entra ID.](./media/sign-in-with-google/configure-google-idp.png)-->
+
+1. Enter a **Name**. For example, *Google*.
+1. For the **Client ID**, enter the Client ID of the Google application that you created earlier.
+1. For the **Client secret**, enter the Client Secret that you recorded.
+1. Select **Save**.
+
+To configure Google federation by using PowerShell, follow these steps:
+
+1. Install the latest version of the [Microsoft Graph PowerShell for Graph module](/powershell/microsoftgraph/installation).
+1. Run the following command: `Connect-MgGraph`
+1. At the sign-in prompt, sign in as at least an [External Identity Provider Administrator](~/identity/role-based-access-control/permissions-reference.md#external-identity-provider-administrator).
+1. Run the following command:
+
+   ```powershell
+   Import-Module Microsoft.Graph.Identity.SignIns
+   $params = @{
+   "@odata.type" = "microsoft.graph.socialIdentityProvider"
+   displayName = "Login with Google"
+   identityProviderType = "Google"
+   clientId = "00001111-aaaa-2222-bbbb-3333cccc4444"
+   clientSecret = "000000000000"
+   }
+   New-MgIdentityProvider -BodyParameter $params
+   ```
+
+Use the client ID and client secret from the app you created in [Create a Google application](#create-a-google-application) step.
+
+
+## Enable users to sign in and sign up with the identity provider
+
+After you configure Google as an identity provider, add it to a user flow to allow sign-in and sign-up with the identity provider. See [Add an identity provider to a user flow](how-to-add-identity-provider-to-user-flow-customers.md).
+
+## Related content
+
+- [Add Apple as an identity provider](how-to-apple-federation-customers.md)
+- [Add a Microsoft Entra ID tenant as an OIDC identity provider](how-to-entra-id-federation-customers.md)
+- [Add OpenID Connect as an external identity provider](how-to-custom-oidc-federation-customers.md)

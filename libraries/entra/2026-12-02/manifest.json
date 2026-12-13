@@ -1,0 +1,51 @@
+{
+  "name": "Microsoft Entra (Entra ID, identity platform, External ID, ID Governance)",
+  "slug": "entra",
+  "version": "2026-12-02",
+  "requested": "Entra ID docs (no version; cloud service, so a dated snapshot of the current docs)",
+  "kind": "service",
+  "summary": "Microsoft Entra documentation snapshot of 2026-12-02 (formerly Azure Active Directory): Entra ID admin guides (users and groups, Conditional Access, authentication methods and MFA, passkeys, devices, enterprise apps, app provisioning/SCIM, Application Proxy, roles and RBAC, hybrid sync with Connect/Cloud Sync, managed identities, monitoring and sign-in logs), the Microsoft identity platform developer docs (app registration, OAuth 2.0 and OpenID Connect flows, access/ID/refresh tokens and claims, MSAL, permissions and consent, error codes), External ID, ID Governance, ID Protection, Workload ID, Global Secure Access, Verified ID, Agent ID, architecture guidance and release notes.",
+  "homepage": "https://www.microsoft.com/security/business/microsoft-entra",
+  "docs_url": "https://learn.microsoft.com/entra/",
+  "license": "MIT (LICENSE and LICENSE-CODE in MicrosoftDocs/entra-docs)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/MicrosoftDocs/entra-docs.git",
+      "ref": "main",
+      "path": "docs",
+      "commit": "28951df941835abff7eea440009785bfff29eb8d",
+      "dest": "content",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/MicrosoftDocs/entra-docs/tree/main/docs (whats-new*.md pages)",
+      "ref": "main",
+      "commit": "28951df941835abff7eea440009785bfff29eb8d",
+      "dest": "content/release-notes",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-12-02",
+  "coverage": "Every English article in the docs/ folder of MicrosoftDocs/entra-docs (the source of learn.microsoft.com/entra), 4,535 pages: Markdown articles with all repo-local includes inlined, FAQ and HowTo YAML pages rendered to Markdown, and the product and docs 'what's new' pages.",
+  "gaps": [
+    "Entra is a cloud service with no versioned docs; this is a snapshot of the main branch at the commit above (2026-12-02).",
+    "Microsoft Graph API reference (graph.microsoft.com endpoints, the user/application/servicePrincipal resources) lives in a separate repo (microsoftgraph/microsoft-graph-docs-contrib) and is not included; Entra pages link to it as /graph/api/... .",
+    "MSAL library reference docs (MSAL.js, MSAL.NET, MSAL Python, msal4j) are published from their own repos and are not included; only the identity-platform overview and scenario pages are.",
+    "The six complete sample JWTs in identity-platform/access-tokens.md (v1.0 and v2.0 access tokens) and identity-platform/id-tokens.md (v1.0 and v2.0 ID tokens, plus their jwt.ms links) are replaced with a placeholder pointing to the live page, because GitHub secret scanning blocks pushing them. The claim tables explaining every field are intact. Truncated token examples ending in '...' are kept.",
+    "Azure AD B2C docs (separate repo) and Microsoft Entra PowerShell / Microsoft Graph PowerShell cmdlet references are not included.",
+    "20 includes point to the shared MicrosoftDocs/reusable-content repo (the AzureAD PowerShell deprecation note and Azure CLI/PowerShell 'prepare your environment' boilerplate) and are left as [!INCLUDE] lines.",
+    "26 ':::code source=' blocks pull samples from sample repos outside entra-docs (e.g. ms-identity-JavaScript-nodejs-desktop); the code itself is not inlined.",
+    "Images, screenshots and diagrams are not included; ':::image' markers and alt text remain.",
+    "Landing, hub and context YAML pages (navigation only) and toc.yml files are dropped.",
+    "Zone pivots (:::zone pivot=\"portal\" / \"ms-graph\" / \"ms-powershell\" / \"entra-powershell\") are kept as written: every variant is in the page."
+  ],
+  "notes": "Fetched with a blob-less sparse clone of only *.md/*.yml/*.json under docs/ (the repo is ~3 GB, mostly images). Built with a one-off script: [!INCLUDE [..](path)] references resolved recursively relative to the including file ('~/' = docs/ root), include front matter stripped and blockquote prefixes preserved (5,512 includes inlined); the includes/ folders are then dropped because their text now lives in the pages that use them. YamlMime:FAQ (31) and YamlMime:HowTo (10) pages rendered to Markdown with their title metadata kept as front matter. Every whats-new*.md page moved to content/release-notes/<area>-<name>.md. Links in pages still use Microsoft Learn paths ('~/identity/...', '/graph/api/...'). No build-time version placeholders exist in these docs; '{{...}}' strings in the content are genuine template syntax (email/page templates) and were left alone. The docs licence is MIT, so the set is publishable.",
+  "stats": {
+    "files": 4535,
+    "doc_files": 4534,
+    "spec_files": 0,
+    "megabytes": 53.24
+  }
+}
