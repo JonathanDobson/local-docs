@@ -160,6 +160,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, b"forbidden", "text/plain")
         url = urlsplit(self.path)
         qs = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if url.path == "/api/resolve":
+            return self._resolve()
         try:
             if url.path == "/api/library/start":
                 slug = qs.get("slug", "")
@@ -218,12 +220,8 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:  # noqa: BLE001
             return self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 
-    def do_POST(self):  # noqa: N802
-        host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
-        if host not in ("127.0.0.1", "localhost"):
-            return self._send(403, b"forbidden", "text/plain")
-        if urlsplit(self.path).path != "/api/resolve":
-            return self._send(404, b"not found", "text/plain")
+    def _resolve(self):
+        """POST /api/resolve: map the links in a rendered doc to stored files."""
         if not (self.headers.get("Content-Type") or "").startswith("application/json"):
             return self._json({"error": "expected application/json"}, 415)
         try:
