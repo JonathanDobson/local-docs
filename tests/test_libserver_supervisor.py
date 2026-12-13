@@ -253,7 +253,9 @@ def _seed_slug(root: Path, slug: str, name: str, rows: int) -> None:
 
     data = root / ".search" / "libs" / slug / "milvus"
     data.mkdir(parents=True)
-    exe = shutil.which("milvus-lite") or str(Path(sys.executable).parent / "milvus-lite")
+    exe = str(Path(sys.executable).parent / "milvus-lite")  # the copy the code runs (store.py, libserver.py)
+    if not Path(exe).exists():
+        exe = shutil.which("milvus-lite") or exe
     with socket.socket() as sk:
         sk.bind(("127.0.0.1", 0))
         port = sk.getsockname()[1]

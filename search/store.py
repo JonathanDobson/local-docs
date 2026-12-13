@@ -20,7 +20,7 @@ from typing import TypeVar
 
 from pymilvus import DataType, Function, FunctionType, MilvusClient
 
-from search import libserver
+from search import libserver, procinfo
 from search.config import DATA, ROOT, Settings
 
 TEXT_MAX = 8192
@@ -56,10 +56,8 @@ def ensure_server(s: Settings, wait: float = 60) -> None:
 
 def _is_shared_milvus(pid: int) -> bool:
     """Whether pid is the shared milvus-lite server (on DATA/milvus), not an unrelated process reusing the pid."""
-    try:
-        with open(f"/proc/{pid}/cmdline", "rb") as f:
-            argv = f.read().split(b"\0")
-    except OSError:
+    argv = procinfo.argv(pid)
+    if argv is None:
         return False
     return b"milvus-lite" in b" ".join(argv) and str(DATA / "milvus").encode() in argv
 
