@@ -147,6 +147,7 @@ mark { background: var(--mark); color: var(--mark-text); border-radius: 3px; pad
 .md hr { border: 0; border-top: 1px solid var(--border); margin: 1.5em 0; }
 .md .img { color: var(--muted); font-size: 13px; font-style: italic; }
 .md a.dead { color: inherit; text-decoration: underline dotted; cursor: help; }
+.md a.pending { color: inherit; text-decoration: underline dotted; }
 .md .meta { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
 @media (max-width: 560px) {
   .doc { padding: 4px 16px 20px; }
@@ -496,20 +497,36 @@ function frontMatter(lines) {
   return { meta, used: end + 1 };
 }
 
-// Resolve a relative link inside a docs file to another file in the docs set.
-function resolveLink(fromPath, href) {
-  const [target, frag] = href.split("#");
-  if (!target) return null;
-  const parts = fromPath.split("/").slice(0, -1);
-  for (const seg of target.split("/")) {
-    if (seg === "" || seg === ".") continue;
-    if (seg === "..") parts.pop(); else parts.push(seg);
+// Links in docs follow the publishing site's URLs, not our folders; the server works out
+// which stored file each one means (search/links.py). Unresolved links become dead links.
+async function resolveLinks(fromPath, anchors) {
+  if (!anchors.length) return;
+  let map = {};
+  try {
+    const r = await fetch("/api/resolve", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ from: fromPath, hrefs: anchors.map(a => a.dataset.href) }),
+    });
+    if (r.ok) map = (await r.json()).links || {};
+  } catch { /* leave them dead */ }
+  for (const a of anchors) {
+    const href = a.dataset.href;
+    const path = map[href];
+    a.classList.remove("pending");
+    if (path) {
+      const frag = href.includes("#") ? href.slice(href.indexOf("#")) : "";
+      const to = "/view?" + new URLSearchParams({ path }) + frag;
+      a.href = to;
+      a.title = path.split("/").slice(3).join("/");
+      a.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        e.preventDefault(); history.pushState(null, "", to); route();
+      });
+    } else {
+      a.className = "dead";
+      a.title = "Not in the local copy (only on the original website): " + href;
+    }
   }
-  let path = parts.join("/");
-  if (!/^libraries\/[^/]+\/[^/]+\//.test(path)) return null;
-  if (/\.html?$/i.test(path)) path = path.replace(/\.html?$/i, ".md");
-  else if (!/\.[a-z0-9]+$/i.test(path)) path += ".md";
-  return "/view?" + new URLSearchParams({ path }) + (frag ? "#" + frag : "");
 }
 
 function slugify(text) {
@@ -583,20 +600,22 @@ function renderMarkdown(f, st, meta, used) {
     if (!h.id) h.id = id;
   }
   admonitions(root);
+  const local = [];
   for (const a of root.querySelectorAll("a[href]")) {
     const href = a.getAttribute("href");
     if (href.startsWith("#")) continue;
     if (/^https?:\/\//i.test(href)) { a.target = "_blank"; a.rel = "noopener noreferrer"; continue; }
-    const to = !/^[a-z][a-z0-9+.-]*:/i.test(href) && !href.startsWith("/") ? resolveLink(st.path, href) : null;
-    if (to) {
-      a.href = to;
-      a.addEventListener("click", (e) => { e.preventDefault(); history.pushState(null, "", to); route(); });
-    } else {
-      a.removeAttribute("href");
+    a.removeAttribute("href");
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("//")) {
       a.className = "dead";
-      a.title = "Link to the original website (not stored locally): " + href;
+      a.title = "Not a link to a docs page: " + href;
+      continue;
     }
+    a.dataset.href = href;
+    a.className = "pending";
+    local.push(a);
   }
+  resolveLinks(st.path, local);
   return first;
 }
 

@@ -33,7 +33,9 @@ def milvus_server(tmp_path):
     """A real `milvus-lite server` on a free port in a temp data dir -> (port, MilvusClient)."""
     from pymilvus import MilvusClient
 
-    exe = shutil.which("milvus-lite") or str(Path(sys.executable).parent / "milvus-lite")
+    exe = str(Path(sys.executable).parent / "milvus-lite")  # the copy the code runs (store.py, libserver.py)
+    if not Path(exe).exists():
+        exe = shutil.which("milvus-lite") or exe
     port = _free_port()
     data = tmp_path / "milvus"
     data.mkdir()

@@ -36,7 +36,14 @@ tables, code, callouts, working links between docs) with the matching section
 highlighted; a toggle switches to the raw source with line numbers. Rendering
 uses vendored copies of marked and DOMPurify ([static/](static/README.md)), so it
 works offline, and every page is sanitized because the docs are downloaded
-content. Remote images are shown as their caption text and never fetched. Searches are in the URL, so they can be
+content. Remote images are shown as their caption text and never fetched. Links in
+docs are written for the publishing website (`/reference/react/useState`,
+`install.html`, `../config`), so the page asks the server (`POST /api/resolve`,
+[links.py](links.py)) which stored file each one means: it tries the path as written,
+with doc extensions and index pages, from the docs root, after dropping site
+prefixes such as `/en-US/docs/`, against `permalink:`/`slug:` front matter, and
+finally a same-named file if only one fits. Links to pages that were never
+downloaded show as dotted "dead" links. Searches are in the URL, so they can be
 bookmarked. It listens on 127.0.0.1 only and refuses requests for other host
 names or for files outside `libraries/`.
 

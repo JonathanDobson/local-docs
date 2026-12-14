@@ -175,7 +175,9 @@ def test_stop_server_interrupts_gracefully(tmp_path, monkeypatch):
     import tests.conftest as cf
     monkeypatch.setattr(config, "DATA", tmp_path / ".search")
     monkeypatch.setattr(store, "DATA", tmp_path / ".search")
-    exe = shutil.which("milvus-lite") or str(Path(sys.executable).parent / "milvus-lite")
+    exe = str(Path(sys.executable).parent / "milvus-lite")  # the copy the code runs (store.py, libserver.py)
+    if not Path(exe).exists():
+        exe = shutil.which("milvus-lite") or exe
     port = cf._free_port()
     data = tmp_path / ".search" / "milvus"       # the shared data dir: stop_server checks the pid is milvus-lite on it
     data.mkdir(parents=True)

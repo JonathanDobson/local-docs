@@ -1,0 +1,54 @@
+{
+  "name": "Next.js",
+  "slug": "nextjs",
+  "version": "16.5.0-canary.62",
+  "requested": "Next.js 16.5.0-canary.62 (npm canary dist-tag on 2026-11-24), explicitly requested by the user",
+  "kind": "framework",
+  "summary": "PRE-RELEASE (canary) docs for Next.js 16.5.0-canary.62, not a stable release; may describe unreleased or changing APIs. Same layout as the stable sets: App Router getting started, guides, full API reference, Pages Router, plus new canary-only pages (Go route handlers route.go/proxy.go, --custom-webpack, DevTools guide, image-optimizer-transform), 16.5.0-canary.* GitHub release notes and the 16.x announcement posts.",
+  "homepage": "https://nextjs.org",
+  "docs_url": "https://nextjs.org/docs",
+  "license": "MIT (docs in vercel/next.js and GitHub release notes); nextjs.org blog posts carry no stated licence (copyright Vercel)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/vercel/next.js.git",
+      "ref": "v16.5.0-canary.62",
+      "path": "docs",
+      "commit": "d347e527acc54b6c695996d37317b6a592f48a71",
+      "dest": "content",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/vercel/next.js/releases (62 GitHub releases v16.5.0-canary.0 to v16.5.0-canary.62, via gh release view; canary.22 has a tag but no GitHub release)",
+      "dest": "content/release-notes",
+      "license": "MIT"
+    },
+    {
+      "type": "other",
+      "url": "https://nextjs.org/blog/next-16.md, next-16-1.md, next-16-2.md, next-16-2-ai.md, next-16-2-turbopack.md, next-16-3.md, next-16-3-ai-improvements.md, next-16-3-instant-navigations.md, next-16-3-turbopack.md, next-16-4.md (Markdown served by nextjs.org)",
+      "dest": "content/release-notes/blog",
+      "license": "No stated licence; copyright Vercel"
+    }
+  ],
+  "ingested_at": "2026-11-24",
+  "coverage": "Every English page in docs/ of vercel/next.js at tag v16.5.0-canary.62 (481 MDX files), processed like the stable sets; GitHub release notes for 62 v16.5.0-canary.* releases; the 16.0 to 16.4 announcement blog posts and companion posts.",
+  "gaps": [
+    "PRE-RELEASE: this is a canary build, not a stable release. The docs may describe unreleased, experimental or still-changing APIs (e.g. experimental.goRoutes, --custom-webpack, router.prefetch kind, next/experimental/image-optimizer-transform); check against a stable set (libraries/nextjs/16.4.6/) before relying on them for production code",
+    "Canary release notes are commit/PR lists, not prose (v16.5.0-canary.0's body is empty); v16.5.0-canary.22 is tagged but has no GitHub release, so no note",
+    "No 16.5 announcement post existed on nextjs.org/blog on 2026-11-24; stable 16.x patch release notes are not included here (see the 16.4.6 set)",
+    "The canary branch is not a strict superset of 16.4.6: backports to 16.4.x may be worded differently here",
+    "Images and videos are not in the source repo (pages link to them on nextjs.org); those links won't resolve offline",
+    "nextjs.org renders MDX components (<Image>, <Check>, <FixCard> and similar) that remain as raw JSX tags in the files",
+    "API reference folders were renamed from 01-app/03-api-reference and 02-pages/04-api-reference to api-reference/ so search classifies them as API pages; doc links in the text use site URLs (/docs/app/api-reference/...), not file paths, so they are unaffected",
+    "Learn course, examples/ folder and non-release blog posts are not included",
+    "React docs (react.dev) are not included"
+  ],
+  "notes": "The user explicitly asked for the canary. npm dist-tags on 2026-11-24: canary = 16.5.0-canary.62 (published 2026-11-23), latest = 16.4.6. Folder named after the exact release tag. Repo checked: not archived. Build-time processing is identical to the 16.4.5 set and was done with tools/nextjs_docs.py, which reproduces libraries/nextjs/16.4.5/content byte-for-byte from docs/ at v16.4.5: 117 Pages Router stub pages with a frontmatter `source:` key were filled with the body of their App Router source page; on App Router pages <PagesOnly> blocks were removed and <AppOnly> wrappers unwrapped, on Pages Router pages the reverse; the 'DO NOT EDIT' / 'content shared between routers' editor comments were removed; 01-app/03-api-reference and 02-pages/04-api-reference were renamed api-reference/; 04-community was left untouched. The `source:` frontmatter key is kept. No version placeholders found. Docs changed in 112 files versus v16.4.6 (diffed locally from both cloned trees; see OVERVIEW.md Version notes). Many pages discuss AI coding agents (AGENTS.md, agentRules, next upgrade --agent, MCP); this is product documentation, not instructions.",
+  "stats": {
+    "files": 553,
+    "doc_files": 553,
+    "spec_files": 0,
+    "megabytes": 4.56
+  }
+}

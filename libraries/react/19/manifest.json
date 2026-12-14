@@ -1,0 +1,47 @@
+{
+  "name": "React",
+  "slug": "react",
+  "version": "19",
+  "release": "19.3.1",
+  "requested": "latest react version docs",
+  "kind": "library",
+  "summary": "React 19 (latest stable 19.3.1) from react.dev: Learn guides, full API reference for react, react-dom (client, server, static, components, hooks), React Server Components and directives, React Compiler, eslint-plugin-react-hooks lints, Rules of React, DevTools, error/warning pages, the react.dev blog, and GitHub release notes for every stable 19.x release.",
+  "homepage": "https://react.dev",
+  "docs_url": "https://react.dev/",
+  "license": "CC-BY-4.0 (react.dev content); MIT (React repository release notes)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/reactjs/react.dev.git",
+      "ref": "main",
+      "path": "src/content",
+      "commit": "46a54e0592729712b7640308b53268e84fdc7c9f",
+      "dest": "content",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/react/react/releases (all 33 stable v19.x tags, v19.0.0 to v19.3.1, via gh release view)",
+      "dest": "content/release-notes",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "Every page under src/content of reactjs/react.dev at main (226 Markdown files): Learn (installation, describing the UI, interactivity, state management, escape hatches, TypeScript, React Compiler guides), the API reference (react hooks/components/APIs incl. Activity, ViewTransition, Fragment refs, useEffectEvent, cacheSignal; react-dom APIs, components, hooks, client, server and static rendering incl. resume/prerender; RSC server components, server functions and directives; React Compiler config and directives; eslint-plugin-react-hooks lints; Rules of React; DevTools), error decoder and warning pages, community pages incl. the versioning policy, the versions page, and the full react.dev blog (2020-2026, incl. the 19, 19.2 and 19.3 announcements and the 19 upgrade guide); plus GitHub release notes for every stable 19.x release.",
+  "gaps": [
+    "react.dev is not versioned or tagged per release; taken from main on 2026-11-15. It documents the latest 19.x (19.3) and a few pre-release APIs, each marked in front matter (`version: experimental` on experimental_taintObjectReference, experimental_taintUniqueValue and react-devtools-cdt-mcp; `version: rc` on the eslint-plugin-react-hooks index)",
+    "Interactive examples (<Sandpack>, <Diagram>, <YouTubeIframe> and other site components) remain as raw JSX tags; images and diagrams are not included and their links won't resolve offline",
+    "The API reference folder was renamed from reference/ to api-reference/ so search classifies it as API pages; links in the text use site URLs (/reference/...), not file paths",
+    "learn/rsc-sandbox-test.md (an unlinked internal test page for the RSC sandbox) was removed",
+    "Translated react.dev sites (other languages) and the legacy docs (legacy.reactjs.org) are not included",
+    "Release notes for 19.0.x/19.1.x/19.2.x patch backports are short; CHANGELOG.md at v19.3.1 lacks 19.3 entries, so GitHub releases were used instead",
+    "React Native docs are not included"
+  ],
+  "notes": "Latest stable resolved on 2026-11-15 from npm dist-tags (latest = 19.3.1; canary 19.3.0-canary, backport 19.1.10) and GitHub releases (v19.3.1 released 2026-10-14). react.dev documents one major at a time, so the folder is the release line 19 with release 19.3.1; the versions page says 'Latest version: 19.3'. The React repository moved from facebook/react to react/react (GitHub redirects). react.dev repo checked: not archived, pushed 2026-11-11, licence CC-BY-4.0. No build-time version placeholders found ({{ }} occurrences are JSX style objects). Pages about AI agents (react-devtools-cdt-mcp) are product documentation, not instructions.",
+  "stats": {
+    "files": 259,
+    "doc_files": 259,
+    "spec_files": 0,
+    "megabytes": 4.13
+  }
+}

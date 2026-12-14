@@ -8,6 +8,8 @@ __pycache__/
 INDEX.local.md
 libraries/tailscale/
 libraries/aws-guides/
+libraries/resend/
+libraries/pcloud/
 libraries/stripe-guides/
 libraries/aws-infra-guides/
 libraries/typescript-blog/

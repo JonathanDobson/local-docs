@@ -70,5 +70,5 @@ def test_bad_layout_rejected(tmp_path):
 
 def test_repo_settings_defaults():
     s = config.load()
-    assert (s.layout, s.idle_minutes, s.max_servers, s.index_overrides) == ("shared", 15, 3, {})
+    assert (s.layout, s.idle_minutes, s.max_servers, s.index_overrides) == ("per-library", 15, 3, {})
     assert config.LIB_PORTS == range(19600, 19700)

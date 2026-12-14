@@ -9,10 +9,10 @@ taken from `website/docs` at the release tag, plus the 5.x changelog.
 
 | Folder | What it holds |
 |---|---|
-| `content/r/<name>.html.markdown` | **Resources**: `r/s3_bucket.html.markdown` documents `aws_s3_bucket` — Example Usage, Argument Reference, Attribute Reference, Timeouts, Import |
-| `content/d/<name>.html.markdown` | **Data sources**: `d/iam_policy_document.html.markdown` documents `data "aws_iam_policy_document"` |
-| `content/ephemeral-resources/` | Ephemeral resources (values never stored in state): `secretsmanager_secret_version`, `ssm_parameter`, `kms_secrets`, `lambda_invocation`, `eks_cluster_auth`… |
-| `content/functions/` | Provider functions: `arn_build`, `arn_parse`, `trim_iam_role_path` |
+| `content/api-reference/r/<name>.html.markdown` | **Resources**: `r/s3_bucket.html.markdown` documents `aws_s3_bucket` — Example Usage, Argument Reference, Attribute Reference, Timeouts, Import |
+| `content/api-reference/d/<name>.html.markdown` | **Data sources**: `d/iam_policy_document.html.markdown` documents `data "aws_iam_policy_document"` |
+| `content/api-reference/ephemeral-resources/` | Ephemeral resources (values never stored in state): `secretsmanager_secret_version`, `ssm_parameter`, `kms_secrets`, `lambda_invocation`, `eks_cluster_auth`… |
+| `content/api-reference/functions/` | Provider functions: `arn_build`, `arn_parse`, `trim_iam_role_path` |
 | `content/guides/` | `version-5-upgrade` (and 2–4), `resource-tagging` (`default_tags`), `custom-service-endpoints`, `continuous-validation-examples`, `using-aws-with-awscc-provider` |
 | `content/index.html.markdown` | Provider configuration: authentication and credential order, `region`, `assume_role`, `default_tags`, `ignore_tags`, all provider arguments |
 | `content/release-notes/CHANGELOG-5.x.md` | Every 5.x release, newest first |
@@ -28,7 +28,7 @@ Each page's front matter has `subcategory` (the AWS service, e.g. "S3 (Simple St
 - **Tags on every resource** — `guides/resource-tagging.html.markdown` (`default_tags`).
 - **Upgrading from 4.x** — `guides/version-5-upgrade.html.markdown`.
 - **When a resource or argument appeared or changed** — `release-notes/CHANGELOG-5.x.md`.
-- **Reading a secret without storing it in state** — `ephemeral-resources/secretsmanager_secret_version.html.markdown`.
+- **Reading a secret without storing it in state** — `api-reference/ephemeral-resources/secretsmanager_secret_version.html.markdown`.
 
 ## Version notes
 
@@ -38,6 +38,6 @@ Each page's front matter has `subcategory` (the AWS service, e.g. "S3 (Simple St
 
 ## Search tips
 
-- File names drop the `aws_` prefix: `aws_iam_role` → `r/iam_role.html.markdown`.
+- Paths like `r/...` and `d/...` below are under `content/api-reference/`. File names drop the `aws_` prefix: `aws_iam_role` → `r/iam_role.html.markdown`.
 - Sections are always "Example Usage", "Argument Reference", "Attribute Reference", "Import"; arguments are listed as `` * `name` - (Required|Optional) … ``.
 - Search by the AWS service's subcategory name ("S3 (Simple Storage)", "Lambda") to find all its resources.

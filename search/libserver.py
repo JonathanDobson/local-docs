@@ -25,7 +25,7 @@ from typing import Callable, Iterator, NoReturn
 
 from pymilvus import MilvusClient
 
-from search import config
+from search import config, procinfo
 from search.config import Settings
 
 
@@ -64,18 +64,13 @@ def _pid_alive(pid: int) -> bool:
         return False
     except PermissionError:
         return True
-    try:    # a zombie (exited, not yet reaped by its parent) is not running
-        stat = Path(f"/proc/{pid}/stat").read_text()
-        return stat[stat.rindex(")") + 2] != "Z"
-    except (OSError, ValueError, IndexError):
-        return True
+    return not procinfo.is_zombie(pid)  # a zombie (exited, not yet reaped by its parent) is not running
 
 
 def _is_our_milvus(pid: int, slug: str) -> bool:
     """Whether pid is still this library's milvus-lite server (and not an unrelated process reusing the pid)."""
-    try:
-        argv = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
-    except OSError:
+    argv = procinfo.argv(pid)
+    if argv is None:
         return False
     cmd = b" ".join(argv)
     return b"milvus-lite" in cmd and str(lib_dir(slug) / "milvus").encode() in argv

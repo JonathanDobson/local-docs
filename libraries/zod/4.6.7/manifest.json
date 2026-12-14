@@ -1,0 +1,46 @@
+{
+  "name": "Zod",
+  "slug": "zod",
+  "version": "4.6.7",
+  "requested": "zod, latest stable release",
+  "kind": "library",
+  "summary": "TypeScript-first schema validation with static type inference: schema API, Zod Mini, Zod Core (zod/v4/core), codecs, JSON Schema, z.compile(), error customization, v3-to-v4 migration guide.",
+  "homepage": "https://zod.dev",
+  "docs_url": "https://zod.dev/",
+  "license": "MIT",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/colinhacks/zod.git",
+      "ref": "v4.6.7",
+      "path": "packages/docs/content",
+      "commit": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "dest": "content",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/colinhacks/zod/releases",
+      "ref": "v4.6.0..v4.6.7",
+      "dest": "content/release-notes",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "Every page of the zod.dev docs site at tag v4.6.7: intro, basic usage, the full schema API, error customization and formatting, metadata/registries, JSON Schema, codecs, AOT compilation (z.compile), ecosystem, library-author guide, the Zod / Zod Mini / Zod Core package pages, the Zod 4 release notes, v3-to-v4 migration guide and versioning page, and the zod.dev blog (including the Zod 4.5 and 4.6 announcement posts). GitHub release notes for v4.6.0 through v4.6.7.",
+  "gaps": [
+    "Sponsor tiers on index.mdx (<Platinum/>, <Gold/>, <Silver/>, <Bronze/>) and the hero/blog-pill components are site-only React components (logos and links); left unresolved.",
+    "Site-only components left in place: <Tabs>/<Tab> (both the Zod and Zod Mini code variants are kept inline), <Callout>, <Accordions>/<Accordion> (content inline), <ThemedImage> (benchmark/diagram images; images not included), <Tweet> in one blog post (tweet text not included).",
+    "Ecosystem tables show name, link and description only; GitHub star counts are fetched by the live site at build time and are not included.",
+    "Zod 3 docs (v3.zod.dev, packages/docs-v3 in the same repo) are not included; only the v3-to-v4 migration guide (v4/changelog.mdx) and versioning page cover Zod 3.",
+    "Release notes cover only the 4.6 line; earlier 4.x lines are summarised only through the Zod 4 release notes page and the 4.5/4.6 blog posts.",
+    "No generated TypeScript API reference (typedoc); the docs are guide-style pages with code examples."
+  ],
+  "notes": "Version: npm dist-tag latest = 4.6.7, matching the newest GitHub release v4.6.7 (2026-10-12); folder named after the exact tag because the docs were taken from it. The docs source is the Fumadocs site at packages/docs/content in the zod monorepo (same path the local-docs mirror tracks on main). Build-time resolution: the three <include>../snippets/how-z-compile-works.mdx</include> tags (compile.mdx, blog/introducing-z-compile.mdx, blog/zod-4-5.mdx) were replaced by the snippet text from packages/docs/snippets at the same commit; the seven ecosystem components in ecosystem.mdx (<ApiLibraries/>, <FormIntegrations/>, <ZodToX/>, <XToZod/>, <MockingLibraries/>, <PoweredByZod/>, <ZodUtilities/>) were rendered to Markdown tables from the data arrays in packages/docs/components/ecosystem.tsx (one commented-out entry omitted, as on the site). Dropped meta.json (sidebar order) and api.test.ts (a site test). Release notes are the GitHub release bodies, each prefixed with a title and source URL. The v4.6.6 release notes say six malicious commits pushed to main on September 21 with a compromised credential were reverted and never published; this set's tag commit postdates that and only documentation text was taken.",
+  "stats": {
+    "files": 31,
+    "doc_files": 31,
+    "spec_files": 0,
+    "megabytes": 0.44
+  }
+}

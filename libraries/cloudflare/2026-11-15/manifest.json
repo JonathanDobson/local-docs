@@ -1,0 +1,61 @@
+{
+  "name": "Cloudflare developer platform",
+  "slug": "cloudflare",
+  "version": "2026-11-15",
+  "requested": "Cloudflare developer platform docs (Workers incl. Wrangler/runtime APIs/examples, Pages, R2, D1, KV, Durable Objects, Queues, Turnstile, Workers AI, Hyperdrive)",
+  "kind": "service",
+  "summary": "Cloudflare developer platform docs as published on developers.cloudflare.com on 2026-11-15: Workers (Wrangler CLI + configuration, runtime APIs, bindings, Node.js compat, static assets, testing, examples), Pages, R2, D1, KV, Durable Objects, Queues, Turnstile, Workers AI, Hyperdrive, plus their changelog posts.",
+  "homepage": "https://www.cloudflare.com/developer-platform/",
+  "docs_url": "https://developers.cloudflare.com/",
+  "license": "CC-BY-4.0 (cloudflare/cloudflare-docs). Attribution: Cloudflare, Inc., https://github.com/cloudflare/cloudflare-docs",
+  "companions": {
+    "wrangler": "4.162.0"
+  },
+  "sources": [
+    {
+      "type": "other",
+      "url": "https://developers.cloudflare.com/<product>/<page>/index.md (rendered per-page Markdown; page list from https://developers.cloudflare.com/sitemap-0.xml filtered to /workers/, /pages/, /r2/, /d1/, /kv/, /durable-objects/, /queues/, /turnstile/, /workers-ai/, /hyperdrive/)",
+      "ref": "production",
+      "commit": "34d908abc615fdf22eeb386b171b9657b9abcf38",
+      "dest": "content",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/cloudflare/cloudflare-docs.git",
+      "ref": "production",
+      "path": "src/content/docs/<product>, src/content/partials/<product>, src/content/changelog/<product> (used to survey, cross-check and select pages; the stored text is the site's rendering of these files)",
+      "commit": "34d908abc615fdf22eeb386b171b9657b9abcf38",
+      "dest": "content",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://developers.cloudflare.com/changelog/post/<slug>/index.md for every post in src/content/changelog/{workers,pages,r2,d1,kv,durable-objects,queues,turnstile,workers-ai,hyperdrive}/",
+      "ref": "production",
+      "commit": "34d908abc615fdf22eeb386b171b9657b9abcf38",
+      "dest": "content/changelog",
+      "license": "CC-BY-4.0"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "Every published page of the ten products as listed in the site sitemap on 2026-11-15 (1,098 pages: workers 458, workers-ai 140, pages 122, r2 85, hyperdrive 65, durable-objects 58, d1 55, turnstile 45, queues 38, kv 32), including each product's own changelog/release-notes page, all Wrangler command reference pages, the full compatibility-flags list and the Workers AI model catalog pages; plus 315 dated changelog posts tagged with these products (2024-2026).",
+  "gaps": [
+    "The docs are not versioned: this is a snapshot of the live site (production branch at commit 34d908a) on 2026-11-15. Pages change several times a week.",
+    "The Cloudflare REST API reference (the full Cloudflare OpenAPI spec, developers.cloudflare.com/api/) is not included: it is enormous and covers every Cloudflare product. Product pages that describe REST usage in prose are included.",
+    "Other Cloudflare products are not included, even where these pages link to them: Workflows, Vectorize, Containers, Dynamic Workers, Workers for Platforms, AI Gateway, AI Search, Agents SDK, Browser Run, Images, Stream, Email, Analytics Engine, Secrets Store, the Cloudflare CLI (cf) product pages, reference architectures and learning paths. Links to them point at the live site.",
+    "workers/runtime-apis/bindings/worker-loader (Dynamic Worker Loaders) exists in the repo but the site redirects it to the separate Dynamic Workers product, so it is not included; queues/configuration/ has no index page (redirect).",
+    "81 sidebar-only stub files in the repo (pcx_content_type: navigation with an external_link, e.g. workers/runtime-apis/bindings/kv -> /kv/api/) are not pages on the site and are not included; their targets are included where they belong to one of the ten products.",
+    "Wrangler's own release notes (GitHub releases of cloudflare/workers-sdk) are not included; the Workers changelog page links to them. One changelog post dated in the future (2026-12-01 Temporal API) was not yet published and is not included.",
+    "Images, diagrams and videos are not included (Markdown image links point at the live site). Interactive widgets (Workers AI playground, config explorers, diagrams) render as little or no text.",
+    "About 10 section index pages (e.g. r2/platform/_index.md) are only a title on the site (the child list is drawn by a client-side component); their child pages are present.",
+    "Tab labels are not kept in the rendered Markdown: tabbed alternatives appear as consecutive code blocks (e.g. wrangler.jsonc then wrangler.toml; JavaScript then TypeScript then Python; npm then yarn then pnpm)."
+  ],
+  "notes": "Source choice: the pages are Astro/Starlight MDX that the site assembles at build time (<Render> partials, <WranglerConfig> which generates both JSONC and TOML from one block, <TypeScriptExample> which generates JS from TS, <PackageManagers>, <WranglerCommand> which renders command docs from the wrangler package's own command definitions, <ProductReleaseNotes> changelog lists, <CompatibilityFlags>, model catalog data). Re-implementing those from the git source would lose content (WranglerCommand cannot be rendered without running wrangler code), so per the ingest skill the site's own per-page Markdown (<page>/index.md, robots.txt allows it; content-signal ai-input=yes) was fetched instead; partials are already inlined and components unwrapped there. The git repo at the production commit was used to survey sizes and to check that every non-stub source page was fetched. Cleaning: front matter reduced to title, description, source_url and last_updated (from the site's 'Last updated' line); removed the site chrome (skip link, the 'Documentation Index' banner addressed to agents, Copy-as-Markdown line, 'Was this helpful?' footer, 'On this page', logo, JSON-LD block, changelog RSS/back links) and the bare 'npmyarnpnpm' tab-strip line. No other wording changed. Layout mirrors the URL paths: a page with child pages is <path>/_index.md, others <path>.md; pages named release-notes are stored as release-notes/_index.md so search files them as release notes. Changelog posts are under content/changelog/<product>/<date-slug>.md (a post tagged with several products is filed under the product folder it lives in upstream). API-reference folders: upstream paths are kept so each file maps 1:1 to its live URL; runtime/binding API reference lives in workers/runtime-apis/, d1/worker-api/, kv/api/, r2/api/, durable-objects/api/, queues/configuration/javascript-apis.md, pages/functions/api-reference.md (see OVERVIEW). Paths containing /api/ are classed as API reference by search; workers/runtime-apis/ and d1/worker-api/ are not, which was accepted rather than renaming folders away from the site's URLs. wrangler 4.162.0 is the npm 'latest' on 2026-11-15.",
+  "stats": {
+    "files": 1413,
+    "doc_files": 1413,
+    "spec_files": 0,
+    "megabytes": 9.12
+  }
+}

@@ -26,6 +26,16 @@ def root(tmp_path, monkeypatch):
 def _supervisors(root: Path, slug: str) -> list[int]:
     """Pids of `python -m search lib-server <slug>` processes running against this root."""
     pids = []
+    if not Path("/proc").is_dir():
+        # macOS: ps can't show another process's environment, so match on the command line only
+        # (test slugs are made-up names, so a real supervisor won't match).
+        out = subprocess.run(["ps", "-A", "-ww", "-o", "pid=,args="], capture_output=True, text=True).stdout
+        for line in out.splitlines():
+            pid, _, args = line.strip().partition(" ")
+            argv = args.split()
+            if "lib-server" in argv and slug in argv:
+                pids.append(int(pid))
+        return pids
     for p in Path("/proc").iterdir():
         if not p.name.isdigit():
             continue
@@ -281,7 +291,9 @@ def test_supervisor_exit_during_start_is_reported(root):
 
     s = config.load()
     _seed_slug(root, "bad", s.collection, 2)
-    exe = shutil.which("milvus-lite") or str(Path(sys.executable).parent / "milvus-lite")
+    exe = str(Path(sys.executable).parent / "milvus-lite")  # the copy the code runs (store.py, libserver.py)
+    if not Path(exe).exists():
+        exe = shutil.which("milvus-lite") or exe
     with socket.socket() as sk:
         sk.bind(("127.0.0.1", 0))
         port = sk.getsockname()[1]

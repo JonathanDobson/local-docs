@@ -153,3 +153,19 @@ def test_shared_layout_search_unchanged(make_server, monkeypatch):
     assert code == 200
     assert calls == [("client", "hello", None), ("client", "hello", "gitea")]
     assert fake.started == []
+
+
+def test_post_routes_resolve_and_library_start(make_server, monkeypatch):
+    # Both POST endpoints share one do_POST; a second do_POST method would silently
+    # replace the first (this happened in a merge and broke library start).
+    port, fake, _ = make_server("per-library")
+    monkeypatch.setattr(web, "resolve_links", lambda body: {"resolved": body})
+    c = HTTPConnection("127.0.0.1", port, timeout=10)
+    payload = json.dumps({"from": "libraries/gitea/1.22/a.md", "links": ["b.md"]})
+    c.request("POST", "/api/resolve", body=payload, headers={"Content-Type": "application/json"})
+    r = c.getresponse()
+    assert r.status == 200
+    assert json.loads(r.read()) == {"resolved": json.loads(payload)}
+    c.close()
+    assert call(port, "POST", "/api/library/start?slug=gitea") == (202, {"state": "starting"})
+    assert fake.started == ["gitea"]

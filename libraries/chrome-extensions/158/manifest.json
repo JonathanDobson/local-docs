@@ -1,0 +1,46 @@
+{
+  "name": "Chrome Extensions",
+  "slug": "chrome-extensions",
+  "version": "158",
+  "release": "158.0.8127.37",
+  "requested": "Chrome Extensions docs (developer.chrome.com/docs/extensions): Manifest V3 guides, manifest keys, chrome.* API reference; current stable",
+  "kind": "api",
+  "summary": "Building Chrome extensions with Manifest V3: concepts, UI, migration from MV2, manifest keys, permissions list and the full chrome.*/browser.* API reference.",
+  "homepage": "https://developer.chrome.com/docs/extensions",
+  "docs_url": "https://developer.chrome.com/docs/extensions/",
+  "license": "CC-BY-4.0 (content), Apache-2.0 (code samples)",
+  "sources": [
+    {
+      "type": "other",
+      "url": "https://developer.chrome.com/docs/extensions/llms.txt",
+      "ref": "live site, fetched 2026-11-15 (pages last updated up to 2026-11-09)",
+      "path": "per-page Markdown at <page URL>.md.txt for every English page under /docs/extensions/ in https://developer.chrome.com/sitemap.xml, excluding /docs/extensions/mv2/",
+      "dest": "content",
+      "license": "CC-BY-4.0 (content), Apache-2.0 (code samples)"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://developer.chrome.com/docs/extensions/whats-new",
+      "ref": "live site, fetched 2026-11-15",
+      "dest": "content/release-notes/whats-new.md",
+      "license": "CC-BY-4.0"
+    }
+  ],
+  "ingested_at": "2026-11-15",
+  "coverage": "All 211 current English pages under developer.chrome.com/docs/extensions/ except the legacy Manifest V2 section: get-started tutorials, develop (concepts, service workers, UI, migrate to MV3, security/privacy), how-to guides, AI page, support pages, samples index, the What's new log, the manifest key reference, the permissions list and all 87 chrome.* API reference pages.",
+  "gaps": [
+    "Unversioned site: this is a dated snapshot of developer.chrome.com taken 2026-11-15, when Chrome stable was 158.0.8127.37. The docs describe the current stable/extension platform, not a frozen Chrome 158 build; API pages mark per-API minimum versions (e.g. 'Chrome 140+').",
+    "The legacy Manifest V2 docs (/docs/extensions/mv2/, 148 pages incl. the MV2 API reference) are excluded: MV2 is disabled from Chrome 139 and MV2 extensions were removed from the Chrome Web Store on 2026-08-31.",
+    "Chrome Web Store docs (/docs/webstore/: publishing, program policies, the Chrome Web Store API) are a separate section of the site and are not included.",
+    "Extension-related blog posts (/blog/) linked from What's new are not included.",
+    "Images and diagrams are not mirrored; image links point at developer.chrome.com.",
+    "The sample code repository (github.com/GoogleChrome/chrome-extensions-samples) is not included; samples.md is only the site's index of samples."
+  ],
+  "notes": "The pointer repo GoogleChrome/developer.chrome.com (site/en/docs/extensions) is archived (last push 2024-03-14) and no longer matches the live site, and the API reference was always generated from Chromium IDL/JSON rather than stored there, so it was not used. developer.chrome.com (Google DevSite) serves each page as site-rendered Markdown at '<page URL>.md.txt' (listed in /docs/extensions/llms.txt); the page list came from the site's sitemap (English URLs only, ?hl= translations dropped) and matched llms.txt exactly. robots.txt allows these paths. Path mapping: /docs/extensions/reference/* is stored under content/api-reference/* (api/ = chrome.* namespaces, manifest/ = manifest keys, permissions-list.md); other paths keep the site structure; a page with child pages is stored as <path>/_index.md; whats-new moved to content/release-notes/. Each file got front matter (title from llms.txt, source URL) and an H1 title; runs of '<br />' spacer lines were collapsed. No other changes: internal links still point at developer.chrome.com (some with the .md.txt suffix as served). Licence confirmed from the site footer (CC BY 4.0, code samples Apache 2.0). Version: chromiumdash fetch_releases (channel=Stable, platform=Windows) reported milestone 158, version 158.0.8127.37.",
+  "stats": {
+    "files": 211,
+    "doc_files": 211,
+    "spec_files": 0,
+    "megabytes": 1.94
+  }
+}
