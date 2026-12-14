@@ -1,0 +1,63 @@
+{
+  "name": "Model Context Protocol TypeScript SDK (@modelcontextprotocol/sdk)",
+  "slug": "mcp-typescript-sdk",
+  "version": "1.32.2",
+  "requested": "MCP TypeScript SDK at npm latest 1.32.2, the newest release satisfying codebase-semantic-search's ^1.29.0",
+  "kind": "library",
+  "summary": "The official MCP TypeScript SDK, v1.x line (npm '@modelcontextprotocol/sdk') 1.32.2: README, server/client/capabilities/protocol/FAQ guides, all runnable examples (Streamable HTTP stateful and stateless, stdio with outputSchema, SSE compatibility, OAuth, elicitation, tasks), and the full public TypeScript source as searchable pages: McpServer (registerTool, registerResource, registerPrompt, deprecated tool()/resource()/prompt()), low-level Server, StdioServerTransport, StreamableHTTPServerTransport, createMcpExpressApp and hostHeaderValidation, Protocol, types.ts zod schemas (CallToolResult, structuredContent, ToolAnnotations, McpError, ErrorCode, SUPPORTED_PROTOCOL_VERSIONS), Client and client transports, auth; release notes 1.29.0 to 1.32.2; plus the v1-to-v2 migration guide from main.",
+  "homepage": "https://github.com/modelcontextprotocol/typescript-sdk",
+  "docs_url": "https://ts.sdk.modelcontextprotocol.io/",
+  "license": "MIT",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk.git",
+      "ref": "1.32.2",
+      "commit": "3b73021a0a2272c0c04c3917bcdb03398b3ec63f",
+      "path": "README.md, VERSIONING.md, DEPENDENCY_POLICY.md, ROADMAP.md, docs/, src/examples/",
+      "dest": "content/typescript-sdk",
+      "license": "MIT"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk.git",
+      "ref": "1.32.2",
+      "commit": "3b73021a0a2272c0c04c3917bcdb03398b3ec63f",
+      "path": "src/ (excluding examples, tests, fixtures, mocks), package.json",
+      "dest": "content/api-reference",
+      "license": "MIT"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk.git",
+      "ref": "main",
+      "commit": "afbf9de8303246c7af7a60fa5baa5c85fe6e20db",
+      "path": "docs/migration/ (index.md, upgrade-to-v2.md, support-2026-07-28.md), skills/mcp-typescript-sdk-upgrade-to-v2/ (inlined into upgrade-to-v2.md)",
+      "dest": "content/v2-migration",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk/releases",
+      "ref": "v1.29.0, 1.30.0, 1.30.1, 1.31.0, 1.32.0, 1.32.1, 1.32.2",
+      "dest": "content/release-notes",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-12-15",
+  "coverage": "At tag 1.32.2: README, VERSIONING.md, DEPENDENCY_POLICY.md, ROADMAP.md, all five guides in docs/ (server, client, capabilities, protocol, faq), src/examples/ (2 READMEs and 26 .ts examples), and all 61 non-test source files under src/ plus package.json, each .ts file wrapped verbatim in a Markdown page. GitHub release notes for every release from 1.29.0 to 1.32.2 (7 releases). The v1-to-v2 migration guides from the main branch.",
+  "gaps": [
+    "The 1.32.2 tag has no migration guide in docs/; the only migration material is the v1-to-v2 guide (and the v2 2026-07-28 protocol-adoption guide) from main at commit afbf9de, which describes the v2 packages (@modelcontextprotocol/server, @modelcontextprotocol/client), not this package. There is no 1.x-to-1.y migration guide; the release notes' 'Upgrade notes' sections (1.31.0, 1.32.0) are the closest thing.",
+    "The generated TypeDoc site (modelcontextprotocol.github.io/typescript-sdk/) and the rendered v1 docs site (ts.sdk.modelcontextprotocol.io) are not included; the guides they render and the source they are generated from are here instead.",
+    "1.32.2 implements MCP spec revisions up to 2025-11-25 only. The 2026-07-28 spec revision is supported only in the v2 packages (2.5.0, 2026-12-08), which are not included.",
+    "Release v1.29.0 is tagged 'v1.29.0' while later releases drop the 'v'; v1.28.0 and earlier release notes are not included.",
+    "Unreleased .changeset/ entries, tests (src/**/*.test.ts, test/), fixtures, mocks, scripts/ and build config are not included."
+  ],
+  "notes": "1.32.2 is npm latest and the newest 1.x (published 2026-10-23); the repo's main branch is the v2 monorepo, so everything except the migration guides comes from the 1.32.2 tag (identical to the v1.x branch head at ingest: compare ahead_by 0, behind_by 0). Cloned with git at the tag into a scratch dir; nothing executed, no npm install. Each .ts file (and package.json) is wrapped as <name>.ts.md (front matter with the GitHub source URL, then the file verbatim in a fenced block), the same format as twilio-node and stripe-js, because search indexes Markdown and text only. docs/migration/upgrade-to-v2.md on main is assembled by VitePress '<!--@include: ...-->' directives from skills/mcp-typescript-sdk-upgrade-to-v2/SKILL.md (regions intro, codemod, need-help) and its references/*.md; those includes were inlined at the same commit and front matter of included files dropped. The repo's CLAUDE.md (contributor instructions for agents) and v2-migration/index.md's 'Using an LLM agent to migrate' section (npx skills add ...) are directions for coding agents, not for this library: CLAUDE.md was not copied, the index.md section was kept as data.",
+  "stats": {
+    "files": 109,
+    "doc_files": 109,
+    "spec_files": 0,
+    "megabytes": 1.39
+  }
+}

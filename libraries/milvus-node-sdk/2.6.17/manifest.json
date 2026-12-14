@@ -1,0 +1,63 @@
+{
+  "name": "Milvus Node.js SDK (@zilliz/milvus2-sdk-node)",
+  "slug": "milvus-node-sdk",
+  "version": "2.6.17",
+  "requested": "Milvus Node SDK at the version codebase-semantic-search locks (@zilliz/milvus2-sdk-node 2.6.17, newest 2.x)",
+  "kind": "library",
+  "summary": "Official Node.js/TypeScript client for the Milvus vector database (npm @zilliz/milvus2-sdk-node) 2.6.17: README and llms.txt quick starts, the SDK's own guide site (client configuration, schemas, insert/upsert/delete, query/search, hybrid search with RRF/weighted rerankers, iterators, full-text search with BM25 functions, index management, HttpClient, BulkWriter, global cluster, troubleshooting), examples, Milvus's per-method Node SDK API reference for v2.6.x (createCollection, addCollectionField, createIndex, search, hybridSearch, queryIterator, upsert, delete ...), the TypeScript source of the public API (MilvusClient, grpc/ and http/ classes, types/, const/, utils/) as searchable pages, and the v2.6.x release notes.",
+  "homepage": "https://github.com/milvus-io/milvus-sdk-node",
+  "docs_url": "https://milvus.io/api-reference/node/v2.6.x/About.md",
+  "license": "Apache-2.0",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/milvus-io/milvus-sdk-node.git",
+      "ref": "v2.6.17",
+      "commit": "85c757f75e851a7475ab7bff1da2ab8ef5accd34",
+      "path": "README.md, Retry.md, llms.txt, docs/content/ (MDX guides, _meta.js dropped), examples/milvus/ (minus test.ts), examples/LangChain/ (README, LangChain.js), examples/nextjs/ (README, lib/milvus-client.ts, app/api/)",
+      "dest": "content/milvus-sdk-node",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/milvus-io/milvus-sdk-node.git",
+      "ref": "v2.6.17",
+      "commit": "85c757f75e851a7475ab7bff1da2ab8ef5accd34",
+      "path": "milvus/ (except milvus/proto-json/)",
+      "dest": "content/api-reference/milvus",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/milvus-io/web-content.git",
+      "ref": "master",
+      "commit": "db700417e8d4bf956f5c59c76b686a0d0468cd24",
+      "path": "API_Reference/milvus-sdk-node/v2.6.x",
+      "dest": "content/api-reference/web-content",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/milvus-io/milvus-sdk-node/releases (v2.6.0-rc1 to v2.6.17, via gh release view)",
+      "dest": "content/release-notes",
+      "license": "Apache-2.0"
+    }
+  ],
+  "ingested_at": "2026-12-15",
+  "coverage": "README, Retry.md, llms.txt and all 33 MDX guide pages of the SDK's own docs site at tag v2.6.17; the Node examples (plain TypeScript, LangChain, Next.js API routes); all 67 TypeScript files under milvus/ except the generated proto-json, each wrapped verbatim in a Markdown page; the 169-page Node SDK v2.6.x API reference from milvus-io/web-content (the source of milvus.io/api-reference/node/v2.6.x); GitHub release notes for every v2.6.x release (21 releases, including rc and beta).",
+  "gaps": [
+    "2.6.17 (2026-06-02) is the newest 2.x release; npm latest is 3.0.11 (2026-11-23), whose 3.x line is not included.",
+    "web-content has no per-release tags: the v2.6.x API reference is taken from master at the commit above and describes the 2.6.x line as a whole, not 2.6.17 specifically.",
+    "milvus/proto-json/ (about 720 KB of generated JSON from the gRPC .proto files) and the proto/ submodule (milvus-io/milvus-proto, branch 2.6) are not included; the TypeScript request/response types under types/ cover the same surface.",
+    "The generated TypeDoc site (built by doc.js / typedoc.json) is not included; the source it is generated from is here instead.",
+    "Tests (test/), build config, the docs site's Next.js theme code and the Next.js example's UI components are not included.",
+    "Guides for the Milvus server itself (concepts, index types in depth, deployment) are in the separate milvus set (libraries/milvus/3.0), not here."
+  ],
+  "notes": "Tag v2.6.17 resolves to 85c757f75e851a7475ab7bff1da2ab8ef5accd34, the same commit npm records as gitHead for @zilliz/milvus2-sdk-node 2.6.17; the repo is not archived and was pushed 2026-12-02. At that tag package.json declares version 2.6.17 and milvusVersion v2.6.17; the committed sdk.json holds placeholders (v1.0.0 / v2.0.0) that build.js overwrites from package.json at build time, so MilvusClient.sdkInfo in a published build reports the package.json values. Copied with tools/git_docs.sh (web-content) and a shallow clone at the tag (SDK repo); nothing executed, no npm install. Each .ts/.tsx/.js file is wrapped as <name>.ts.md etc. (front matter with the GitHub source URL, then the file verbatim in a fenced block), the same format as the twilio-node set. The MDX guides contain no includes or placeholders; the type-like tags they contain (<ResStatus>, <String>) are TypeScript generics, not site components. The SDK repo's AGENTS.md and CLAUDE.md (contributor instructions addressed to AI agents) were not copied. The README and examples use only placeholder credentials (root/milvus, your-api-key).",
+  "stats": {
+    "files": 315,
+    "doc_files": 315,
+    "spec_files": 0,
+    "megabytes": 1.25
+  }
+}
