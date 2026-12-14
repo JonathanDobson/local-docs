@@ -1,0 +1,47 @@
+{
+  "name": "Node.js",
+  "slug": "nodejs",
+  "version": "24.24.0",
+  "release": "24.24.0",
+  "requested": "Node.js 24 LTS, newest release (v24.24.0)",
+  "kind": "language",
+  "summary": "Node.js 24 LTS ('Krypton') JavaScript runtime, v24.24.0: the full official API reference (every built-in module: fs, path, http, net, child_process, worker_threads, node:test, node:sqlite, TypeScript type stripping, ESM/CommonJS/packages, CLI options, errors, process, stream, events, crypto, util, permissions, globals/Web APIs, deprecations) and the complete 24.x changelog.",
+  "homepage": "https://nodejs.org/",
+  "docs_url": "https://nodejs.org/docs/v24.24.0/api/",
+  "license": "MIT (Node.js licence, LICENSE at tag v24.24.0: 'Copyright Node.js contributors', MIT terms covering the software and associated documentation files)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/nodejs/node.git",
+      "ref": "v24.24.0",
+      "path": "doc/api",
+      "commit": "5ce7963b998f5e944b6f18def1dbe23e7e2e164d",
+      "dest": "content/api-reference",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/nodejs/node.git",
+      "ref": "v24.24.0",
+      "path": "doc/changelogs/CHANGELOG_V24.md",
+      "commit": "5ce7963b998f5e944b6f18def1dbe23e7e2e164d",
+      "dest": "content/release-notes/CHANGELOG_V24.md",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-12-15",
+  "coverage": "All 68 Markdown files of doc/api at tag v24.24.0 (index.md, documentation.md, synopsis.md and one page per module or topic, including cli.md, environment_variables.md, errors.md, deprecations.md, globals.md, esm.md, modules.md, packages.md, module.md, typescript.md, test.md, sqlite.md, permissions.md, quic.md and stream_iter.md), plus the 24.x changelog covering 24.0.0 (2025-05-06) to 24.24.0 (2026-12-09).",
+  "gaps": [
+    "doc/api/all.md and the HTML/JSON API docs are generated at build time and are not in the repository; the per-module Markdown files hold the same text.",
+    "Changelogs of other release lines (CHANGELOG_V22.md, V23 and older) and the top-level CHANGELOG.md index were not taken; only CHANGELOG_V24.md.",
+    "doc/contributing, the nodejs.org website guides and learn pages (nodejs.org/en/learn) are not included.",
+    "npm, corepack and undici have their own documentation, not included; only what the Node.js API docs say about them (corepack.md, globals.md fetch section)."
+  ],
+  "notes": "Taken from the official Markdown source of the API docs at the release tag v24.24.0 (tag object e7b6cdd8, commit 5ce7963b), via tools/git_docs.sh sparse clone. No build-time placeholders were found (no REPLACEME markers remain at a release tag) and doc/api uses no include markers, so nothing was substituted. The HTML comments the doc generator reads were kept as-is: `<!-- YAML ... -->` blocks (added/changed/deprecated version history with PR links, 3,887 of them), `<!--introduced_in=...-->`, `<!-- source_link=... -->`, `<!--type=...-->`, `<!--name=...-->` and `<!--lint ...-->`. Stability index lines are written as `> Stability: N - Label` blockquotes. Of the 25 changelog files fetched, all but CHANGELOG_V24.md were deleted.",
+  "stats": {
+    "files": 69,
+    "doc_files": 69,
+    "spec_files": 0,
+    "megabytes": 5.34
+  }
+}

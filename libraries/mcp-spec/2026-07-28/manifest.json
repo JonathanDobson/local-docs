@@ -1,0 +1,92 @@
+{
+  "name": "Model Context Protocol specification",
+  "slug": "mcp-spec",
+  "version": "2026-07-28",
+  "release": "2026-07-28",
+  "requested": "MCP specification, latest stable revision 2026-07-28",
+  "kind": "spec",
+  "summary": "Model Context Protocol (MCP) spec revision 2026-07-28: stateless base protocol, server/discover, Streamable HTTP and stdio transports, tools, resources, prompts, MRTR, authorization; TypeScript and JSON schema; learn guides, extensions, SEPs.",
+  "homepage": "https://modelcontextprotocol.io",
+  "docs_url": "https://modelcontextprotocol.io/specification/2026-07-28",
+  "license": "Apache-2.0 for specification and schema (some older contributions remain MIT); CC-BY-4.0 for non-specification documentation (repo LICENSE)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol.git",
+      "ref": "2026-07-28",
+      "path": "docs/specification/2026-07-28",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "dest": "content/specification",
+      "license": "Apache-2.0 (some contributions MIT)"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/2026-07-28/docs/specification/2026-07-28/changelog.mdx",
+      "ref": "2026-07-28",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "dest": "content/release-notes/2026-07-28-key-changes.mdx",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/2026-07-28/docs/specification/2025-11-25/changelog.mdx",
+      "ref": "2026-07-28",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "dest": "content/release-notes/2025-11-25-key-changes.mdx",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol.git",
+      "ref": "2026-07-28",
+      "path": "docs/docs/2026-07-28",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "dest": "content/docs",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol.git",
+      "ref": "2026-07-28",
+      "path": "docs/extensions",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "dest": "content/extensions",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol.git",
+      "ref": "2026-07-28",
+      "path": "docs/seps",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "dest": "content/seps",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol.git",
+      "ref": "2026-07-28",
+      "path": "schema/2026-07-28 (schema.ts, schema.json, examples/)",
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "dest": "api",
+      "license": "Apache-2.0 (some contributions MIT)"
+    }
+  ],
+  "ingested_at": "2026-12-15",
+  "coverage": "Every page of specification revision 2026-07-28 in the site navigation (overview, architecture, base protocol, versioning, transports, patterns incl. MRTR/progress/cancellation/subscriptions, authorization, server features, client features, utilities, deprecated-features registry); its Key Changes page and the 2025-11-25 Key Changes page; schema.ts, schema.json and the 129 JSON examples unchanged in api/, plus schema.ts wrapped verbatim with its examples in content/api-reference/schema-ts.md; the 2026-07-28 learn/develop/tutorial/tools docs; the extensions docs (Apps, Auth, Tasks); all 41 rendered SEPs plus their index page.",
+  "gaps": [
+    "Older specification revisions (2025-11-25 and earlier) are not included apart from the 2025-11-25 Key Changes page. 2025-11-25 behaviour that this revision removed (initialize handshake, Mcp-Session-Id sessions, GET SSE stream, Last-Event-ID resumability, tasks in core) is only summarised; a separate mcp-spec/2025-11-25 set would be needed for its full text.",
+    "The site's generated Schema Reference page (docs/specification/2026-07-28/schema.mdx, 726 KB of TypeDoc HTML) is omitted; content/api-reference/schema-ts.md carries the same source and examples.",
+    "The Tasks extension's normative specification lives in a separate repository (github.com/modelcontextprotocol/experimental-ext-tasks) and is not included; only the overview page is.",
+    "Not included: community/governance pages, registry docs, blog, roadmap, examples page, and the docs for other spec revisions.",
+    "Images removed (two PNGs in the spec, docs/images); a few pages still reference them in <img>/<Frame> tags.",
+    "Mintlify components (<Tabs>, <CodeGroup>, <Card>, <Steps>, <Note>, <Warning>) are left in place; their content is inline text and nothing is hidden."
+  ],
+  "notes": "Source is the release tag 2026-07-28 (GitHub release published 2026-07-28) of the official spec repository; the tag points at commit 5f5440bb. Pages are kept as the original .mdx with folder structure preserved; the revision-specific path segment (2026-07-28) was dropped from content/specification and content/docs. The spec changelog was moved to content/release-notes/ and renamed. No snippet includes or build-time placeholders were found in the copied pages; schema.ts uses {@includeCode ./examples/...} tags, whose 126 referenced JSON files are appended after the verbatim source in content/api-reference/schema-ts.md. docs.json was read to confirm every 2026-07-28 spec page in the navigation is present. The root seps/*.md duplicates docs/seps/*.mdx; only the rendered docs/seps copy is kept.",
+  "stats": {
+    "files": 229,
+    "doc_files": 98,
+    "spec_files": 130,
+    "megabytes": 1.95
+  }
+}
