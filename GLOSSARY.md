@@ -504,8 +504,14 @@ downloaded from the internet. marked is the library that turns Markdown into HTM
 and can't change under us. Recorded with its version and licence.
 
 **Licence (of a docs set)** — The terms under which a project's documentation
-may be copied. Recorded in each manifest; local-docs only mirrors docs whose
-licence allows redistribution. This project's own code is MIT (see `LICENSE`).
+may be copied. Recorded in each manifest; local-docs only commits docs whose
+licence allows redistribution, and keeps the rest as a local-only docs set.
+Creative Commons licences are named by their conditions: BY means you must credit
+the author, SA (ShareAlike) means copies must carry the same licence, and NC
+(NonCommercial) forbids commercial use. A licence with NC in it, such as the
+CC BY-NC-SA 3.0 licence on the MongoDB Server manual, is treated as not allowing
+republishing here, so that set is local-only (`libraries/mongodb/`).
+This project's own code is MIT (see `LICENSE`).
 
 **Content Security Policy (CSP)** — A rule the search page sends to the browser
 listing what the page may load. Here: only its own scripts, no remote images or
