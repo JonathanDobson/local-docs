@@ -96,7 +96,7 @@ def for_agent(hits, s, query: str, scope: str = "", body_chars: int = 1500) -> s
         lines = [f"### {i}. {h.library} {h.version} ({h.doc_type}) — {h.breadcrumb}{tag}",
                  f"file: {h.path} lines {h.start_line}-{h.end_line}" + (f" · {src}" if src else "")]
         if h.also:
-            lines.append("same text also in: " + ", ".join(h.also))
+            lines.append("nearly the same text also in: " + ", ".join(h.also))
         if h.source_url:
             lines.append(f"web: {h.source_url}")
         body, used = _cut(h.text, body_chars)

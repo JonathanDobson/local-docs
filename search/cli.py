@@ -4,6 +4,7 @@
   .venv/bin/python -m search down                    stop it (and every library server)
   .venv/bin/python -m search index [slug[/version]]  index new/changed docs (all sets by default)
           [--rebuild]                                drop and rebuild the collection
+          [--repair]                                 also re-index pages whose long lines lost passages
   .venv/bin/python -m search search "question" [-l slug] [-v version] [-k 8] [-t guide|api|release-notes]
           [--mode hybrid|dense|bm25]
   .venv/bin/python -m search stats                   what is indexed
@@ -34,7 +35,7 @@ def _fmt(hits, width: int = 300) -> str:
     for i, h in enumerate(hits, 1):
         snippet = " ".join(h.text.split())[:width]
         conf = f", {h.confidence} {h.sim:.2f}" if h.confidence else ""
-        also = f"\n   same text also in: {', '.join(h.also)}" if h.also else ""
+        also = f"\n   nearly the same text also in: {', '.join(h.also)}" if h.also else ""
         out.append(f"{i}. [{h.library} {h.version} · {h.doc_type}] {h.path}:{h.start_line}-{h.end_line}  (score {h.score:.4f}{conf})\n"
                    f"   {h.breadcrumb}{also}\n   {snippet}")
     if hits and hits[0].confidence == "weak":
@@ -165,6 +166,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("index")
     p.add_argument("selector", nargs="?")
     p.add_argument("--rebuild", action="store_true")
+    p.add_argument("--repair", action="store_true",
+                   help="also re-index unchanged files with long lines cut into several passages")
     p.add_argument("--quiet", action="store_true")
     p = sub.add_parser("search")
     p.add_argument("query")
@@ -208,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"stopped library server {slug}")
     elif a.cmd == "index":
         from search.indexer import index
-        print(json.dumps(index(s, a.selector, a.rebuild, a.quiet)))
+        print(json.dumps(index(s, a.selector, a.rebuild, a.quiet, a.repair)))
     elif a.cmd == "search":
         cmd_search(s, a)
     elif a.cmd == "stats":

@@ -286,11 +286,11 @@ def looks_like_identifier(q: str) -> bool:
 def fuse_rrf(dense: list[Hit], keyword: list[Hit], k: int, dense_weight: float = 1.0) -> list[Hit]:
     """Weighted Reciprocal Rank Fusion: score = dense_weight/(k + dense rank) + 1/(k + keyword rank).
     Done here rather than by Milvus's RRF ranker, which has no per-list weights."""
-    by_id: dict[tuple[str, int, int], Hit] = {}
-    score: dict[tuple[str, int, int], float] = {}
+    by_id: dict[tuple[str, int, int, str], Hit] = {}
+    score: dict[tuple[str, int, int, str], float] = {}
     for lst, w in ((dense, dense_weight), (keyword, 1.0)):
         for r, h in enumerate(lst, 1):
-            key = (h.path, h.start_line, h.end_line)
+            key = (h.path, h.start_line, h.end_line, h.text)    # pieces of one long line share its lines
             if key not in by_id or (by_id[key].vec is None and h.vec is not None):
                 by_id[key] = h
             score[key] = score.get(key, 0.0) + w / (k + r)
@@ -361,13 +361,24 @@ def _cos(a: list[float], b: list[float]) -> float:
     return dot / (na * nb) if na and nb else 0.0
 
 
+_LINK_TARGET = re.compile(r"\]\([^)\s]*\)|https?://\S+")
+
+
+def _numbers(text: str) -> set[str]:
+    """The numbers a reader sees (versions, limits, ports), leaving out those in link addresses."""
+    return set(re.findall(r"\d+(?:\.\d+)*", _LINK_TARGET.sub("] ", text)))
+
+
 def collapse_duplicates(hits: list[Hit], threshold: float) -> list[Hit]:
     """Fold each hit into an earlier, higher-ranked one whose vector is at least
     `threshold` similar (the same text in two places, e.g. Next.js App and Pages
-    Router copies of a page). The kept hit lists the others' paths in `also`."""
+    Router copies of a page). The kept hit lists the others' paths in `also`.
+    Hits that mention different numbers stay apart: embeddings barely see the difference
+    between "upgrade from 6.0" and "upgrade from 7.0", but the reader needs it."""
     kept: list[Hit] = []
     for h in hits:
-        twin = next((k for k in kept if h.vec and k.vec and _cos(h.vec, k.vec) >= threshold), None)
+        twin = next((k for k in kept if h.vec and k.vec and _cos(h.vec, k.vec) >= threshold
+                     and _numbers(h.text) == _numbers(k.text)), None)
         if twin is None:
             kept.append(h)
         elif h.path != twin.path and h.path not in twin.also:

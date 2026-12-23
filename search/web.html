@@ -430,7 +430,7 @@ async function runSearch(st) {
     const path = el("div", "path", `${h.path} : ${h.start_line}–${h.end_line}` + (h.source ? ` · ${h.source}` : ""));
     const also = el("div", "also");
     if (h.also && h.also.length) {
-      also.append("Same text also in: ");
+      also.append("Nearly the same text also in: ");
       h.also.forEach((p, j) => {
         const a = el("a", null, p);
         a.href = "/view?" + new URLSearchParams({ path: p });

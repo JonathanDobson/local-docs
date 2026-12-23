@@ -19,6 +19,7 @@ Run from `~/local-docs`:
 .venv/bin/python -m search up                       # start the Milvus Lite server (auto-started when needed)
 .venv/bin/python -m search index                    # index new/changed files in every docs set
 .venv/bin/python -m search index gitea/28           # just one docs set
+.venv/bin/python -m search index --repair gitea     # once per library, for indexes made before 2026-12-24 (see below)
 .venv/bin/python -m search search "question" -l gitea -k 5
 .venv/bin/python -m search stats                    # collections and chunk counts
 .venv/bin/python -m search eval                     # score against eval/questions.yaml
@@ -28,6 +29,10 @@ Run from `~/local-docs`:
 tools/web.sh start|stop|restart|status              # same page in the background (PID, log in .search/)
 .venv/bin/python -m search down                     # stop the server
 ```
+
+Indexes made before 2026-12-24 kept only one passage of any very long line (a wide table
+row, minified text). `--repair` re-indexes just the pages with such lines, adding what was
+missing; running it again is harmless.
 
 The search page ([web.py](web.py), [web.html](web.html)) has a library filter,
 hybrid / meaning / keyword modes, highlighted matches, and an "Open in file" view
@@ -217,8 +222,10 @@ question set (embeddinggemma, all 60 questions):
   topped out below 0.40. The off-topic questions that scored ≥ 0.60 had a genuinely
   relevant page (Milvus's Kubernetes HPA guide). Thresholds apply only to the model
   in `settings.json`; for any other model the labels are off.
-- **Near-duplicate collapse.** Hits whose vectors are ≥ `dup_sim` (0.97) similar are
-  shown once, listing the other files ("same text also in"). Next.js has many App
+- **Near-duplicate collapse.** Hits whose vectors are ≥ `dup_sim` (0.97) similar and
+  that mention the same numbers (link addresses aside) are shown once, listing the other
+  files ("nearly the same text also in"). The number check keeps pages such as "Upgrade
+  to 7.0" and "Upgrade to 8.0" apart. Next.js has many App
   Router / Pages Router twins. No loss (hybrid MRR 0.733 → 0.734, dense 0.801
   unchanged; a collapsed file still counts as found); the freed slots go to other pages.
 - **Clean cuts and provenance.** Long hits end at a code-block, paragraph or sentence

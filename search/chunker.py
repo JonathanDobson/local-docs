@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -221,5 +222,24 @@ def file_hash(path: Path) -> str:
     return hashlib.sha1(path.read_bytes()).hexdigest()
 
 
-def chunk_id(rel: str, start: int, end: int) -> str:
-    return hashlib.sha1(f"{rel}:{start}:{end}".encode()).hexdigest()[:24]
+def chunk_id(rel: str, start: int, end: int, repeat: int = 0) -> str:
+    """`repeat` counts earlier chunks of the file with the same line range (one long line cut
+    into pieces); it is left out of the first one's id, so ids already stored stay valid."""
+    key = f"{rel}:{start}:{end}" + (f":{repeat}" if repeat else "")
+    return hashlib.sha1(key.encode()).hexdigest()[:24]
+
+
+def chunk_ids(chunks: list[Chunk]) -> list[str]:
+    """A distinct id for each chunk of one file."""
+    seen: Counter[tuple[int, int]] = Counter()
+    ids = []
+    for ch in chunks:
+        lines = (ch.start_line, ch.end_line)
+        ids.append(chunk_id(ch.path, *lines, repeat=seen[lines]))
+        seen[lines] += 1
+    return ids
+
+
+def has_shared_lines(chunks: list[Chunk]) -> bool:
+    """True when two chunks of one file have the same line range."""
+    return len({(ch.start_line, ch.end_line) for ch in chunks}) < len(chunks)

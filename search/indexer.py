@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-from search.chunker import SKIP_NAMES, TEXT_EXT, Chunk, chunk_file, chunk_id, file_hash, identifier_parts
+from search.chunker import SKIP_NAMES, TEXT_EXT, Chunk, chunk_file, chunk_ids, file_hash, has_shared_lines, identifier_parts
 from search import config, libserver, store
 from search.config import Settings
 from search.embed import Embedder
@@ -50,7 +50,7 @@ def _state_path(s: Settings) -> Path:
     return config.DATA / "state" / f"{s.collection}.json"
 
 
-def _index_shared(s: Settings, selector: str | None, rebuild: bool, log) -> dict:
+def _index_shared(s: Settings, selector: str | None, rebuild: bool, log, repair: bool = False) -> dict:
     emb = Embedder(s)
     c = client_for(s, None)
     sp = _state_path(s)
@@ -63,7 +63,7 @@ def _index_shared(s: Settings, selector: str | None, rebuild: bool, log) -> dict
     else:
         state = json.loads(sp.read_text()) if sp.exists() else {}
     c.load_collection(s.collection)
-    stats = _run(s, emb, c, sp, state, docs_sets(selector), selector, log)
+    stats = _run(s, emb, c, sp, state, docs_sets(selector), selector, log, repair=repair)
     stats["collection"] = s.collection
     return stats
 
@@ -73,7 +73,7 @@ def _has_collection_on_disk(s: Settings, slug: str) -> bool:
 
 
 def _index_library(s: Settings, emb: Embedder, slug: str, sets: list[Path], selector: str | None,
-                   rebuild: bool, log) -> dict:
+                   rebuild: bool, log, repair: bool = False) -> dict:
     was_running = bool(libserver.read_server(slug))
     d = libserver.lib_dir(slug)
     sp = d / "state.json"
@@ -93,7 +93,8 @@ def _index_library(s: Settings, emb: Embedder, slug: str, sets: list[Path], sele
         c.load_collection(s.collection)
         # Every flush marks the library used, so a long run is not idle-stopped or evicted mid-index
         # (_run saves state.json at each flush too, so an interrupted run resumes without duplicates).
-        stats = _run(s, emb, c, sp, state, sets, selector, log, on_flush=lambda: libserver.touch(slug))
+        stats = _run(s, emb, c, sp, state, sets, selector, log, on_flush=lambda: libserver.touch(slug),
+                     repair=repair)
         c.flush(s.collection)
         libserver.write_meta(slug, chunks=c.query(s.collection, filter="", output_fields=["count(*)"])[0]["count(*)"])
         return stats
@@ -103,7 +104,7 @@ def _index_library(s: Settings, emb: Embedder, slug: str, sets: list[Path], sele
             libserver.stop(slug)
 
 
-def _index_per_library(s: Settings, selector: str | None, rebuild: bool, log) -> dict:
+def _index_per_library(s: Settings, selector: str | None, rebuild: bool, log, repair: bool = False) -> dict:
     emb = Embedder(s)
     by_slug: dict[str, list[Path]] = {}
     for d in docs_sets(selector):
@@ -111,7 +112,7 @@ def _index_per_library(s: Settings, selector: str | None, rebuild: bool, log) ->
     total = {"files_seen": 0, "files_indexed": 0, "files_removed": 0, "chunks": 0}
     t0 = time.time()
     for slug, sets in by_slug.items():
-        st = _index_library(s, emb, slug, sets, selector, rebuild, log)
+        st = _index_library(s, emb, slug, sets, selector, rebuild, log, repair)
         for k in total:
             total[k] += st[k]
     total["seconds"] = round(time.time() - t0, 1)
@@ -119,15 +120,18 @@ def _index_per_library(s: Settings, selector: str | None, rebuild: bool, log) ->
     return total
 
 
-def index(s: Settings, selector: str | None = None, rebuild: bool = False, quiet: bool = False) -> dict:
+def index(s: Settings, selector: str | None = None, rebuild: bool = False, quiet: bool = False,
+          repair: bool = False) -> dict:
+    """`repair` also re-indexes unchanged files with several chunks on the same lines; indexes
+    made before those chunks had ids of their own kept only one of them."""
     log = (lambda *a: None) if quiet else (lambda *a: print(*a, file=sys.stderr))
     if s.layout == "per-library":
-        return _index_per_library(s, selector, rebuild, log)
-    return _index_shared(s, selector, rebuild, log)
+        return _index_per_library(s, selector, rebuild, log, repair)
+    return _index_shared(s, selector, rebuild, log, repair)
 
 
 def _run(s: Settings, emb: Embedder, c, sp: Path, state: dict[str, str], sets: list[Path],
-         selector: str | None, log, on_flush=None) -> dict:
+         selector: str | None, log, on_flush=None, repair: bool = False) -> dict:
     t0 = time.time()
     stats = {"files_seen": 0, "files_indexed": 0, "files_removed": 0, "chunks": 0}
     seen: set[str] = set()
@@ -142,7 +146,7 @@ def _run(s: Settings, emb: Embedder, c, sp: Path, state: dict[str, str], sets: l
         for (ch, m), v in zip(pending, vecs):
             crumb = m["title"]
             rows.append({
-                "id": chunk_id(ch.path, ch.start_line, ch.end_line),
+                "id": m["id"],
                 "library": m["library"], "version": m["version"], "path": ch.path,
                 "file_hash": m["hash"], "breadcrumb": _clip(crumb, 1000),
                 "start_line": ch.start_line, "end_line": ch.end_line,
@@ -170,12 +174,16 @@ def _run(s: Settings, emb: Embedder, c, sp: Path, state: dict[str, str], sets: l
             seen.add(rel)
             stats["files_seen"] += 1
             h = file_hash(p)
-            if state.get(rel) == h:
+            unchanged = state.get(rel) == h
+            if unchanged and not repair:
                 continue
-            if rel in state:
+            chunks = chunk_file(p, rel)
+            if unchanged and not has_shared_lines(chunks):
+                continue
+            if rel in state and not unchanged:
                 c.delete(s.collection, filter=scope_filter(lib, None, rel))
-            for ch in chunk_file(p, rel):
-                pending.append((ch, {"library": lib, "version": ver, "hash": h,
+            for ch, cid in zip(chunks, chunk_ids(chunks)):
+                pending.append((ch, {"id": cid, "library": lib, "version": ver, "hash": h,
                                      "title": " › ".join(x for x in [label, ch.breadcrumb] if x)}))
             pending_files[rel] = h
             stats["files_indexed"] += 1
