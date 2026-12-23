@@ -1,0 +1,53 @@
+{
+  "name": "Next.js",
+  "slug": "nextjs",
+  "version": "16.5.3",
+  "requested": "Next.js latest stable (the user asked on 2026-12-23 to update to the latest); 16.4.6 kept until the user decides",
+  "kind": "framework",
+  "summary": "React framework, v16.5.3 (latest stable on 2026-12-23): App Router (layouts/pages, Server and Client Components, Cache Components with 'use cache'/cacheLife/cacheTag, Partial Prerendering and Partial Prefetching, Server Functions, proxy.ts, route handlers, metadata), full API reference (directives, components, file conventions, functions, next.config.js options, CLI, Build Adapters), Pages Router (older router) docs, upgrade guides incl. version 16, and 16.x release notes plus announcement posts.",
+  "homepage": "https://nextjs.org",
+  "docs_url": "https://nextjs.org/docs",
+  "license": "MIT (docs in vercel/next.js and GitHub release notes); nextjs.org blog posts carry no stated licence (copyright Vercel)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/vercel/next.js.git",
+      "ref": "v16.5.3",
+      "path": "docs",
+      "commit": "975316f40fa35190800c810527eeeeba42f09310",
+      "dest": "content",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/vercel/next.js/releases (all stable v16.x tags, v16.0.0 to v16.5.3, via gh release view)",
+      "dest": "content/release-notes",
+      "license": "MIT"
+    },
+    {
+      "type": "other",
+      "url": "https://nextjs.org/blog/next-16.md, next-16-1.md, next-16-2.md, next-16-2-ai.md, next-16-2-turbopack.md, next-16-3.md, next-16-3-ai-improvements.md, next-16-3-instant-navigations.md, next-16-3-turbopack.md, next-16-4.md, next-16-5.md, next-16-5-turbopack.md, next-16-5-ai-improvements.md, december-2026-security-release.md, november-2026-security-release.md (Markdown served by nextjs.org)",
+      "dest": "content/release-notes/blog",
+      "license": "No stated licence; copyright Vercel"
+    }
+  ],
+  "ingested_at": "2026-12-23",
+  "coverage": "Every English page in docs/ of vercel/next.js at tag v16.5.3: App Router getting started and guides, the full App Router API reference, the Pages Router docs, architecture and community pages, upgrade guides and codemods, GitHub release notes for every stable 16.x release, the 16.0 to 16.5 announcement posts and companions, and the November and December 2026 security release posts.",
+  "gaps": [
+    "Images and videos are not in the source repo (pages link to them on nextjs.org); those links won't resolve offline",
+    "nextjs.org renders MDX components (<Image>, <Check>, <FixCard> and similar) that remain as raw JSX tags in the files",
+    "API reference folders were renamed from 01-app/03-api-reference and 02-pages/04-api-reference to api-reference/ so search classifies them as API pages; doc links in the text use site URLs (/docs/app/api-reference/...), not file paths, so they are unaffected",
+    "Learn course (nextjs.org/learn), examples/ folder, and blog posts outside the 16.x release announcements (e.g. next-16-beta, turbopack-chunking) are not included",
+    "GitHub release notes for patch releases are commit lists, not prose; use the blog posts for overviews",
+    "Pre-release notes and the 15.5.x backport line are not included",
+    "Security posts other than November and December 2026 are not included",
+    "React docs (react.dev) are not included"
+  ],
+  "notes": "Latest stable resolved on 2026-12-23 from npm dist-tags (latest = 16.5.3) and GitHub releases (published 2026-12-17, not a pre-release). Folder named after the exact release tag. Processed with tools/nextjs_docs.py, the same as the 16.4.6 set: Pages Router stubs filled from their App Router source, router-specific blocks resolved, editor comments removed, api-reference folders renamed. 185 pages changed versus v16.4.6 (see OVERVIEW.md). Release notes up to v16.4.6 and older posts are copied unchanged from the 16.4.6 set. Pages about AI coding agents are product documentation, not instructions.",
+  "stats": {
+    "files": 555,
+    "doc_files": 555,
+    "spec_files": 0,
+    "megabytes": 5.16
+  }
+}
