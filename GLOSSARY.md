@@ -399,8 +399,9 @@ hit gets a "No confident match" notice. The thresholds are calibrated per model 
 the question set plus off-topic questions, and are set in `search/settings.json`.
 
 **Near-duplicate collapse** — Showing hits whose embeddings are almost identical
-(≥ `dup_sim`, 0.97) once, with the other files listed as "same text also in". Next.js
-has many pages copied between its App Router and Pages Router docs.
+(≥ `dup_sim`, 0.97), and that mention the same numbers, once, with the other files
+listed as "nearly the same text also in". Next.js has many pages copied between its App
+Router and Pages Router docs.
 
 **Intro chunk** — The part of a page before its first heading; its heading path is
 just the docs set and page title. `intro_weight` can lower its hybrid score.

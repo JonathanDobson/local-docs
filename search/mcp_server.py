@@ -60,7 +60,7 @@ def docs_search(query: str, library: str | None = None, version: str | None = No
             such as an error message.
 
     Results show each hit's file, line range and upstream commit, a confidence label, any
-    other files with the same text ("same text also in"), and where a long hit was cut.
+    other files with nearly the same text ("nearly the same text also in"), and where a long hit was cut.
     """
     from search import store
     d = _deps()
