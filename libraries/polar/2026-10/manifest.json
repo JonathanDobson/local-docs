@@ -1,0 +1,45 @@
+{
+  "name": "Polar",
+  "slug": "polar",
+  "version": "2026-10",
+  "requested": "polar.sh docs (online payments); first ingested 2026-12-23, refreshed 2026-12-30",
+  "kind": "api",
+  "summary": "Merchant of record for digital products: checkout sessions, one-time orders, subscriptions, usage-based billing, refunds, disputes, webhooks, customer portal, SDKs, CLI, sandbox, fees and seller rules, REST API.",
+  "homepage": "https://polar.sh",
+  "docs_url": "https://polar.sh/docs",
+  "license": "Apache-2.0",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/polarsource/polar.git",
+      "ref": "main",
+      "path": "docs",
+      "commit": "d042fbe58fa19fb6370152a2036fa735712bb07b",
+      "dest": "content",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "openapi",
+      "url": "https://github.com/polarsource/polar/blob/main/docs/openapi/2026-10.openapi.json",
+      "ref": "main",
+      "commit": "d042fbe58fa19fb6370152a2036fa735712bb07b",
+      "dest": "api/2026-10.openapi.json",
+      "license": "Apache-2.0"
+    }
+  ],
+  "ingested_at": "2026-12-30",
+  "coverage": "All guides, the product and API changelogs, and the REST API for version 2026-10.",
+  "gaps": [
+    "Docs aren't tagged per release; taken from main on 2026-12-30",
+    "The specs for API versions 2026-04 and 2027-01 (current from January 11, 2027) are left out; content/release-notes/api.mdx says what changes",
+    "Webhook payloads are only in the spec's Webhook*Payload schemas (api/schemas.md)",
+    "Images are left out"
+  ],
+  "notes": "The folder is named after the API version the guides use. Upstream changelog/ is filed as content/release-notes/. Pages under content/api-reference/ and some SDK adapter pages import text from content/snippets/, where {version} stands for 2026-10: read it there. Removed the docs repo's README, .gitignore, site config and theme files.",
+  "stats": {
+    "files": 204,
+    "doc_files": 203,
+    "spec_files": 1,
+    "megabytes": 4.35
+  }
+}
