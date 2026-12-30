@@ -38,7 +38,7 @@
     }
   ],
   "ingested_at": "2026-12-31",
-  "coverage": "167 command pages (all git-* commands including plumbing, plus git, gitk, gitweb, scalar), 8 pages on files and syntax, 20 guides and the user manual, 12 how-to articles, and the 2.98.0 release notes. English.",
+  "coverage": "167 command pages (all git-* commands including plumbing, plus git, gitk, gitweb, scalar), 8 pages on files and syntax, 20 guides (the user manual is one of them), 12 how-to articles, and the 2.98.0 release notes. English.",
   "gaps": [
     "The Pro Git book (git-scm.com/book) is not included: its licence is CC BY-NC-SA 3.0, which does not allow commercial use",
     "Pages for people who develop Git itself are left out: Documentation/technical/, gitformat-*, gitprotocol-*, gitremote-helpers, MyFirstContribution, MyFirstObjectWalk, SubmittingPatches, CodingGuidelines, ReviewingGuidelines, DecisionMaking, ToolsForGit, and the how-tos coordinate-embargoed-releases, maintain-git, new-command and recover-corrupted-object-harder. Mentions of these pages stay as plain text without a link",
