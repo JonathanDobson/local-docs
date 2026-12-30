@@ -1,0 +1,71 @@
+---
+title: "Command reference"
+sidebarTitle: "Reference"
+description: "Every command, argument and flag of the Polar CLI"
+---
+
+{/* Generated from the CLI by `pnpm --filter @polar-sh/cli docs:generate`. Do not edit by hand. */}
+
+Each command has its own page. Run any command with `--help` to see the same information in your terminal.
+
+```bash
+polar <subcommand> [flags]
+```
+
+## CLI commands
+
+- [`polar auth`](/integrate/cli/reference/auth) Manage your Polar sessions and active organization
+- [`polar agent`](/integrate/cli/reference/agent) Set up coding agents to build with Polar
+- [`polar config`](/integrate/cli/reference/config) Manage your billing configuration
+- [`polar docs`](/integrate/cli/reference/docs) Search and read the Polar documentation from the terminal
+- [`polar webhook`](/integrate/cli/reference/webhook) Test webhooks against your local server
+- [`polar update`](/integrate/cli/reference/update) Update the CLI to the latest release. With --plugins, also update the Polar plugins and skills in your coding agents
+
+## API resources
+
+- [`polar benefit_grants`](/integrate/cli/reference/benefit_grants)
+- [`polar benefits`](/integrate/cli/reference/benefits)
+- [`polar checkout_links`](/integrate/cli/reference/checkout_links)
+- [`polar checkouts`](/integrate/cli/reference/checkouts)
+- [`polar custom_fields`](/integrate/cli/reference/custom_fields)
+- [`polar customer_meters`](/integrate/cli/reference/customer_meters)
+- [`polar customer_seats`](/integrate/cli/reference/customer_seats)
+- [`polar customers`](/integrate/cli/reference/customers)
+- [`polar discounts`](/integrate/cli/reference/discounts)
+- [`polar disputes`](/integrate/cli/reference/disputes)
+- [`polar event_types`](/integrate/cli/reference/event_types)
+- [`polar events`](/integrate/cli/reference/events)
+- [`polar files`](/integrate/cli/reference/files)
+- [`polar license_keys`](/integrate/cli/reference/license_keys)
+- [`polar meters`](/integrate/cli/reference/meters)
+- [`polar metrics`](/integrate/cli/reference/metrics)
+- [`polar orders`](/integrate/cli/reference/orders)
+- [`polar organization_domains`](/integrate/cli/reference/organization_domains)
+- [`polar organizations`](/integrate/cli/reference/organizations)
+- [`polar payments`](/integrate/cli/reference/payments)
+- [`polar products`](/integrate/cli/reference/products)
+- [`polar refunds`](/integrate/cli/reference/refunds)
+- [`polar subscriptions`](/integrate/cli/reference/subscriptions)
+- [`polar webhooks`](/integrate/cli/reference/webhooks)
+
+## Global flags
+
+These flags work with every command.
+
+| Flag | Type | Description |
+| --- | --- | --- |
+| `--help`, `-h` | `boolean` | Show help information |
+| `--version`, `-v` | `boolean` | Show version information |
+| `--completions` | `<bash\|zsh\|fish\|powershell\|sh\|pwsh>` | Print shell completion script (choices: bash, zsh, fish, powershell, sh, pwsh) |
+| `--log-level` | `<all\|trace\|debug\|info\|warn\|warning\|error\|fatal\|none>` | Sets the minimum log level (choices: all, trace, debug, info, warn, warning, error, fatal, none) |
+| `--json` | `boolean` | Print the result as JSON |
+
+## Environment variables
+
+The CLI reads these from your environment.
+
+| Variable | Description |
+| --- | --- |
+| `POLAR_ACCESS_TOKEN` | Use this token instead of polar auth login: an organization access token, or an OAuth or agent access token |
+| `POLAR_ENVIRONMENT` | Environment of POLAR_ACCESS_TOKEN: sandbox or production. Defaults to production |
+| `POLAR_CLI_TELEMETRY_OPTOUT` | Set to 1 to turn off anonymous telemetry. DO_NOT_TRACK=1 works too |
