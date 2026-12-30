@@ -1,0 +1,71 @@
+---
+title: IntersectionObserver
+slug: Web/API/IntersectionObserver
+page-type: web-api-interface
+browser-compat: api.IntersectionObserver
+---
+
+The **`IntersectionObserver`** interface of the [Intersection Observer API](/en-US/docs/Web/API/Intersection_Observer_API) provides a way to asynchronously observe changes in the intersection of a target element with an ancestor element or with a top-level document's viewport. The ancestor element or viewport is referred to as the root.
+
+When an `IntersectionObserver` is created, it's configured to watch for given ratios of visibility within the root. The configuration cannot be changed once the `IntersectionObserver` is created, so a given observer object is only useful for watching for specific changes in degree of visibility; however, you can watch multiple target elements with the same observer.
+
+## Constructor
+
+- `IntersectionObserver()`
+  - : Creates a new `IntersectionObserver` object which will execute a specified callback function when it detects that a target element's visibility has crossed one or more thresholds.
+
+## Instance properties
+
+- `IntersectionObserver.delay` _(read-only)_ _(experimental)_
+  - : An integer indicating the minimum delay between notifications from this observer.
+- `IntersectionObserver.root` _(read-only)_
+  - : The `Element` or `Document` whose bounds are used as the bounding box when testing for intersection. If no `root` value was passed to the constructor or its value is `null`, the top-level document's viewport is used.
+- `IntersectionObserver.rootMargin` _(read-only)_
+  - : An offset rectangle applied to the root's bounding box when calculating intersections, effectively shrinking or growing the root for calculation purposes. The value returned by this property may not be the same as the one specified when calling the constructor as it may be changed to match internal requirements. Each offset can be expressed in pixels (`px`) or percentages (`%`). The default is "0px 0px 0px 0px".
+- `IntersectionObserver.scrollMargin` _(read-only)_
+  - : An offset rectangle applied to each scroll container on the path from intersection root to target, effectively shrinking or growing the clip rectangles used to calculate intersections.
+    The value returned by this property may not be the same as the one specified when calling the constructor.
+- `IntersectionObserver.thresholds` _(read-only)_
+  - : A list of thresholds, sorted in increasing numeric order, where each threshold is a ratio of intersection area to bounding box area of an observed target. Notifications for a target are generated when any of the thresholds are crossed for that target. If no value was passed to the constructor, 0 is used.
+- `IntersectionObserver.trackVisibility` _(read-only)_ _(experimental)_
+  - : A boolean indicating whether this `IntersectionObserver` is checking that the target does not have compromised visibility.
+
+## Instance methods
+
+- `IntersectionObserver.disconnect()`
+  - : Stops the `IntersectionObserver` object from observing any target.
+- `IntersectionObserver.observe()`
+  - : Tells the `IntersectionObserver` a target element to observe.
+- `IntersectionObserver.takeRecords()`
+  - : Returns an array of `IntersectionObserverEntry` objects for all observed targets.
+- `IntersectionObserver.unobserve()`
+  - : Tells the `IntersectionObserver` to stop observing a particular target element.
+
+## Examples
+
+```js
+const intersectionObserver = new IntersectionObserver((entries) => {
+  // If intersectionRatio is 0, the target is out of view
+  // and we do not need to do anything.
+  if (entries[0].intersectionRatio <= 0) return;
+
+  loadItems(10);
+  console.log("Loaded new items");
+});
+// start observing
+intersectionObserver.observe(document.querySelector(".scrollerFooter"));
+```
+
+## Specifications
+
+_The specification table is generated from browser-compat data and is not included in this offline copy (browser-compat key: `api.IntersectionObserver`); see the live page: <https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver#specifications>_
+
+## Browser compatibility
+
+_Browser compatibility data is not included in this offline copy (browser-compat key: `api.IntersectionObserver`); see the live page: <https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver#browser_compatibility>_
+
+## See also
+
+- `MutationObserver`
+- `PerformanceObserver`
+- `ResizeObserver`
