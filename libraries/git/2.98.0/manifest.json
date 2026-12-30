@@ -1,0 +1,57 @@
+{
+  "name": "Git",
+  "slug": "git",
+  "version": "2.98.0",
+  "requested": "git, newest stable release: command pages, guides and release notes",
+  "kind": "tool",
+  "summary": "Git 2.98.0 manual: every user-facing command page (switch, restore, stash, commit, branch, diff, fetch, clone, bundle, rebase, ...), git-config, file formats users edit (gitignore, gitattributes, githooks, ...), guides (tutorial, everyday Git, FAQ, glossary, workflows, user manual, merge conflicts), planned Git 3.0 breaking changes and the 2.98.0 release notes.",
+  "homepage": "https://git-scm.com/",
+  "docs_url": "https://git-scm.com/docs",
+  "license": "GPL-2.0-only (COPYING, copied unchanged into this folder)",
+  "sources": [
+    {
+      "type": "other",
+      "url": "https://www.kernel.org/pub/software/scm/git/git-htmldocs-2.98.0.tar.xz",
+      "ref": "v2.98.0",
+      "commit": "dec13ab65fd1479d0d70a320aeac692fd289dcf2",
+      "sha256": "4e60669613ddf2a06ffb68f8ea2d7010b2292133c07f25aece3552f13d365ab9",
+      "dest": "content",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/git/git.git",
+      "ref": "v2.98.0",
+      "path": "Documentation/RelNotes/2.98.0.adoc",
+      "commit": "dec13ab65fd1479d0d70a320aeac692fd289dcf2",
+      "dest": "content/release-notes",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/git/git.git",
+      "ref": "v2.98.0",
+      "path": "COPYING",
+      "commit": "dec13ab65fd1479d0d70a320aeac692fd289dcf2",
+      "dest": "COPYING",
+      "license": "GPL-2.0-only"
+    }
+  ],
+  "ingested_at": "2026-12-31",
+  "coverage": "167 command pages (all git-* commands including plumbing, plus git, gitk, gitweb, scalar), 8 pages on files and syntax, 20 guides and the user manual, 12 how-to articles, and the 2.98.0 release notes. English.",
+  "gaps": [
+    "The Pro Git book (git-scm.com/book) is not included: its licence is CC BY-NC-SA 3.0, which does not allow commercial use",
+    "Pages for people who develop Git itself are left out: Documentation/technical/, gitformat-*, gitprotocol-*, gitremote-helpers, MyFirstContribution, MyFirstObjectWalk, SubmittingPatches, CodingGuidelines, ReviewingGuidelines, DecisionMaking, ToolsForGit, and the how-tos coordinate-embargoed-releases, maintain-git, new-command and recover-corrupted-object-harder. Mentions of these pages stay as plain text without a link",
+    "Internal helper pages are left out: git-sh-setup, git-sh-i18n, git-sh-i18n--envsubst, git-mergetool--lib, git-credential-cache--daemon, git-remote-helpers",
+    "Only the 2.98.0 release notes are included, not those of older releases",
+    "The release notes say that gittutorial-2 was removed, but the v2.98.0 tag and the published HTML still contain it, so it is kept",
+    "The pages describe Git 2.98.0. An installed Git can be older (macOS ships its own build) and may lack options described here: compare with `git --version` and `git <command> -h`"
+  ],
+  "notes": "2.98.0 is the newest stable release (tagged 2026-12-21; git-scm.com lists it as the latest source release). The version jumps from 2.56 to 2.98 on purpose: the release notes call it 'the antepenultimate release to prepare for' Git 3.0. Source: the HTML documentation archive the Git project publishes for each release (git-htmldocs, checked against the published sha256sums), because there the project's own build has already resolved includes, conditionals and linkgit macros. Its AsciiDoc sources of git-switch, git-stash, git-diff, git-commit, git-clone, git-bundle and git-restore, and the 2.98.0 release notes, were compared with the v2.98.0 tag and are identical. Changes made: HTML converted to Markdown; option lists became bullet lists; adjacent code fragments joined (`git` `switch` -> `git switch`); placeholders such as <branch> written as code; links between manual pages point to files in this set; links within a page became plain text; the closing 'GIT: Part of the git(1) suite' section dropped from each manual page; zero-width spaces removed. Release notes: underlined headings became # headings. Folders (commands, files-and-syntax, guides) are this library's grouping.",
+  "stats": {
+    "files": 208,
+    "doc_files": 208,
+    "spec_files": 0,
+    "megabytes": 3.57
+  }
+}
