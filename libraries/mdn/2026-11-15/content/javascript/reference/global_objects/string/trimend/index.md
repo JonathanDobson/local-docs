@@ -1,0 +1,77 @@
+---
+title: String.prototype.trimEnd()
+short-title: trimEnd()
+slug: Web/JavaScript/Reference/Global_Objects/String/trimEnd
+page-type: javascript-instance-method
+browser-compat: javascript.builtins.String.trimEnd
+sidebar: jsref
+---
+
+The **`trimEnd()`** method of `String` values removes whitespace from the end of this string and returns a new string, without modifying the original string. `trimRight()` is an alias of this method.
+
+```js interactive-example
+const greeting = "   Hello world!   ";
+
+console.log(greeting);
+// Expected output: "   Hello world!   ";
+
+console.log(greeting.trimEnd());
+// Expected output: "   Hello world!";
+```
+
+## Syntax
+
+```js-nolint
+trimEnd()
+
+trimRight()
+```
+
+### Parameters
+
+None.
+
+### Return value
+
+A new string representing `str` stripped of whitespace from its end (right side). Whitespace is defined as [white space](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#white_space) characters plus [line terminators](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#line_terminators).
+
+If the end of `str` has no whitespace, a new string is still returned (essentially a copy of `str`).
+
+### Aliasing
+
+After `trim()` was standardized, engines also implemented the non-standard method `trimRight`. However, for consistency with `padEnd()`, when the method got standardized, its name was chosen as `trimEnd`. For web compatibility reasons, `trimRight` remains as an alias to `trimEnd`, and they refer to the exact same function object. In some engines this means:
+
+```js
+String.prototype.trimRight.name === "trimEnd";
+```
+
+## Examples
+
+### Using trimEnd()
+
+The following example trims whitespace from the end of `str`, but not from its start.
+
+```js
+let str = "   foo  ";
+
+console.log(str.length); // 8
+
+str = str.trimEnd();
+console.log(str.length); // 6
+console.log(str); // '   foo'
+```
+
+## Specifications
+
+_The specification table is generated from browser-compat data and is not included in this offline copy (browser-compat key: `javascript.builtins.String.trimEnd`); see the live page: <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trimEnd#specifications>_
+
+## Browser compatibility
+
+_Browser compatibility data is not included in this offline copy (browser-compat key: `javascript.builtins.String.trimEnd`); see the live page: <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trimEnd#browser_compatibility>_
+
+## See also
+
+- [Polyfill of `String.prototype.trimEnd` in `core-js`](https://core-js.io/docs/features/ecmascript/string-regexp)
+- [es-shims polyfill of `String.prototype.trimEnd`](https://www.npmjs.com/package/string.prototype.trimend)
+- `String.prototype.trim()`
+- `String.prototype.trimStart()`

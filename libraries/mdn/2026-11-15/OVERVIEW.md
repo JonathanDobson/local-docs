@@ -1,15 +1,15 @@
-# MDN Web Docs — HTML, HTTP, selected Web APIs (snapshot 2026-11-15)
+# MDN Web Docs — HTML, HTTP, JavaScript, selected Web APIs (snapshot 2026-11-15)
 
 English MDN Web Docs pages about the web platform: HTML (elements, attributes,
 forms), HTTP (headers, status codes, methods, caching, cookies, CSP, CORS), the
-Learn section about web forms, selected Web APIs (Fetch, FormData, URL, History,
+Learn section about web forms, parts of the JavaScript guide and reference, selected Web APIs (Fetch, FormData, URL, History,
 View Transitions, IntersectionObserver, Web Storage, EventSource, Streams,
 AbortController, Page Visibility, Web Crypto, Service Worker, Push, Notifications,
 Background Synchronization, Web Animations, `HTMLMediaElement`), seven CSS pages, and
 browser extensions (WebExtensions). MDN is a living document with no releases, so this set is a
 snapshot of the [`mdn/content`](https://github.com/mdn/content) `main` branch at
 commit `bbab8819f2226fc65cd5f38112856e0dc8010471` (2026-11-15). The first eight
-sections match the user's `~/.mavis/docs.local/mdn-*` mirror; HTML, HTTP, forms, CSS
+sections match the user's `~/.mavis/docs.local/mdn-*` mirror; HTML, HTTP, forms, JavaScript, CSS
 and the other Web APIs were added on 2026-12-31 from the same commit. Pages are MDN's own
 Markdown source; KumaScript macros were rendered to plain Markdown (see
 `manifest.json` `notes`). **Browser-compatibility and specification tables are not
@@ -34,6 +34,9 @@ URL path under `https://developer.mozilla.org/en-US/docs/`), `page-type`
 | `content/learn-forms/` | MDN's Learn section about web forms, one folder per lesson, plus `html_forms/` ("Forms and buttons in HTML") |
 | `content/http/reference/` | `headers/<name>/` (`content-security-policy/<directive>/` for each CSP directive), `status/<code>/`, `methods/<name>/` |
 | `content/http/guides/` | `caching/`, `cookies/`, `csp/`, `cors/` (with `errors/` for each CORS error message), `redirections/`, `conditional_requests/`, `authentication/`, `mime_types/`, … |
+| `content/javascript/guide/` | The JavaScript guide: `modules/`, `using_promises/`, `functions/`, `working_with_objects/`, `equality_comparisons_and_sameness/`, … |
+| `content/javascript/reference/` | `global_objects/` with `string/`, `array/`, `promise/`, `date/`, `intl/`, `json/`, `map/`, `set/`, `error/` (one folder per member); `operators/` and `statements/` (`async_function/`, `await/`, `import/`, `export/`, `optional_chaining/`, `nullish_coalescing/`, …) |
+| `content/web-api-reference/structured-clone/` | `window/structuredclone/`, `web_workers_api/structured_clone_algorithm/` |
 | `content/security/` | Short implementation guides: `cookies/`, `cors/`, `csp/` |
 | `content/css/` | Only `at-rules/view-transition/`, `at-rules/media/prefers-color-scheme/`, `at-rules/media/prefers-reduced-motion/`, `properties/aspect-ratio/`, `properties/object-fit/`, `selectors/invalid/`, `selectors/user-invalid/` |
 | `content/web-api-reference/forms/` | `formdata/`, `formdataevent/`, `submitevent/`, `htmlformelement/`, `htmlinputelement/`, `htmldialogelement/`, `validitystate/` |
@@ -75,6 +78,10 @@ belong to; the rest of those interfaces is not in this set.
 | Scripts: `async`, `defer`, modules | `html/reference/elements/script/index.md` |
 | HTTP caching, `no-cache` against `no-store`, `stale-while-revalidate` | `http/guides/caching/index.md`, `http/reference/headers/cache-control/index.md` |
 | Cookies: `HttpOnly`, `SameSite`, `Secure`, `Max-Age` | `http/guides/cookies/index.md`, `http/reference/headers/set-cookie/index.md`, `web-api-reference/cookies/document/cookie/index.md` |
+| `async`/`await`, promises, `Promise.all()` | `javascript/reference/statements/async_function/index.md`, `javascript/guide/using_promises/index.md`, `javascript/reference/global_objects/promise/` |
+| `import` and `export` | `javascript/guide/modules/index.md`, `javascript/reference/statements/import/index.md` |
+| Length of a text, emoji and code units | `javascript/reference/global_objects/string/length/index.md` |
+| Dates and numbers in the reader's language | `javascript/reference/global_objects/intl/` |
 | Content Security Policy, nonces | `http/guides/csp/index.md`, `http/reference/headers/content-security-policy/` |
 | CORS, preflight requests, an error message in the console | `http/guides/cors/index.md`, `http/guides/cors/errors/` |
 | What a status code means | `http/reference/status/<code>/index.md` |
