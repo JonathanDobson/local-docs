@@ -31,7 +31,8 @@ without `-v`, hits from 7.0 come too, and defaults changed in 6.0 (such as `stri
 - **Narrowing, type guards, `never`** → `handbook/handbook-v2/Narrowing.md`
 - **Generics, `keyof`, conditional and mapped types** → `handbook/handbook-v2/Type Manipulation/`
 - **`Partial`, `Pick`, `Omit`, `Record`, `ReturnType`, `Awaited`** → `handbook/reference/Utility Types.md`
-- **Props and children of components, `.tsx`, the `jsx` option** → `handbook/tutorials/React.md`, `handbook/reference/JSX.md`
+- **Props and children of components, `.tsx`, the `jsx` option** → `handbook/reference/JSX.md` (`handbook/tutorials/React.md` is only a list of links). How to type
+  props, hooks and events in React is explained in the `react` set, `libraries/react/19/content/learn/typescript.md`
 - **What an option does, and its default** → `tsconfig-reference/options/<optionName>.md`
 - **`include`, `exclude`, `extends` in `tsconfig.json`** → `handbook/project-config/tsconfig.json.md`
 - **`module` and `moduleResolution` (`bundler`, `nodenext`)** → `handbook/modules-reference/Reference.md`, `handbook/modules-reference/guides/Choosing Compiler Options.md`
