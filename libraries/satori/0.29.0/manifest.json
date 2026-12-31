@@ -1,0 +1,61 @@
+{
+  "name": "Satori",
+  "slug": "satori",
+  "version": "0.29.0",
+  "requested": "The Satori inside Next.js 16.5.3 (next/dist/compiled/@vercel/og, 1.0.1)",
+  "kind": "library",
+  "summary": "Turns HTML and CSS into SVG, used by ImageResponse for preview (Open Graph) images: supported CSS, images, fonts, emoji, languages, default element styles.",
+  "homepage": "https://github.com/vercel/satori",
+  "docs_url": "https://github.com/vercel/satori#documentation",
+  "license": "MPL-2.0",
+  "companions": {
+    "@vercel/og": "1.0.1"
+  },
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/vercel/satori",
+      "ref": "0.29.0",
+      "commit": "b712d5b88a2e72495f5b8f3f0d97d52ee50d3836",
+      "path": "README.md, src/handler/presets.ts",
+      "dest": "content",
+      "license": "MPL-2.0"
+    },
+    {
+      "type": "package",
+      "url": "https://registry.npmjs.org/satori/-/satori-0.29.0.tgz",
+      "ref": "0.29.0",
+      "path": "dist/index.d.ts",
+      "dest": "content/api-reference/types.md",
+      "license": "MPL-2.0"
+    },
+    {
+      "type": "package",
+      "url": "https://registry.npmjs.org/@vercel/og/-/og-1.0.1.tgz",
+      "ref": "1.0.1",
+      "path": "README.md",
+      "dest": "content/vercel-og.md",
+      "license": "MPL-2.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/vercel/satori/releases",
+      "ref": "0.25.0 to 0.29.0",
+      "dest": "content/release-notes",
+      "license": "MPL-2.0"
+    }
+  ],
+  "coverage": "The whole README with the table of supported CSS, the default styles per HTML element, the types of satori(), the README of @vercel/og 1.0.1, and recent release notes.",
+  "gaps": [
+    "The table of supported CSS comes from the README and is not complete: padding, for example, is not in it, but the code handles it.",
+    "Links to the online playground were removed from the table."
+  ],
+  "notes": "How the version was found: packages/next/src/compiled/@vercel/og/index.node.js at Next.js tag v16.5.3 names satori@0.29.0 in its file paths, and @vercel/og 1.0.1 on npm depends on exactly satori 0.29.0. The HTML table of the README was turned into one Markdown table per group.",
+  "ingested_at": "2026-12-31",
+  "stats": {
+    "files": 5,
+    "doc_files": 5,
+    "spec_files": 0,
+    "megabytes": 0.03
+  }
+}
