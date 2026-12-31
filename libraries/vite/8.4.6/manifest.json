@@ -1,0 +1,35 @@
+{
+  "name": "Vite",
+  "slug": "vite",
+  "version": "8.4.6",
+  "requested": "Vite 8 (labs use 8.4.6), main guides and config reference",
+  "kind": "tool",
+  "summary": "Dev server and build tool: guides (features, env, assets, build, deploy, SSR, plugins, migration from v7) and the full config reference.",
+  "homepage": "https://vite.dev",
+  "docs_url": "https://vite.dev/guide/",
+  "license": "MIT",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/vitejs/vite",
+      "ref": "v8.4.6",
+      "commit": "b7d48ab6fa701064221b49f1fb1c4bd653b5af9b",
+      "path": "docs/guide, docs/config, docs/blog, packages/vite/CHANGELOG.md",
+      "dest": "content",
+      "license": "MIT"
+    }
+  ],
+  "coverage": "Guides, the complete config reference, the announcements of 8.0, 8.1 and 8.4, and the changelog from 8.0.0 to 8.4.6.",
+  "gaps": [
+    "Not included: the Environment API guides (for framework authors), the breaking-changes pages (docs/changes) and older announcements.",
+    "Pictures, audio and links to video lessons were removed."
+  ],
+  "notes": "VitePress marks were turned into Markdown: callouts became quotes, tab labels became file names or tool names above the code. Commit and issue links were removed from the changelog.",
+  "ingested_at": "2026-12-31",
+  "stats": {
+    "files": 31,
+    "doc_files": 31,
+    "spec_files": 0,
+    "megabytes": 0.43
+  }
+}

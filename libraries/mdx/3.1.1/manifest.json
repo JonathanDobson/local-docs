@@ -1,0 +1,42 @@
+{
+  "name": "MDX",
+  "slug": "mdx",
+  "version": "3.1.1",
+  "requested": "MDX 3, for @mdx-js/loader and @mdx-js/react 3.1.1",
+  "kind": "library",
+  "summary": "Markdown with JSX: syntax, integrations (webpack, Next.js, Vite), passing your own components, MDXProvider, compile options, plugins, troubleshooting.",
+  "homepage": "https://mdxjs.com",
+  "docs_url": "https://mdxjs.com/docs/",
+  "license": "MIT",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/mdx-js/mdx",
+      "ref": "3.1.1",
+      "commit": "50aa8df0b027c893dec9f97a2b7c51539e9f1a4b",
+      "path": "docs, packages/*/readme.md",
+      "dest": "content",
+      "license": "MIT"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/mdx-js/mdx/releases",
+      "ref": "3.0.0 to 3.1.1",
+      "dest": "content/release-notes",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-12-31",
+  "coverage": "All docs, guides and migration guides of the site at tag 3.1.1, the API pages (readmes) of all nine @mdx-js packages, the v3 announcement, and release notes 3.0.0 to 3.1.1.",
+  "gaps": [
+    "Not included: playground, sponsor, support and contribute pages, and blog posts before v3.",
+    "3.2.0 came out on 2026-12-30 and is not covered."
+  ],
+  "notes": "Site-only parts were turned into plain Markdown: notes became quotes, fold-out sections became bold headings with their content, and the table of components became one section per element. Hidden type-checking lines in code samples were left out, as on the site.",
+  "stats": {
+    "files": 32,
+    "doc_files": 32,
+    "spec_files": 0,
+    "megabytes": 0.23
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "React Router",
+  "slug": "react-router",
+  "version": "8.5.5",
+  "requested": "React Router 8.5.5",
+  "kind": "framework",
+  "summary": "Routing for React in framework, data and declarative mode: routes, links, loaders, actions, params, pending UI, hooks and components, file routes, upgrade guides.",
+  "homepage": "https://reactrouter.com",
+  "docs_url": "https://reactrouter.com/home",
+  "license": "MIT",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/remix-run/react-router",
+      "ref": "react-router@8.5.5",
+      "commit": "d4bd6c3d8dfc34c4bb8fe4f0329edbf02e38585d",
+      "path": "docs, CHANGELOG.md",
+      "dest": "content",
+      "license": "MIT"
+    }
+  ],
+  "coverage": "All docs of the tag: start guides for the three modes, how-to, explanation, tutorials, upgrading and the whole API, plus the release notes from 8.0.0 to 8.5.5.",
+  "gaps": [
+    "Pages that have no text in the source are left out: search params how-to, route matching, location, server and client execution, and folder index pages.",
+    "Community pages and the generated reference on api.reactrouter.com are not included."
+  ],
+  "notes": "The folder docs/api is filed as api-reference. Site-only marks were turned into Markdown: the mode label became \"Applies to these modes: …\", callouts became quotes, file names stand above code.",
+  "ingested_at": "2026-12-31",
+  "stats": {
+    "files": 183,
+    "doc_files": 183,
+    "spec_files": 0,
+    "megabytes": 0.87
+  }
+}

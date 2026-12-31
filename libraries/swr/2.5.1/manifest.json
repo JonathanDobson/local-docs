@@ -1,0 +1,43 @@
+{
+  "name": "SWR",
+  "slug": "swr",
+  "version": "2.5.1",
+  "requested": "SWR 2.5.1",
+  "kind": "library",
+  "summary": "React hooks for data fetching: useSWR, revalidation, mutation, pagination, cache, Suspense, Next.js and React Server Components, API options.",
+  "homepage": "https://swr.vercel.app",
+  "docs_url": "https://swr.vercel.app/docs",
+  "license": "Apache-2.0 (docs), MIT (release notes)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/vercel/swr-site",
+      "ref": "main",
+      "commit": "93073b17935bfd21056b3fc4b600a4330ce229e1",
+      "path": "content, lib/examples.ts",
+      "dest": "content",
+      "license": "Apache-2.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/vercel/swr/releases",
+      "ref": "v2.5.0, v2.5.1",
+      "dest": "content/release-notes",
+      "license": "MIT"
+    }
+  ],
+  "ingested_at": "2026-12-31",
+  "coverage": "All 29 English pages: docs, API, the six examples with their code, the posts for 1.0 and 2.0, and the release notes of 2.5.0 and 2.5.1.",
+  "gaps": [
+    "The docs site is not tagged per release. Its content last changed on 2026-09-10, after 2.5.1 (2026-08-12) and before any 2.6 release.",
+    "Videos and the interactive diagrams (pagination, infinite loading, cache, getting started) are not included.",
+    "Release notes between 2.0 and 2.5.0 are not included."
+  ],
+  "notes": "Changed from the source: MDX components were turned into Markdown (callouts became quotes, examples were filled in from lib/examples.ts), and front matter became a heading and an introduction.",
+  "stats": {
+    "files": 31,
+    "doc_files": 31,
+    "spec_files": 0,
+    "megabytes": 0.13
+  }
+}
