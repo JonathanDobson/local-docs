@@ -1,0 +1,35 @@
+{
+  "name": "SQLite",
+  "slug": "sqlite",
+  "version": "3.53.1",
+  "requested": "SQLite 3.53.1, the version inside Node.js 26.3.0",
+  "kind": "application",
+  "summary": "SQL database in one file: SQL language, types and STRICT tables, foreign keys, indexes, transactions, WAL and locking, PRAGMA, backup, limits, error codes, JSON, full-text search.",
+  "homepage": "https://sqlite.org",
+  "docs_url": "https://sqlite.org/docs.html",
+  "license": "Public domain (sqlite.org/copyright.html: \"All of the code and documentation in SQLite has been dedicated to the public domain by the authors.\")",
+  "sources": [
+    {
+      "type": "other",
+      "url": "https://sqlite.org/2026/sqlite-doc-3530100.zip",
+      "ref": "3.53.1",
+      "dest": "content",
+      "license": "Public domain",
+      "sha256": "9fd060bf7dd8c2c78e7411d06fb81dc8aaa059eb61eec80c65e0658a8545b433"
+    }
+  ],
+  "ingested_at": "2026-12-31",
+  "coverage": "The pages about the SQL language, types, tables, transactions, files, settings, error codes, query planning and the command-line shell, with the release notes of 3.53.0 and 3.53.1.",
+  "gaps": [
+    "The C interface is not included (also: compile-time options, virtual tables, most extensions, file format, bytecode, session extension). Links to those pages go to sqlite.org.",
+    "Syntax diagrams are pictures on the site. Here only the words of each diagram are kept, in drawing order: which parts are optional or repeat is not visible.",
+    "backup.md explains the C backup API. For SQL, see VACUUM INTO in sql/lang_vacuum.md."
+  ],
+  "notes": "HTML pages from the official documentation archive of this exact release, converted to Markdown and sorted into folders by topic. File names are the names on sqlite.org.",
+  "stats": {
+    "files": 91,
+    "doc_files": 91,
+    "spec_files": 0,
+    "megabytes": 1.54
+  }
+}
