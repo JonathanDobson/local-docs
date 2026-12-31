@@ -1,0 +1,44 @@
+---
+title: "ReadableStream: locked property"
+short-title: locked
+slug: Web/API/ReadableStream/locked
+page-type: web-api-instance-property
+browser-compat: api.ReadableStream.locked
+---
+
+> **Note:** This feature is available in Web Workers.
+
+The **`locked`** read-only property of the `ReadableStream` interface returns whether or not the readable stream is locked to a reader.
+
+A readable stream can have at most one active reader at a time, and is locked to that reader until it is released.
+A reader might be obtained using [`ReadableStream.getReader()`](/en-US/docs/Web/API/ReadableStream/getReader) and released using the reader's `releaseLock()` method.
+
+## Value
+
+A boolean value indicating whether or not the readable stream is locked.
+
+## Examples
+
+```js
+const stream = new ReadableStream({
+  // …
+});
+
+const reader = stream.getReader();
+
+stream.locked;
+// should return true, as the stream has been locked to a reader
+```
+
+## Specifications
+
+_The specification table is generated from browser-compat data and is not included in this offline copy (browser-compat key: `api.ReadableStream.locked`); see the live page: <https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream/locked#specifications>_
+
+## Browser compatibility
+
+_Browser compatibility data is not included in this offline copy (browser-compat key: `api.ReadableStream.locked`); see the live page: <https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream/locked#browser_compatibility>_
+
+## See also
+
+- `ReadableStream()` constructor
+- [Using readable streams](/en-US/docs/Web/API/Streams_API/Using_readable_streams)

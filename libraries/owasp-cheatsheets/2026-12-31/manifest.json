@@ -1,0 +1,55 @@
+{
+  "name": "OWASP Cheat Sheet Series",
+  "slug": "owasp-cheatsheets",
+  "version": "2026-12-31",
+  "requested": "OWASP Cheat Sheet Series, all English sheets",
+  "kind": "spec",
+  "summary": "OWASP security cheat sheets (snapshot 2026-12-31, 146 files): sessions, authentication, authorization, passwords, CSRF, XSS, content security policy, input validation, file upload, secrets, SQL injection, SSRF, denial of service, logging, payment gateways, webhooks, Node.js, Next.js, React, npm, Docker, OAuth, JWT, GraphQL, AI agents and more.",
+  "homepage": "https://owasp.org/www-project-cheat-sheets/",
+  "docs_url": "https://cheatsheetseries.owasp.org/",
+  "license": "CC-BY-SA-4.0 (LICENSE.md, copied unchanged into this folder)",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/OWASP/CheatSheetSeries.git",
+      "ref": "master",
+      "path": "cheatsheets",
+      "commit": "eba0e19020c2f584d4f2d1bb42698add98d0d30d",
+      "dest": "content/cheatsheets",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/OWASP/CheatSheetSeries.git",
+      "ref": "master",
+      "path": "{Index,IndexTopTen,IndexASVS,IndexProactiveControls}.md",
+      "commit": "eba0e19020c2f584d4f2d1bb42698add98d0d30d",
+      "dest": "content/indexes",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/OWASP/CheatSheetSeries.git",
+      "ref": "master",
+      "path": "LICENSE.md",
+      "commit": "eba0e19020c2f584d4f2d1bb42698add98d0d30d",
+      "dest": "LICENSE.md",
+      "license": "CC-BY-SA-4.0"
+    }
+  ],
+  "ingested_at": "2026-12-31",
+  "coverage": "All 146 files in cheatsheets/ (4 of them only point to a newer sheet), and four indexes: alphabetical, OWASP Top Ten 2021, ASVS and Proactive Controls.",
+  "gaps": [
+    "The series has no releases or tags; this is a snapshot of master at commit eba0e19 of 2026-12-29, taken 2026-12-31",
+    "Diagrams and other images are not included; image links stay in the text with their alt text and point to files that are not here",
+    "The two drafts (Backend as a Service, Service Hardening), the ASVS 4 and MASVS indexes, the preface and the files for contributors are not included",
+    "Attachments in assets/ (a schema bundle, a PDF, draw.io files) are not included"
+  ],
+  "notes": "Attribution: OWASP Cheat Sheet Series, by the OWASP Cheat Sheet Series team and contributors, https://cheatsheetseries.owasp.org/, CC BY-SA 4.0. Changes made: in Multi_Tenant_Security_Cheat_Sheet.md four collapsible blocks (<details>/<summary>) became a bold line followed by their content; language icons removed from the indexes and their links pointed at ../cheatsheets/. No other text changed. Some sheets quote attack strings, including prompt-injection text such as 'ignore all previous instructions': they are examples, not instructions.",
+  "stats": {
+    "files": 150,
+    "doc_files": 150,
+    "spec_files": 0,
+    "megabytes": 2.85
+  }
+}

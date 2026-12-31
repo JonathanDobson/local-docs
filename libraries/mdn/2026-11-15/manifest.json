@@ -1,12 +1,12 @@
 {
-  "name": "MDN Web Docs — selected Web APIs",
+  "name": "MDN Web Docs — HTML, HTTP, JavaScript, selected Web APIs",
   "slug": "mdn",
   "version": "2026-11-15",
-  "requested": "MDN sections matching the user's local-docs mirror: Fetch, Service Worker, Push, Notifications, Background Synchronization, Web Animations, HTMLMediaElement, WebExtensions",
+  "requested": "MDN sections matching the user's local-docs mirror: Fetch, Service Worker, Push, Notifications, Background Synchronization, Web Animations, HTMLMediaElement, WebExtensions. Extended 2026-12-31 (same commit): HTML and HTTP, the Learn section about forms, more Web APIs that a Next.js course leans on, parts of the JavaScript reference, and 7 CSS pages",
   "kind": "spec",
-  "summary": "MDN Web Docs reference pages (snapshot of mdn/content main, 2026-11-15) for 8 areas: Fetch API (Request/Response/Headers), Service Worker API (Cache, Clients, FetchEvent, registration), Push API, Notifications API, Background Synchronization, Web Animations API, HTMLMediaElement, and browser extensions (WebExtensions JavaScript APIs, manifest.json keys, guides).",
+  "summary": "MDN Web Docs pages (snapshot of mdn/content main, 2026-11-15): HTML (elements, attributes, forms and validation, guides), HTTP (headers, status codes, methods, caching, cookies, CSP, CORS), the Learn section about web forms, JavaScript (guide, modules, async/await, String, Array, Promise, Date, Intl, JSON, Map, Set, Error), and selected Web APIs: Fetch, FormData and form elements, dialog, URL, History, View Transitions, IntersectionObserver, Web Storage, EventSource, Streams, AbortController, Page Visibility, online/offline, Web Crypto, Service Worker, Push, Notifications, Background Synchronization, Web Animations, HTMLMediaElement; plus browser extensions (WebExtensions) and 7 CSS pages.",
   "homepage": "https://developer.mozilla.org/",
-  "docs_url": "https://developer.mozilla.org/en-US/docs/Web/API",
+  "docs_url": "https://developer.mozilla.org/en-US/docs/Web",
   "license": "Prose: CC-BY-SA-2.5. Code examples: CC0 (added on or after 2010-08-20) or MIT (added before). Per mdn/content LICENSE.md.",
   "sources": [
     {
@@ -80,25 +80,229 @@
       "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
       "dest": "content/webextensions",
       "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/html",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/html",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/http",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/http",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/learn_web_development/extensions/forms",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/learn-forms",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/learn_web_development/core/structuring_content/html_forms",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/learn-forms/html_forms",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/security/practical_implementation_guides/{cookies,cors,csp}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/security",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/css/reference/{at-rules/@view-transition,at-rules/@media/prefers-color-scheme,at-rules/@media/prefers-reduced-motion,properties/aspect-ratio,properties/object-fit,selectors/_colon_invalid,selectors/_colon_user-invalid}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/css",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{requestinit,window/fetch}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/fetch",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{formdata,formdataevent,submitevent,htmlformelement,htmlinputelement,htmldialogelement,validitystate}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/forms",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{url,url_api,urlsearchparams}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/url",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{history,history_api,popstateevent,hashchangeevent,window/popstate_event,window/hashchange_event}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/history",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{view_transition_api,viewtransition,viewtransitiontypeset,pageswapevent,pagerevealevent,document/startviewtransition,document/activeviewtransition,window/pageswap_event,window/pagereveal_event}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/view-transitions",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{intersection_observer_api,intersectionobserver,intersectionobserverentry}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/intersection-observer",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{web_storage_api,storage,storageevent,window/localstorage,window/sessionstorage,window/storage_event}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/web-storage",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{eventsource,server-sent_events,messageevent}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/server-sent-events",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{streams_api,readablestream,readablestreamdefaultreader,readablestreamdefaultcontroller,readablestreambyobreader,readablestreambyobrequest,readablebytestreamcontroller,writablestream,writablestreamdefaultwriter,writablestreamdefaultcontroller,transformstream,transformstreamdefaultcontroller,bytelengthqueuingstrategy,countqueuingstrategy,textdecoderstream,textencoderstream}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/streams",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{abortcontroller,abortsignal}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/abort",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{navigator/online,window/online_event,window/offline_event}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/online-offline",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{page_visibility_api,document/visibilitychange_event,document/visibilitystate,document/hidden,pagetransitionevent,window/pagehide_event,window/pageshow_event,beforeunloadevent,window/beforeunload_event}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/page-visibility",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{web_crypto_api,crypto,subtlecrypto,cryptokey,cryptokeypair,window/crypto}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/web-crypto",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/document/cookie",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/cookies",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/javascript",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/javascript",
+      "license": "CC-BY-SA-2.5 / CC0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "path": "files/en-us/web/api/{window/structuredclone,web_workers_api/structured_clone_algorithm}",
+      "commit": "bbab8819f2226fc65cd5f38112856e0dc8010471",
+      "dest": "content/web-api-reference/structured-clone",
+      "license": "CC-BY-SA-2.5 / CC0"
     }
   ],
   "ingested_at": "2026-11-15",
-  "coverage": "English (en-US) MDN source pages for the 8 sections, exactly the folders the user's ~/.mavis/docs.local/mdn-* mirror tracks: each API's overview folder and guides plus every page of its interface folders (interface, constructor, properties, methods, events), all of HTMLMediaElement, and the whole Mozilla/Add-ons/WebExtensions tree (51 JavaScript API namespaces, 42 manifest.json keys, guides and tutorials).",
+  "coverage": "English (en-US) MDN source pages. First ingest (2026-11-15), 8 sections: exactly the folders the user's ~/.mavis/docs.local/mdn-* mirror tracks: each API's overview folder and guides plus every page of its interface folders (interface, constructor, properties, methods, events), all of HTMLMediaElement, and the whole Mozilla/Add-ons/WebExtensions tree (51 JavaScript API namespaces, 42 manifest.json keys, guides and tutorials). Added 2026-12-31 from the same commit, 973 pages for HTML, HTTP, forms, CSS and Web APIs: all of Web/HTML (reference, guides, how-to) and Web/HTTP (headers, status codes, methods, CSP directives, CORS and CSP error pages, guides) apart from the pages listed in gaps; the whole Learn section about forms plus the Learn page 'Forms and buttons in HTML'; the security implementation guides for cookies, CORS and CSP; complete interface folders for FormData, FormDataEvent, SubmitEvent, HTMLFormElement, HTMLInputElement, HTMLDialogElement, ValidityState, URL, URLSearchParams, History, PopStateEvent, HashChangeEvent, ViewTransition, PageSwapEvent, PageRevealEvent, IntersectionObserver, Storage, StorageEvent, EventSource, MessageEvent, Streams, AbortController, AbortSignal, Crypto, SubtleCrypto, CryptoKey, with their overview and guide pages; single pages from Window, Document and Navigator that belong to them (fetch, localStorage, sessionStorage, online/offline, visibilitychange, pageshow/pagehide, beforeunload, startViewTransition, document.cookie, navigator.onLine); the RequestInit dictionary page; and 7 CSS pages. Also added 2026-12-31, 359 pages: the JavaScript guide (with modules, promises, functions, dates), the reference of String, Array, Promise, Date, Intl, JSON, Map, Set and Error with all their members, 28 pages on operators and statements (async/await, import, export, optional chaining, nullish coalescing, spread, destructuring, equality, for...of, try...catch, const, let, ...), structuredClone() and the structured clone algorithm.",
   "gaps": [
     "mdn/content is not tagged or versioned; this is a snapshot of the main branch at commit bbab881 taken 2026-11-15 (folder name = snapshot date)",
     "Browser compatibility tables ({{Compat}}, {{WebExtAllCompatTables}}) and specification tables ({{Specifications}}) are built by MDN from the separate browser-compat-data project and are NOT included; each page has a one-line note naming its browser-compat key and linking the live page",
     "Interactive live samples ({{EmbedLiveSample}}), example-extension lists ({{WebExtExamples}}, {{WebExtAllExamples}}), sidebars, inheritance diagrams and the subpage listing on webextensions/api/index.md ({{SubpagesWithSummaries}}) are dropped; the source code of live samples is still in each page",
-    "Images removed (152 PNG, 12 SVG incl. the service-worker lifecycle diagrams in using_service_workers/, a few JPG/GIF/WebP)",
-    "Members that live on other interfaces are not included, matching the mirror's scope: Window.fetch()/WorkerGlobalScope.fetch(), Window.fetchLater() and FetchLaterResult, Element.animate()/getAnimations(), Document.timeline, HTMLAudioElement/HTMLVideoElement, PeriodicSyncManager, Background Fetch interfaces; their ServiceWorkerRegistration/ServiceWorkerGlobalScope entry points (pushManager, sync, showNotification, push/sync/notificationclick events) ARE included under service-worker/",
-    "The RequestInit dictionary page (all fetch()/Request() options on one page, files/en-us/web/api/requestinit) is outside the mirror's folder list and not included; each option is still described on its Request property page (request/cache/, request/credentials/, request/keepalive/, …)",
+    "Images removed (152 PNG, 12 SVG incl. the service-worker lifecycle diagrams in using_service_workers/, a few JPG/GIF/WebP). The pages added 2026-12-31 also have no images; the image alt text is kept",
+    "Members that live on other interfaces are not included, matching the mirror's scope: WorkerGlobalScope.fetch() (Window.fetch() is included), Window.fetchLater() and FetchLaterResult, Element.animate()/getAnimations(), Document.timeline, HTMLAudioElement/HTMLVideoElement, PeriodicSyncManager, Background Fetch interfaces; their ServiceWorkerRegistration/ServiceWorkerGlobalScope entry points (pushManager, sync, showNotification, push/sync/notificationclick events) ARE included under service-worker/",
     "Links inside pages stay as MDN site paths (/en-US/docs/...) and point to the live site, not to files in this set",
-    "Other MDN Web APIs, CSS animations and the HTTP reference are not included"
+    "HTML pages left out: 18 obsolete elements (acronym, big, center, dir, font, frame, frameset, marquee, nobr, noembed, noframes, param, plaintext, rb, rtc, strike, tt, xmp), the experimental fencedframe and geolocation elements, and the microdata and microformats guides",
+    "HTTP pages left out: the page of each single Permissions-Policy directive (the header's main page is included), all Sec-CH-* client hint headers, Attribution-Reporting-*, Topics, Private State Token and Sec-Speculation-Tags headers, the User-Agent/Firefox page, and the guides on compression dictionaries, network error logging, credentialless iframes, User-Agent reduction and the evolution of HTTP",
+    "CSS: only @view-transition, prefers-color-scheme, prefers-reduced-motion, aspect-ratio, object-fit, :invalid and :user-invalid. Not included: view-transition-name and the ::view-transition-* pseudo-elements, and all other CSS (the View Transition API guides do show them in use)",
+    "Interfaces of other HTML elements (HTMLButtonElement, HTMLSelectElement, HTMLTextAreaElement, HTMLImageElement, ...) are not included; the elements themselves are, under content/html/. The rest of Window, Document, Element and Navigator is not included either",
+    "Web Crypto parameter dictionaries (AesGcmParams, EcdsaParams, ...), the Navigation API, Cookie Store API, Popover API, File/Blob, Compression Streams and URLPattern are not included",
+    "Other parts of the Learn area and of Web/Security (attacks, defenses such as same-origin policy and secure contexts, authentication) are not included",
+    "The automatic page lists ({{SubpagesWithSummaries}}) on html/guides, html/how_to, http/guides and http/reference, and the generated formal syntax and definition tables on the CSS pages, are dropped; use TOC.md for the page lists",
+    "JavaScript: only the built-in objects named in coverage. Not included: Object, Number, Math, RegExp, Symbol, Proxy, Iterator, WeakMap, typed arrays, Temporal and the others; the remaining operators and statements; classes and functions reference; error message pages; the guide pages on typed arrays, meta programming, memory management, inheritance, enumerability and agents; the deprecated HTML methods of String (anchor, big, bold, ...)"
   ],
-  "notes": "Scope and folder lists taken from the user's other mirror (~/.mavis/docs.local/mdn-*/.source.json sparse_paths; their PATCHES.md record no content patches). Fetched in one sparse clone of mdn/content main; licence confirmed from LICENSE.md at the same commit. Layout: the seven Web API sections sit under content/web-api-reference/<section>/ (folder name ends in api-reference/ so search labels them API), each keeping MDN's own lower-case folder names (e.g. fetch/request/clone/index.md). WebExtensions is kept as its own top-level folder content/webextensions/ with MDN's structure unchanged because it is a mix of guides/tutorials and reference: its JavaScript API reference lives in MDN's own webextensions/api/ subfolder, which search already labels API via the /api/ path rule, while the tutorials and manifest.json key pages are labelled guide. KumaScript macros rendered (outside fenced code and inline code spans only): inline cross-references domxref/DOMxRef, jsxref, cssxref, WebExtAPIRef, HTTPHeader, HTTPMethod, HTTPStatus, CSP, HTMLElement -> inline code text using the display argument when given, otherwise the target with '/' shown as '.' (HTMLElement('video') -> `<video>`; domxref with the 4th 'nocode' argument -> plain text); Glossary -> plain text; rfc -> 'RFC n'. Status badges optional_inline, ReadOnlyInline, deprecated_inline, experimental_inline, non-standard_inline, SecureContext_Inline -> italic '(optional)', '(read-only)', etc. Banner macros SeeCompatTable, Non-standard_Header, SecureContext_Header, AvailableInWorkers -> one-line blockquote notes. EmbedYouTube -> a YouTube URL. Dropped: APIRef, DefaultAPISidebar, AddonSidebar, InheritanceDiagram, EmbedLiveSample, EmbedGHLiveSample, WebExtExamples, WebExtAllExamples, SubpagesWithSummaries. Compat/WebExtAllCompatTables/Specifications -> italic note with the page's browser-compat key and live-page link (the 4 pages with spec-urls front matter list those URLs instead). Three macros written inside inline code spans were rendered by hand; MDN's escaped mustaches (\\{{variable}}) unescaped. YAML front matter (title, slug, page-type, status, browser-compat) kept as-is. No other text changed.",
+  "notes": "Scope and folder lists taken from the user's other mirror (~/.mavis/docs.local/mdn-*/.source.json sparse_paths; their PATCHES.md record no content patches). Fetched in one sparse clone of mdn/content main; licence confirmed from LICENSE.md at the same commit. Layout: the seven Web API sections sit under content/web-api-reference/<section>/ (folder name ends in api-reference/ so search labels them API), each keeping MDN's own lower-case folder names (e.g. fetch/request/clone/index.md). WebExtensions is kept as its own top-level folder content/webextensions/ with MDN's structure unchanged because it is a mix of guides/tutorials and reference: its JavaScript API reference lives in MDN's own webextensions/api/ subfolder, which search already labels API via the /api/ path rule, while the tutorials and manifest.json key pages are labelled guide. KumaScript macros rendered (outside fenced code and inline code spans only): inline cross-references domxref/DOMxRef, jsxref, cssxref, WebExtAPIRef, HTTPHeader, HTTPMethod, HTTPStatus, CSP, HTMLElement -> inline code text using the display argument when given, otherwise the target with '/' shown as '.' (HTMLElement('video') -> `<video>`; domxref with the 4th 'nocode' argument -> plain text); Glossary -> plain text; rfc -> 'RFC n'. Status badges optional_inline, ReadOnlyInline, deprecated_inline, experimental_inline, non-standard_inline, SecureContext_Inline -> italic '(optional)', '(read-only)', etc. Banner macros SeeCompatTable, Non-standard_Header, SecureContext_Header, AvailableInWorkers -> one-line blockquote notes. EmbedYouTube -> a YouTube URL. Dropped: APIRef, DefaultAPISidebar, AddonSidebar, InheritanceDiagram, EmbedLiveSample, EmbedGHLiveSample, WebExtExamples, WebExtAllExamples, SubpagesWithSummaries. Compat/WebExtAllCompatTables/Specifications -> italic note with the page's browser-compat key and live-page link (the 4 pages with spec-urls front matter list those URLs instead). Three macros written inside inline code spans were rendered by hand; MDN's escaped mustaches (\\{{variable}}) unescaped. YAML front matter (title, slug, page-type, status, browser-compat) kept as-is. No other text changed. Extension of 2026-12-31: fetched as a sparse checkout of the same commit, so the set stays one snapshot and the 1,151 older pages are unchanged. HTML, HTTP, CSS, Learn and security pages are filed directly under content/ (search labels them guide, so they are not down-weighted as API reference); Web API pages go to content/web-api-reference/<section>/ with MDN's folder names, Window/Document/Navigator members under window/, document/, navigator/. Macros rendered by the same rules, checked by re-rendering 135 pages of the first ingest and comparing them. Additional macros: InteractiveExample, PreviousMenuNext, NextMenu, PreviousMenu, SubpagesWithSummaries -> dropped (example code is kept); SVGElement, MathMLElement -> `<name>`; SVGAttr -> inline code; LiveSampleLink -> its text; csssyntax, cssinfo -> italic note with the live-page link; macros inside inline code -> their text. CSS folder names drop '@' and '_colon_' (at-rules/view-transition, selectors/user-invalid). JavaScript pages: PreviousNext, Previous and Next dropped; js_property_attributes -> an italic line 'Property attributes: writable: ..., enumerable: ..., configurable: ...'.",
   "stats": {
-    "files": 1151,
-    "doc_files": 1151,
+    "files": 2483,
+    "doc_files": 2483,
     "spec_files": 0,
-    "megabytes": 4.36
+    "megabytes": 12.93
   }
 }

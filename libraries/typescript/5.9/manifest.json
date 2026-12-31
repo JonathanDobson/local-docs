@@ -1,0 +1,65 @@
+{
+  "name": "TypeScript",
+  "slug": "typescript",
+  "version": "5.9",
+  "release": "5.9.3",
+  "requested": "TypeScript 5.9.3, the release a project pins; the website docs as they were while 5.9 was the newest release",
+  "kind": "language",
+  "summary": "TypeScript 5.9 (5.9.3), docs as they were before TypeScript 6.0: handbook (everyday types, narrowing, generics, modules, JSX, utility types, declaration files), TSConfig reference with the 5.9 defaults of every compiler option, tsc CLI options, tsconfig JSON schema, release notes 1.1–5.9. For projects that pin 5.9; 6.0 and 7.0 have other defaults.",
+  "homepage": "https://www.typescriptlang.org/",
+  "docs_url": "https://www.typescriptlang.org/docs/",
+  "license": "CC-BY-4.0",
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/microsoft/TypeScript-Website.git",
+      "ref": "v2",
+      "path": "packages/documentation/copy/en",
+      "commit": "0612591abc2d8292c8ddd084b5fb264f203b7026",
+      "dest": "content/handbook",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://github.com/microsoft/TypeScript-Website.git",
+      "ref": "v2",
+      "path": "packages/documentation/copy/en/release-notes",
+      "commit": "0612591abc2d8292c8ddd084b5fb264f203b7026",
+      "dest": "content/release-notes",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "git",
+      "url": "https://github.com/microsoft/TypeScript-Website.git",
+      "ref": "v2",
+      "path": "packages/tsconfig-reference/copy/en",
+      "commit": "0612591abc2d8292c8ddd084b5fb264f203b7026",
+      "dest": "content/tsconfig-reference",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "other",
+      "url": "https://github.com/microsoft/TypeScript-Website.git",
+      "ref": "v2",
+      "path": "packages/tsconfig-reference/scripts/schema/result/schema.json",
+      "commit": "0612591abc2d8292c8ddd084b5fb264f203b7026",
+      "dest": "api/tsconfig.schema.json",
+      "license": "CC-BY-4.0"
+    }
+  ],
+  "ingested_at": "2026-12-31",
+  "coverage": "Every English page of the typescriptlang.org documentation at that commit (handbook v2 and v1, get-started, declaration files, JavaScript/JSDoc, modules reference, project configuration, reference, tutorials), all TSConfig option pages with default, allowed values and the release that added them, the tsc CLI options page, the tsconfig.json JSON schema, and the release notes for TypeScript 1.1 to 5.9.",
+  "gaps": [
+    "The website docs are not tagged per release. This is the last commit (2026-02-10) before the website's 'Update for TS 6.0' (commit 5e2b8285, 2026-02-13). At this commit the website was built with TypeScript 5.9.2. 5.9.3 (2025-09-30) was the newest stable release then, and is a patch release without release notes of its own on the website",
+    "So the text can contain small corrections made to the website after 5.9.3 came out, and mistakes corrected later are still in it. Release notes and pages for 6.0 and 7.0 are left out; see libraries/typescript/7.0.2",
+    "The default the website gives for `target` names only `module` node20 and nodenext; for node16 and node18 look at content/handbook/modules-reference/Reference.md ('Implied and enforced options')",
+    "The Playground, the community pages, the announcement posts on devblogs.microsoft.com (no open licence) and translations are not included. Diagram SVGs in modules-reference/diagrams were removed (their Mermaid sources remain)"
+  ],
+  "notes": "Same source and layout as libraries/typescript/7.0.2, at an older commit. Folder name is the release line, because the docs are written per minor release. Each page in content/tsconfig-reference/options/ got a closing section '<option>: default and values', which the website shows in a table built at build time: default and allowed values come from the generated table in handbook/project-config/Compiler Options.md at the same commit, 'Added in' from releaseToConfigsMap in packages/tsconfig-reference/scripts/tsconfigRules.ts (read as text, not run), and the list of checks that strict turns on from the options whose default is 'true if strict'. No other text changed. Code samples keep the site's twoslash comments.",
+  "stats": {
+    "files": 299,
+    "doc_files": 298,
+    "spec_files": 1,
+    "megabytes": 2.12
+  }
+}
