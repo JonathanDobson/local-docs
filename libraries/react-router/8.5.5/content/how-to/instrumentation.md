@@ -20,7 +20,7 @@ A key design principle is that instrumentation is **read-only** - you can observ
 
 ## Quick Start (Framework Mode)
 
-[modes: framework]
+_Applies to these modes: framework._
 
 ### 1. Server-side Instrumentation
 
@@ -145,7 +145,7 @@ startTransition(() => {
 
 ## Quick Start (Data Mode)
 
-[modes: data]
+_Applies to these modes: data._
 
 In Data Mode, you add instrumentations when creating your router:
 
@@ -222,7 +222,7 @@ There are different levels at which you can instrument your application. Each in
 
 #### 1. Handler Level (Server)
 
-[modes: framework]
+_Applies to these modes: framework._
 
 Instruments the top-level request handler that processes all requests to your server:
 
@@ -247,7 +247,7 @@ export const instrumentations = [
 
 #### 2. Router Level (Client)
 
-[modes: framework,data]
+_Applies to these modes: framework, data._
 
 Instruments client-side router operations like navigations and fetcher calls:
 
@@ -285,7 +285,7 @@ const router = createBrowserRouter(routes, {
 
 #### 3. Route Level (Server + Client)
 
-[modes: framework,data]
+_Applies to these modes: framework, data._
 
 Instruments individual route handlers:
 

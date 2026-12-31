@@ -26,8 +26,8 @@ For users migrating from `rolldown-vite` to Vite 8, you can undo the dependency 
 ```json
 {
   "devDependencies": {
-    "vite": "npm:rolldown-vite@7.2.2"
-    "vite": "^8.0.0"
+    "vite": "npm:rolldown-vite@7.2.2" // old: remove this line
+    "vite": "^8.0.0" // new: add this line
   }
 }
 ```
@@ -224,7 +224,7 @@ const plugin = {
       const content = fs.readFileSync(id, 'utf-8')
       return {
         code: `export default ${JSON.stringify(content)}`,
-        moduleType: 'js',
+        moduleType: 'js', // new: add this line
       }
     },
   },

@@ -1,12 +1,12 @@
 # Error Reporting
 
-_Applies to these modes: framework,data._
+_Applies to these modes: framework, data._
 
 React Router catches errors in your route modules and sends them to [error boundaries](./error-boundary) to prevent blank pages when errors occur. However, `ErrorBoundary` isn't sufficient for logging and reporting errors.
 
 ## Server Errors
 
-[modes: framework]
+_Applies to these modes: framework._
 
 To access these caught errors on the server, use the `handleError` export of the server entry module.
 
@@ -51,7 +51,7 @@ To access these caught errors on the client, use the `onError` prop on your [`Hy
 
 ### Framework Mode
 
-[modes: framework]
+_Applies to these modes: framework._
 
 #### 1. Reveal the client entry
 
@@ -96,7 +96,7 @@ See also:
 
 ### Data Mode
 
-[modes: data]
+_Applies to these modes: data._
 
 This function is called whenever React Router catches an error in your application on the client.
 

@@ -34,7 +34,7 @@ render props. See [`NavLinkRenderProps`](https://api.reactrouter.com/v8/types/re
 
 ### caseSensitive
 
-[modes: framework, data, declarative]
+_Applies to these modes: framework, data, declarative._
 
 Changes the matching logic to make it case-sensitive:
 
@@ -45,7 +45,7 @@ Changes the matching logic to make it case-sensitive:
 
 ### children
 
-[modes: framework, data, declarative]
+_Applies to these modes: framework, data, declarative._
 
 Can be regular React children or a function that receives an object with the
 `active` and `pending` states of the link.
@@ -60,7 +60,7 @@ Can be regular React children or a function that receives an object with the
 
 ### className
 
-[modes: framework, data, declarative]
+_Applies to these modes: framework, data, declarative._
 
 Classes are automatically applied to `NavLink` that correspond to the state.
 
@@ -90,7 +90,7 @@ component instead. See the [migration guide](../../how-to/view-transitions).
 
 ### discover
 
-[modes: framework]
+_Applies to these modes: framework._
 
 Defines the link [lazy route discovery](../../explanation/lazy-route-discovery) behavior.
 
@@ -105,7 +105,7 @@ Defines the link [lazy route discovery](../../explanation/lazy-route-discovery) 
 
 ### end
 
-[modes: framework, data, declarative]
+_Applies to these modes: framework, data, declarative._
 
 Changes the matching logic for the `active` and `pending` states to only match
 to the "end" of the [`NavLinkProps.to`](https://api.reactrouter.com/v8/interfaces/react-router.NavLinkProps.html#to). If the URL is longer, it will no
@@ -124,7 +124,7 @@ the `end` prop and only matches when you're at the root route.
 
 ### prefetch
 
-[modes: framework]
+_Applies to these modes: framework._
 
 Defines the data and module prefetching behavior for the link.
 
@@ -156,7 +156,7 @@ Because of this, if you are using `nav :last-child` you will need to use
 
 ### preventScrollReset
 
-[modes: framework, data]
+_Applies to these modes: framework, data._
 
 Prevents the scroll position from being reset to the top of the window when
 the link is clicked and the app is using [`ScrollRestoration`](../components/ScrollRestoration). This only
@@ -169,7 +169,7 @@ restored for back/forward button navigation.
 
 ### relative
 
-[modes: framework, data, declarative]
+_Applies to these modes: framework, data, declarative._
 
 Defines the relative path behavior for the link.
 
@@ -193,7 +193,7 @@ included in the relative path calculation.
 
 ### reloadDocument
 
-[modes: framework, data, declarative]
+_Applies to these modes: framework, data, declarative._
 
 Will use document navigation instead of client side routing when the link is
 clicked: the browser will handle the transition normally (as if it were an
@@ -205,7 +205,7 @@ clicked: the browser will handle the transition normally (as if it were an
 
 ### replace
 
-[modes: framework, data, declarative]
+_Applies to these modes: framework, data, declarative._
 
 Replaces the current entry in the [`History`](https://developer.mozilla.org/en-US/docs/Web/API/History)
 stack instead of pushing a new one onto it.
@@ -227,7 +227,7 @@ A -> C
 
 ### state
 
-[modes: framework, data, declarative]
+_Applies to these modes: framework, data, declarative._
 
 Adds persistent client side routing state to the next location.
 
@@ -249,7 +249,7 @@ This state is inaccessible on the server as it is implemented on top of
 
 ### style
 
-[modes: framework, data, declarative]
+_Applies to these modes: framework, data, declarative._
 
 Styles can also be applied dynamically via a function that receives
 [`NavLinkRenderProps`](https://api.reactrouter.com/v8/types/react-router.NavLinkRenderProps.html) and returns the styles:
@@ -265,7 +265,7 @@ Styles can also be applied dynamically via a function that receives
 
 ### to
 
-[modes: framework, data, declarative]
+_Applies to these modes: framework, data, declarative._
 
 Can be a string or a partial [`Path`](https://api.reactrouter.com/v8/interfaces/react-router.Path.html):
 
@@ -283,7 +283,7 @@ Can be a string or a partial [`Path`](https://api.reactrouter.com/v8/interfaces/
 
 ### viewTransition
 
-[modes: framework, data]
+_Applies to these modes: framework, data._
 
 **Deprecated.** Use React's [`<ViewTransition>`](https://react.dev/reference/react/ViewTransition)
 component instead. See the [migration guide](../../how-to/view-transitions).

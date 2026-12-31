@@ -1,6 +1,6 @@
 # Status Codes
 
-_Applies to these modes: framework ,data._
+_Applies to these modes: framework , data._
 
 Set status codes from loaders and actions with `data`.
 

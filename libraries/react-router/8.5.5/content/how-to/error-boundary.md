@@ -16,7 +16,7 @@ All applications should at a minimum export a root error boundary. This one hand
 
 ### Framework Mode
 
-[modes: framework]
+_Applies to these modes: framework._
 
 In [Framework Mode][picking-a-mode], errors are passed to the route-level error boundary as a prop (see [`Route.ErrorBoundaryProps`][type-safety]), so you don't need to use a hook to grab it:
 
@@ -54,7 +54,7 @@ export function ErrorBoundary({
 
 ### Data Mode
 
-[modes: data]
+_Applies to these modes: data._
 
 In [Data Mode][picking-a-mode], the `ErrorBoundary` doesn't receive props, so you can access it via `useRouteError`:
 
@@ -101,7 +101,7 @@ function RootErrorBoundary() {
 
 ## 2. Write a bug
 
-[modes: framework,data]
+_Applies to these modes: framework, data._
 
 It's not recommended to intentionally throw errors to force the error boundary to render as a means of control flow. Error Boundaries are primarily for catching unintentional errors in your code.
 
@@ -117,7 +117,7 @@ This is not just for loaders, but for all route module APIs: loaders, actions, c
 
 ## 3. Throw data in loaders/actions
 
-[modes: framework,data]
+_Applies to these modes: framework, data._
 
 There are exceptions to the rule in #2, especially 404s. You can intentionally `throw data()` (with a proper status code) to the closest error boundary when your loader can't find what it needs to render the page. Throw a 404 and move on.
 
@@ -141,7 +141,7 @@ When an error is thrown, the "closest error boundary" will be rendered.
 
 ### Framework Mode
 
-[modes: framework]
+_Applies to these modes: framework._
 
 Consider these nested routes:
 
@@ -172,7 +172,7 @@ The following table shows which error boundary will render given the origin of t
 
 ### Data Mode
 
-[modes: data]
+_Applies to these modes: data._
 
 In Data Mode, the equivalent route tree might look like:
 
@@ -216,7 +216,7 @@ The following table shows which error boundary will render given the origin of t
 
 ## Error Sanitization
 
-[modes: framework]
+_Applies to these modes: framework._
 
 In Framework Mode when building for production, any errors that happen on the server are automatically sanitized before being sent to the browser to prevent leaking any sensitive server information (like stack traces).
 
