@@ -1,0 +1,45 @@
+# isRouteErrorResponse
+
+_Applies to these modes: framework, data._
+
+## Summary
+
+Check if the given error is an [`ErrorResponse`](https://api.reactrouter.com/v8/types/react-router.ErrorResponse.html) generated from a 4xx/5xx
+[`Response`](https://developer.mozilla.org/en-US/docs/Web/API/Response)
+thrown from an [`action`](../../start/framework/route-module#action) or
+[`loader`](../../start/framework/route-module#loader) function.
+
+```tsx
+import { isRouteErrorResponse } from "react-router";
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  if (isRouteErrorResponse(error)) {
+    return (
+      <>
+        <p>Error: `${error.status}: ${error.statusText}`</p>
+        <p>{error.data}</p>
+      </>
+    );
+  }
+
+  return (
+    <p>Error: {error instanceof Error ? error.message : "Unknown Error"}</p>
+  );
+}
+```
+
+## Signature
+
+```tsx
+function isRouteErrorResponse(error: any): error is ErrorResponse
+```
+
+## Params
+
+### error
+
+The error to check.
+
+## Returns
+
+`true` if the error is an [`ErrorResponse`](https://api.reactrouter.com/v8/types/react-router.ErrorResponse.html), `false` otherwise.
