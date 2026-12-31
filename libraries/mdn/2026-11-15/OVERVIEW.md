@@ -1,15 +1,15 @@
-# MDN Web Docs — HTML, HTTP, JavaScript, selected Web APIs (snapshot 2026-11-15)
+# MDN Web Docs — HTML, HTTP, JavaScript, ARIA, selected Web APIs (snapshot 2026-11-15)
 
 English MDN Web Docs pages about the web platform: HTML (elements, attributes,
 forms), HTTP (headers, status codes, methods, caching, cookies, CSP, CORS), the
 Learn section about web forms, parts of the JavaScript guide and reference, selected Web APIs (Fetch, FormData, URL, History,
 View Transitions, IntersectionObserver, Web Storage, EventSource, Streams,
 AbortController, Page Visibility, Web Crypto, Service Worker, Push, Notifications,
-Background Synchronization, Web Animations, `HTMLMediaElement`), seven CSS pages, and
+Background Synchronization, Web Animations, `HTMLMediaElement`), ARIA, 14 CSS pages, and
 browser extensions (WebExtensions). MDN is a living document with no releases, so this set is a
 snapshot of the [`mdn/content`](https://github.com/mdn/content) `main` branch at
 commit `bbab8819f2226fc65cd5f38112856e0dc8010471` (2026-11-15). The first eight
-sections match the user's `~/.mavis/docs.local/mdn-*` mirror; HTML, HTTP, forms, JavaScript, CSS
+sections match the user's `~/.mavis/docs.local/mdn-*` mirror; HTML, HTTP, forms, JavaScript, ARIA, CSS
 and the other Web APIs were added on 2026-12-31 from the same commit. Pages are MDN's own
 Markdown source; KumaScript macros were rendered to plain Markdown (see
 `manifest.json` `notes`). **Browser-compatibility and specification tables are not
@@ -35,10 +35,12 @@ URL path under `https://developer.mozilla.org/en-US/docs/`), `page-type`
 | `content/http/reference/` | `headers/<name>/` (`content-security-policy/<directive>/` for each CSP directive), `status/<code>/`, `methods/<name>/` |
 | `content/http/guides/` | `caching/`, `cookies/`, `csp/`, `cors/` (with `errors/` for each CORS error message), `redirections/`, `conditional_requests/`, `authentication/`, `mime_types/`, … |
 | `content/javascript/guide/` | The JavaScript guide: `modules/`, `using_promises/`, `functions/`, `working_with_objects/`, `equality_comparisons_and_sameness/`, … |
-| `content/javascript/reference/` | `global_objects/` with `string/`, `array/`, `promise/`, `date/`, `intl/`, `json/`, `map/`, `set/`, `error/` (one folder per member); `operators/` and `statements/` (`async_function/`, `await/`, `import/`, `export/`, `optional_chaining/`, `nullish_coalescing/`, …) |
+| `content/javascript/reference/` | `global_objects/` with `string/`, `array/`, `promise/`, `date/`, `intl/`, `json/`, `map/`, `set/`, `error/`, `object/`, `number/`, `math/` (one folder per member), `encodeuricomponent/`, `encodeuri/`, `decodeuricomponent/`, `decodeuri/`; `operators/` and `statements/` (`async_function/`, `await/`, `import/`, `export/`, `optional_chaining/`, `nullish_coalescing/`, …) |
 | `content/web-api-reference/structured-clone/` | `window/structuredclone/`, `web_workers_api/structured_clone_algorithm/` |
 | `content/security/` | Short implementation guides: `cookies/`, `cors/`, `csp/` |
-| `content/css/` | Only `at-rules/view-transition/`, `at-rules/media/prefers-color-scheme/`, `at-rules/media/prefers-reduced-motion/`, `properties/aspect-ratio/`, `properties/object-fit/`, `selectors/invalid/`, `selectors/user-invalid/` |
+| `content/css/` | Only `at-rules/view-transition/`, `at-rules/media/prefers-color-scheme/`, `at-rules/media/prefers-reduced-motion/`, `properties/aspect-ratio/`, `properties/object-fit/`, `selectors/invalid/`, `selectors/user-invalid/`, `properties/view-transition-name/`, `properties/view-transition-class/`, `selectors/view-transition/` and `selectors/view-transition-{group,image-pair,old,new}/` |
+| `content/accessibility/aria/` | `reference/roles/<name>_role/`, `reference/attributes/aria-<name>/`, `guides/live_regions/`, `guides/techniques/`, `guides/multipart_labels/` |
+| `content/glossary/` | Only `truthy/` and `falsy/` |
 | `content/web-api-reference/forms/` | `formdata/`, `formdataevent/`, `submitevent/`, `htmlformelement/`, `htmlinputelement/`, `htmldialogelement/`, `validitystate/` |
 | `content/web-api-reference/url/` | `url/`, `url_api/`, `urlsearchparams/` |
 | `content/web-api-reference/history/` | `history/`, `history_api/` (with a single-page-app guide), `popstateevent/`, `hashchangeevent/`, `window/` (the events) |
@@ -85,7 +87,12 @@ belong to; the rest of those interfaces is not in this set.
 | Content Security Policy, nonces | `http/guides/csp/index.md`, `http/reference/headers/content-security-policy/` |
 | CORS, preflight requests, an error message in the console | `http/guides/cors/index.md`, `http/guides/cors/errors/` |
 | What a status code means | `http/reference/status/<code>/index.md` |
-| View transitions, in one page and between pages | `web-api-reference/view-transitions/view_transition_api/using/index.md`, `css/at-rules/view-transition/index.md` |
+| View transitions, in one page and between pages | `web-api-reference/view-transitions/view_transition_api/using/index.md`, `css/at-rules/view-transition/index.md`; one element on its own: `css/properties/view-transition-name/index.md` |
+| Telling a screen reader about a change: `role="status"`, `role="alert"`, `aria-live` | `accessibility/aria/guides/live_regions/index.md`, `accessibility/aria/reference/roles/status_role/index.md`, `.../alert_role/index.md`, `accessibility/aria/reference/attributes/aria-live/index.md` |
+| Which values count as false in an `if` | `glossary/falsy/index.md`, `glossary/truthy/index.md` |
+| Putting text safely in a URL | `javascript/reference/global_objects/encodeuricomponent/index.md` |
+| Objects: keys, entries, merging, freezing | `javascript/reference/global_objects/object/` (`keys/`, `entries/`, `assign/`, `freeze/`) |
+| Rounding, text to number, rounding errors | `javascript/reference/global_objects/math/`, `.../number/` (`tofixed/`, `parseint/`, `epsilon/`) |
 | Server-sent events | `web-api-reference/server-sent-events/server-sent_events/using_server-sent_events/index.md` |
 | Making requests with `fetch()`, handling errors, streaming, `AbortSignal`, CORS modes | `web-api-reference/fetch/fetch_api/using_fetch/index.md` |
 | Request settings (`cache`, `credentials`, `mode`, `keepalive`, `duplex`, `signal`) — all options on one page, and one page per property | `web-api-reference/fetch/requestinit/index.md`, `web-api-reference/fetch/request/<property>/` (e.g. `request/cache/`, `request/credentials/`), constructor at `request/request/` |
