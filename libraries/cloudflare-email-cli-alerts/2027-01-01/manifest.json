@@ -1,0 +1,50 @@
+{
+  "name": "Cloudflare Email Service, cf CLI, Health Checks and Alerts",
+  "slug": "cloudflare-email-cli-alerts",
+  "version": "2027-01-01",
+  "requested": "The parts the cloudflare set (2026-11-15) leaves out: Email Service with Email Routing, the cf command-line tool, Health Checks, Notifications, and their changelog posts",
+  "kind": "service",
+  "summary": "Cloudflare docs as published on 2027-01-01 for Email Service (send email from a Worker, send_email binding, Email Routing, limits, prices, error codes), the Cloudflare CLI cf and moving from Wrangler, Health Checks, and Notifications (now called Alerts). Adds to the cloudflare set.",
+  "homepage": "https://www.cloudflare.com/developer-platform/",
+  "docs_url": "https://developers.cloudflare.com/",
+  "license": "CC-BY-4.0 (cloudflare/cloudflare-docs). Attribution: Cloudflare, Inc., https://github.com/cloudflare/cloudflare-docs",
+  "companions": {
+    "cf": "1.4.0",
+    "wrangler": "4.177.0"
+  },
+  "sources": [
+    {
+      "type": "other",
+      "url": "https://developers.cloudflare.com/<page>/index.md (the site's own Markdown; page list from sitemap-0.xml, filtered to /email-service/, /cf/, /health-checks/, /notifications/, /smart-shield/configuration/health-checks/)",
+      "ref": "production",
+      "commit": "210b0049bf37704aa47e8f3b156f1bc121e2e11c",
+      "dest": "content",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "type": "release-notes",
+      "url": "https://developers.cloudflare.com/changelog/post/<slug>/index.md for every post in src/content/changelog/{cf,email-service,notifications}/",
+      "ref": "production",
+      "commit": "210b0049bf37704aa47e8f3b156f1bc121e2e11c",
+      "dest": "content/changelog",
+      "license": "CC-BY-4.0"
+    }
+  ],
+  "ingested_at": "2027-01-01",
+  "coverage": "Every page in the sitemap for Email Service (53), cf (15), Health Checks (8) and Notifications (11), the 4 Health Checks pages under Smart Shield, and all 20 changelog posts of cf (6), Email Service (12) and Notifications (2).",
+  "gaps": [
+    "The docs are not versioned: this is the live site on 2027-01-01.",
+    "The REST API reference (developers.cloudflare.com/api/) for Email Sending, Email Routing and Alerting is not included; the pages that describe REST use in prose are.",
+    "The more than 2,900 commands of cf have no reference pages on the site; cf itself lists them (cf cli search, --help).",
+    "Health Checks has no changelog posts of its own. Posts about Load Balancing and other products that mention health or alerts are not included.",
+    "Email Security (a different product for protecting mailboxes) is not included; robots.txt does not allow /email-security/.",
+    "Pictures are not included (links point at the live site). Names of code tabs such as npm, yarn and pnpm are missing: the blocks follow each other."
+  ],
+  "notes": "Filed as a set of its own, because the cloudflare set is a complete snapshot of 2026-11-15 and these pages are from a later day: one folder holds one date. commit is the head of the production branch when the pages were fetched. /email-routing/ no longer exists as a product of its own; its pages are in /email-service/. Cleaning as in the cloudflare set (site chrome removed, front matter reduced), and last_updated is the date in the page's metadata. In addition: fold-out sections became headings, HTML code tags and definition lists in the cf and notifications pages became Markdown, and names of code files stand above the code. In cf/projects/, the sample config is cut into one heading per option, as the site's interactive explorer is.",
+  "stats": {
+    "files": 111,
+    "doc_files": 111,
+    "spec_files": 0,
+    "megabytes": 0.85
+  }
+}
